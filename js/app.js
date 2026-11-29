@@ -9510,7 +9510,10 @@
     // HP (layar sempit) & PC tanpa sentuh tidak terpengaruh (tetap bawaan browser).
     (function () {
       if (!window.matchMedia) return;
-      const MQ = window.matchMedia('(min-width:768px) and (any-pointer:coarse)');
+      const MQW = window.matchMedia('(min-width:768px)'), MQC = window.matchMedia('(any-pointer:coarse)');
+      // Perangkat sentuh/tablet: layar sentuh terdeteksi lewat salah satu dari 3 cara (tablet yang dicolok mouse kadang
+      // hanya melapor pointer 'fine', jadi any-pointer saja tidak cukup).
+      const MQ = { get matches() { return MQW.matches && (MQC.matches || (navigator.maxTouchPoints || 0) > 0 || /Android|iPad|Tablet/i.test(navigator.userAgent || '')); } };
       const CSS = `
       .tkpick{position:fixed;z-index:2147483000;box-sizing:border-box;background:#fff;color:#0F2A4A;border:1px solid #CFE2F7;border-radius:14px;box-shadow:0 14px 40px rgba(10,60,130,.30);overflow-y:auto;padding:6px;font-family:inherit;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
       body:not(.light-mode) .tkpick{background:#0B4A94;color:#fff;border-color:rgba(255,255,255,.2)}
@@ -9569,6 +9572,13 @@
         document.addEventListener('pointerdown', onOut, true); document.addEventListener('keydown', onKey, true);
         window.addEventListener('resize', close); window.addEventListener('scroll', onScroll, true);
       }
+      // Keyboard Bluetooth: Spasi / F4 / Alt+Panah-bawah pada dropdown yang sedang fokus membuka daftar yang sama
+      document.addEventListener('keydown', e => {
+        if (pop || !MQ.matches) return;
+        const s = e.target && e.target.tagName === 'SELECT' ? e.target : null;
+        if (!s || s.multiple || s.size > 1 || s.disabled) return;
+        if (e.key === ' ' || e.key === 'F4' || (e.key === 'ArrowDown' && e.altKey) || (e.key === 'ArrowUp' && e.altKey)) { e.preventDefault(); open(s); }
+      }, true);
       document.addEventListener('mousedown', e => {
         if (!MQ.matches || e.button > 0) return;
         const s = e.target.closest && e.target.closest('select');
