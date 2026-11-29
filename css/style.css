@@ -2526,3 +2526,10 @@ body.light-mode tr.ri-sub td { color:#05224A; }
   html { color-scheme:dark; }
   html:has(body.light-mode) { color-scheme:light; }
 }
+
+/* ===== [v34] Dropdown (select) di web: popup pilihan tidak lagi hampir-hitam =====
+   Mode gelap: panel biru azure senada tema. Mode terang: putih. Popup Swal tetap putih (aturan sendiri). */
+body:not(.light-mode) select:not(.swal2-select):not(.swal2-popup select) option,
+body:not(.light-mode) select:not(.swal2-select):not(.swal2-popup select) optgroup { background:#0B4A94 !important; color:#fff !important; }
+body.light-mode select:not(.swal2-popup select) option,
+body.light-mode select:not(.swal2-popup select) optgroup { background:#fff !important; color:#0F2A4A !important; }
