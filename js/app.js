@@ -9503,6 +9503,83 @@
       _waOpen(lines);
     }
 
+    // ===== v40: Dropdown (select) bergaya sendiri di tablet / layar web sentuh =====
+    // Popup <select> bawaan Chrome Android TIDAK mengikuti warna CSS (selalu abu-gelap). Di layar lebar (>=768px)
+    // yang punya layar sentuh, daftar pilihan diganti panel sendiri (putih di mode terang, biru azure di mode gelap).
+    // <select> aslinya TETAP dipakai: nilai diisi lalu event input/change dikirim, jadi semua logika lama tidak berubah.
+    // HP (layar sempit) & PC tanpa sentuh tidak terpengaruh (tetap bawaan browser).
+    (function () {
+      if (!window.matchMedia) return;
+      const MQ = window.matchMedia('(min-width:768px) and (any-pointer:coarse)');
+      const CSS = `
+      .tkpick{position:fixed;z-index:2147483000;box-sizing:border-box;background:#fff;color:#0F2A4A;border:1px solid #CFE2F7;border-radius:14px;box-shadow:0 14px 40px rgba(10,60,130,.30);overflow-y:auto;padding:6px;font-family:inherit;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+      body:not(.light-mode) .tkpick{background:#0B4A94;color:#fff;border-color:rgba(255,255,255,.2)}
+      .tkp-it{padding:11px 14px;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer;line-height:1.25;word-break:break-word}
+      .tkp-it:hover,.tkp-it.hi{background:#E6F1FF}
+      body:not(.light-mode) .tkp-it:hover,body:not(.light-mode) .tkp-it.hi{background:rgba(255,255,255,.16)}
+      .tkp-it.sel{background:#1E63E9;color:#fff}
+      body:not(.light-mode) .tkp-it.sel{background:#29A8FF;color:#04264F}
+      .tkp-it.dis{opacity:.4;pointer-events:none}`;
+      let pop = null, cur = null, hi = -1, styled = false;
+      function close() {
+        if (pop) { pop.remove(); pop = null; }
+        cur = null; hi = -1;
+        document.removeEventListener('pointerdown', onOut, true); document.removeEventListener('keydown', onKey, true);
+        window.removeEventListener('resize', close); window.removeEventListener('scroll', onScroll, true);
+      }
+      function onOut(e) { if (pop && !pop.contains(e.target)) { const s = e.target.closest && e.target.closest('select'); close(); if (s && s === cur) e.preventDefault(); } }
+      function onScroll(e) { if (pop && !pop.contains(e.target)) close(); }
+      function items() { return pop ? Array.from(pop.querySelectorAll('.tkp-it:not(.dis)')) : []; }
+      function mark(i) { const a = items(); a.forEach(x => x.classList.remove('hi')); if (a[i]) { hi = i; a[i].classList.add('hi'); a[i].scrollIntoView({ block: 'nearest' }); } }
+      function pick(idx) {
+        const sel = cur; close(); if (!sel || idx < 0) return;
+        if (sel.selectedIndex !== idx) {
+          sel.selectedIndex = idx;
+          sel.dispatchEvent(new Event('input', { bubbles: true }));
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        try { sel.focus({ preventScroll: true }); } catch (e) {}
+      }
+      function onKey(e) {
+        if (!pop) return;
+        const a = items();
+        if (e.key === 'Escape') { e.preventDefault(); close(); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); mark(Math.min(a.length - 1, hi + 1)); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); mark(Math.max(0, hi - 1)); }
+        else if (e.key === 'Enter' && a[hi]) { e.preventDefault(); pick(Number(a[hi].dataset.i)); }
+      }
+      function open(sel) {
+        close(); cur = sel;
+        if (!styled) { const st = document.createElement('style'); st.id = 'tkpickCss'; st.textContent = CSS; document.head.appendChild(st); styled = true; }
+        pop = document.createElement('div'); pop.className = 'tkpick';
+        const ops = Array.from(sel.options);
+        pop.innerHTML = ops.map((o, i) => `<div class="tkp-it${o.selected ? ' sel' : ''}${o.disabled ? ' dis' : ''}" data-i="${i}">${esc(o.textContent || '—')}</div>`).join('');
+        document.body.appendChild(pop);
+        const r = sel.getBoundingClientRect(), vh = window.innerHeight, vw = window.innerWidth;
+        const w = Math.min(Math.max(r.width, 200), vw - 16);
+        const below = vh - r.bottom - 10, above = r.top - 10;
+        const full = pop.scrollHeight + 2;
+        const goDown = below >= Math.min(full, 240) || below >= above;
+        const maxH = Math.max(120, Math.min(full, 380, goDown ? below : above));
+        pop.style.width = w + 'px'; pop.style.maxHeight = maxH + 'px';
+        pop.style.left = Math.max(8, Math.min(r.left, vw - w - 8)) + 'px';
+        pop.style[goDown ? 'top' : 'bottom'] = goDown ? (r.bottom + 4) + 'px' : (vh - r.top + 4) + 'px';
+        pop.addEventListener('click', e => { const it = e.target.closest('.tkp-it'); if (it) pick(Number(it.dataset.i)); });
+        const si = items().findIndex(x => x.classList.contains('sel')); mark(si);
+        document.addEventListener('pointerdown', onOut, true); document.addEventListener('keydown', onKey, true);
+        window.addEventListener('resize', close); window.addEventListener('scroll', onScroll, true);
+      }
+      document.addEventListener('mousedown', e => {
+        if (!MQ.matches || e.button > 0) return;
+        const s = e.target.closest && e.target.closest('select');
+        if (!s || s.multiple || s.size > 1 || s.disabled) return;
+        e.preventDefault();
+        if (cur === s && pop) { close(); return; }
+        try { s.focus({ preventScroll: true }); } catch (x) {}
+        open(s);
+      }, true);
+    })();
+
     // ========== PRODUK ==========
     function loadProduk() {
       document.getElementById('contentArea').innerHTML = `
