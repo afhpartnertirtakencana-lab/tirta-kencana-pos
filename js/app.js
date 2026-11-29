@@ -9590,6 +9590,90 @@
       }, true);
     })();
 
+    // ===== v41: Saran isian (datalist) bergaya sendiri di tablet / layar web sentuh =====
+    // Saran <datalist> bawaan Android muncul sebagai deretan tombol gelap di atas keyboard & tak bisa diwarnai.
+    // Di layar lebar (>=768px) perangkat sentuh, atribut "list" dicabut saat fokus dan diganti panel saran sendiri
+    // (pelanggan, SKU, dst). Nilai diisi lalu event input/change dikirim, jadi logika lama tetap jalan.
+    (function () {
+      if (!window.matchMedia) return;
+      const MQW = window.matchMedia('(min-width:768px)'), MQC = window.matchMedia('(any-pointer:coarse)');
+      const ON = () => MQW.matches && (MQC.matches || (navigator.maxTouchPoints || 0) > 0 || /Android|iPad|Tablet/i.test(navigator.userAgent || ''));
+      let pop = null, cur = null, hi = -1;
+      function css() {
+        if (document.getElementById('tkpickCss')) return;
+        const st = document.createElement('style'); st.id = 'tkpickCss';
+        st.textContent = `
+      .tkpick{position:fixed;z-index:2147483000;box-sizing:border-box;background:#fff;color:#0F2A4A;border:1px solid #CFE2F7;border-radius:14px;box-shadow:0 14px 40px rgba(10,60,130,.30);overflow-y:auto;padding:6px;font-family:inherit;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+      body:not(.light-mode) .tkpick{background:#0B4A94;color:#fff;border-color:rgba(255,255,255,.2)}
+      .tkp-it{padding:11px 14px;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer;line-height:1.25;word-break:break-word}
+      .tkp-it:hover,.tkp-it.hi{background:#E6F1FF}
+      body:not(.light-mode) .tkp-it:hover,body:not(.light-mode) .tkp-it.hi{background:rgba(255,255,255,.16)}
+      .tkp-it.sel{background:#1E63E9;color:#fff}
+      body:not(.light-mode) .tkp-it.sel{background:#29A8FF;color:#04264F}
+      .tkp-it.dis{opacity:.4;pointer-events:none}
+      .tkp-sub{display:block;font-size:.72rem;font-weight:600;opacity:.7;margin-top:1px}`;
+        document.head.appendChild(st);
+      }
+      function close() {
+        if (pop) { pop.remove(); pop = null; }
+        cur = null; hi = -1;
+        document.removeEventListener('pointerdown', onOut, true);
+        window.removeEventListener('resize', close); window.removeEventListener('scroll', onScroll, true);
+      }
+      function onOut(e) { if (pop && !pop.contains(e.target) && e.target !== cur) close(); }
+      function onScroll(e) { if (pop && !pop.contains(e.target)) close(); }
+      function listOf(inp) { const id = inp.getAttribute('list') || inp.dataset.tkList; return id ? document.getElementById(id) : null; }
+      function items() { return pop ? Array.from(pop.querySelectorAll('.tkp-it')) : []; }
+      function mark(i) { const a = items(); a.forEach(x => x.classList.remove('hi')); if (a[i]) { hi = i; a[i].classList.add('hi'); a[i].scrollIntoView({ block: 'nearest' }); } }
+      function pick(v) {
+        const inp = cur; close(); if (!inp) return;
+        inp.value = v;
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        inp.dispatchEvent(new Event('change', { bubbles: true }));
+        try { inp.focus({ preventScroll: true }); } catch (e) {}
+      }
+      function show(inp) {
+        const dl = listOf(inp); if (!dl) return close();
+        const q = (inp.value || '').trim().toLowerCase();
+        const all = Array.from(dl.options).map(o => ({ v: o.value, t: (o.label && o.label !== o.value) ? o.label : (o.textContent && o.textContent !== o.value ? o.textContent : '') }));
+        const m = all.filter(o => !q || (o.v + ' ' + o.t).toLowerCase().indexOf(q) >= 0)
+          .sort((a, b) => { const as = a.v.toLowerCase().startsWith(q) ? 0 : 1, bs = b.v.toLowerCase().startsWith(q) ? 0 : 1; return as - bs; }).slice(0, 60);
+        if (!m.length || (m.length === 1 && m[0].v.toLowerCase() === q)) return close();
+        css();
+        const re = !(pop && cur === inp);
+        if (!pop) { pop = document.createElement('div'); pop.className = 'tkpick'; document.body.appendChild(pop);
+          pop.addEventListener('mousedown', e => e.preventDefault());   // jaga fokus tetap di kolom isian
+          pop.addEventListener('click', e => { const it = e.target.closest('.tkp-it'); if (it) pick(it.dataset.v); }); }
+        cur = inp;
+        pop.innerHTML = m.map(o => `<div class="tkp-it" data-v="${esc(o.v)}">${esc(o.v)}${o.t ? `<span class="tkp-sub">${esc(o.t)}</span>` : ''}</div>`).join('');
+        const r = inp.getBoundingClientRect(), vv = window.visualViewport, vh = vv ? vv.height : window.innerHeight, vw = window.innerWidth;
+        const w = Math.min(Math.max(r.width, 220), vw - 16), below = vh - r.bottom - 10, above = r.top - 10;
+        const full = pop.scrollHeight + 2, goDown = below >= Math.min(full, 220) || below >= above;
+        pop.style.width = w + 'px'; pop.style.maxHeight = Math.max(110, Math.min(full, 340, goDown ? below : above)) + 'px';
+        pop.style.left = Math.max(8, Math.min(r.left, vw - w - 8)) + 'px';
+        pop.style.top = goDown ? (r.bottom + 4) + 'px' : 'auto'; pop.style.bottom = goDown ? 'auto' : (window.innerHeight - r.top + 4) + 'px';
+        hi = -1;
+        if (re) { document.addEventListener('pointerdown', onOut, true); window.addEventListener('resize', close); window.addEventListener('scroll', onScroll, true); }
+      }
+      function takeOver(inp) { // cabut daftar bawaan supaya saran Android tidak muncul
+        if (inp.hasAttribute('list')) { inp.dataset.tkList = inp.getAttribute('list'); inp.removeAttribute('list'); }
+      }
+      function target(e) { const t = e.target; return (t && t.tagName === 'INPUT' && (t.hasAttribute('list') || t.dataset.tkList)) ? t : null; }
+      document.addEventListener('focusin', e => { const t = target(e); if (!t || !ON()) return; takeOver(t); show(t); }, true);
+      document.addEventListener('input', e => { const t = target(e); if (t && ON() && document.activeElement === t) show(t); }, true);
+      document.addEventListener('click', e => { const t = target(e); if (t && ON() && !pop) { takeOver(t); show(t); } }, true);
+      document.addEventListener('keydown', e => {
+        if (!pop || !cur || e.target !== cur) return;
+        const a = items();
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); mark(Math.min(a.length - 1, hi + 1)); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); mark(Math.max(0, hi - 1)); }
+        else if (e.key === 'Enter' && a[hi]) { e.preventDefault(); e.stopPropagation(); pick(a[hi].dataset.v); }
+        else if (e.key === 'Tab') { close(); }
+      }, true);
+      document.addEventListener('focusout', e => { if (cur && e.target === cur) setTimeout(() => { if (document.activeElement !== cur) close(); }, 150); }, true);
+    })();
+
     // ========== PRODUK ==========
     function loadProduk() {
       document.getElementById('contentArea').innerHTML = `
