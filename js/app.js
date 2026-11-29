@@ -1247,7 +1247,9 @@
         { name:'dedi', role:'driver' },
         { name:'tirta', role:'admin' }
       ];
-      _masterUsers.forEach(mu => { if (!allUsers.find(u => u.name === mu.name)) allUsers.push(mu); });
+      // [v42] Dulu: user bawaan (hasan, oji, dst) DIPAKSA muncul lagi tiap aplikasi dibuka -> user yang sudah dihapus "hidup lagi".
+      // Sekarang daftar user lokal dihormati apa adanya; sumber kebenaran adalah server (lihat syncFromGAS).
+      void _masterUsers;
       _logoUrl = localStorage.getItem('tirtaLogo') || EMBEDDED_LOGO; // [UPDATED] fallback ke logo tertanam
       _qrisUrl = settings.qris || localStorage.getItem('sp_qris') || EMBEDDED_QRIS;
     }
@@ -1322,24 +1324,22 @@
           stockInHistory = _keepPending(stockIn, stockInHistory, ['saveInputBarang']);
         }
         if (Array.isArray(users) && users.length > 0) {
-          const localMap = new Map(allUsers.map(u => [u.name, u]));
-          users.forEach(u => { if (!localMap.has(u.name)) allUsers.push(u); });
-          users.forEach(gasU => {
-            const local = localMap.get(gasU.name);
-            if (local && gasU.role) local.role = gasU.role;
-          });
+          // [v42] Daftar user dari SERVER adalah acuan. Dulu server hanya "ditambahkan" ke lokal + 8 user bawaan dipaksa
+          // muncul lagi, sehingga user yang sudah dihapus selalu kembali. Yang masih antre (belum terkirim) tetap dihormati.
+          const _q = (typeof _syncQueue !== 'undefined' && Array.isArray(_syncQueue)) ? _syncQueue : [];
+          const pendDel = new Set(_q.filter(q => q.fn === 'deleteUser' && q.args && q.args[0]).map(q => String(q.args[0])));
+          const pendAdd = new Set(_q.filter(q => q.fn === 'saveUser' && q.args && q.args[0] && q.args[0].name).map(q => String(q.args[0].name)));
+          const next = users.filter(u => u && u.name && !pendDel.has(String(u.name))).map(u => ({ name: u.name, role: u.role || 'sales' }));
+          allUsers.forEach(u => { if (u && pendAdd.has(String(u.name)) && !next.some(x => x.name === u.name)) next.push(u); });
+          allUsers = next;
+        } else {
+          // server tidak mengembalikan daftar (offline/gagal): pakai data lokal, isi bawaan hanya kalau benar-benar kosong
+          const _syncBuiltin = [
+            { name:'admin', role:'admin' }, { name:'hasan', role:'sales' }, { name:'ujang', role:'sales' }, { name:'oji', role:'driver' },
+            { name:'padong', role:'driver' }, { name:'said', role:'driver' }, { name:'dedi', role:'driver' }, { name:'tirta', role:'admin' }
+          ];
+          if (!allUsers || allUsers.length === 0) allUsers = _syncBuiltin;
         }
-        const _syncBuiltin = [
-          { name:'admin', role:'admin' },
-          { name:'hasan', role:'sales' },
-          { name:'ujang', role:'sales' },
-          { name:'oji', role:'driver' },
-          { name:'padong', role:'driver' },
-          { name:'said', role:'driver' },
-          { name:'dedi', role:'driver' },
-          { name:'tirta', role:'admin' }
-        ];
-        _syncBuiltin.forEach(mu => { if (!allUsers.find(u => u.name === mu.name)) allUsers.push(mu); });
         // Ambil drivers dari sheet Driver (prioritas) atau fallback dari allUsers
         if (Array.isArray(gasDrivers) && gasDrivers.length > 0) {
           drivers = gasDrivers;
