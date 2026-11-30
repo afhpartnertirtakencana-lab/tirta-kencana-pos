@@ -145,11 +145,44 @@
       try { diskonPelSync(); } catch (e) {}
       if (_CHG_AUTOPAGES.indexOf(currentPage) >= 0) _rcNotifyAny(); else if (['titipan','cekkosongan','cekstock','pesanan'].indexOf(currentPage) >= 0) _rcNotify(currentPage);   // halaman form lain tidak digambar ulang
     }
+    // [v43] Penyegaran otomatis saat ada perubahan dari perangkat lain.
+    // Dulu SEMUA halaman daftar ini digambar ulang dari nol -> hasil laporan yang baru ditampilkan (Rekap, Profit, Laporan Bulanan)
+    // hilang beberapa detik kemudian & filter (Transaksi, Grafik, dst) kembali ke awal. Sekarang:
+    //  - Rekap/Profit/Laporan Bulanan: hasil TIDAK disentuh (hanya pemberitahuan kecil agar bisa ditekan Tampilkan lagi)
+    //  - Transaksi: data disaring ulang dengan filter yang sama
+    //  - Halaman lain: digambar ulang tapi isian/filter & posisi gulir dipulihkan
+    const _SOFT_REPORT = ['rekap', 'profit', 'laporanbulanan'];
+    let _lastHint = 0;
+    function _reportShown(pg) {
+      const q = id => document.getElementById(id);
+      if (pg === 'rekap') { const c = q('rekapContent'); return !!(c && c.children.length && !c.querySelector('.rk-empty')); }
+      if (pg === 'profit') { const c = q('profitOut'); return !!(c && c.innerHTML.trim()); }
+      if (pg === 'laporanbulanan') { const c = q('lapBulananContent'); return !!(c && c.textContent.trim() && !/Pilih bulan lalu klik Tampilkan/.test(c.textContent)); }
+      return false;
+    }
     function _rcNotifyAny() {
       try {
         if (typeof Swal !== 'undefined' && Swal.isVisible && Swal.isVisible()) return;
         const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest && a.closest('#contentArea')) return;
+        const pg = currentPage, ca = document.getElementById('contentArea');
+        if (_SOFT_REPORT.indexOf(pg) >= 0) {
+          if (_reportShown(pg) && Date.now() - _lastHint > 60000 && typeof Swal !== 'undefined') {
+            _lastHint = Date.now();
+            Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 3500, icon: 'info', title: 'Ada data baru dari perangkat lain. Tekan Tampilkan untuk menyegarkan.' });
+          }
+          return;
+        }
+        if (pg === 'transaksi' && document.getElementById('trxSearch') && typeof filterTrx === 'function') { filterTrx(); return; }
+        const snap = {};
+        if (ca) ca.querySelectorAll('input[id],select[id],textarea[id]').forEach(e => { snap[e.id] = (e.type === 'checkbox' || e.type === 'radio') ? e.checked : e.value; });
+        const sy = ca ? ca.scrollTop : 0, wy = window.scrollY;
         renderContent();
+        Object.keys(snap).forEach(id => {
+          const e = document.getElementById(id); if (!e) return;
+          if (e.type === 'checkbox' || e.type === 'radio') e.checked = snap[id]; else if (e.value !== snap[id]) e.value = snap[id];
+        });
+        if (pg === 'grafik' && typeof renderGrafik === 'function') { try { renderGrafik(); } catch (e) {} }
+        setTimeout(() => { try { if (ca) ca.scrollTop = sy; window.scrollTo(0, wy); } catch (e) {} }, 0);
       } catch (e) {}
     }
     function startChangePolling() {
