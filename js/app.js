@@ -9598,10 +9598,11 @@
       if (!window.matchMedia) return;
       const MQW = window.matchMedia('(min-width:768px)'), MQC = window.matchMedia('(any-pointer:coarse)');
       const ON = () => MQW.matches && (MQC.matches || (navigator.maxTouchPoints || 0) > 0 || /Android|iPad|Tablet/i.test(navigator.userAgent || ''));
-      let pop = null, cur = null, hi = -1;
+      let pop = null, cur = null, hi = -1, silent = false;
       function css() {
-        if (document.getElementById('tkpickCss')) return;
-        const st = document.createElement('style'); st.id = 'tkpickCss';
+        if (document.getElementById('tkpickCss2')) return;
+        const st = document.createElement('style'); st.id = 'tkpickCss2';
+        // gaya dasar .tkpick/.tkp-it juga dipasang di blok dropdown (select); ini memastikan lengkap + sub-teks (nama produk di bawah kode)
         st.textContent = `
       .tkpick{position:fixed;z-index:2147483000;box-sizing:border-box;background:#fff;color:#0F2A4A;border:1px solid #CFE2F7;border-radius:14px;box-shadow:0 14px 40px rgba(10,60,130,.30);overflow-y:auto;padding:6px;font-family:inherit;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
       body:not(.light-mode) .tkpick{background:#0B4A94;color:#fff;border-color:rgba(255,255,255,.2)}
@@ -9611,7 +9612,7 @@
       .tkp-it.sel{background:#1E63E9;color:#fff}
       body:not(.light-mode) .tkp-it.sel{background:#29A8FF;color:#04264F}
       .tkp-it.dis{opacity:.4;pointer-events:none}
-      .tkp-sub{display:block;font-size:.72rem;font-weight:600;opacity:.7;margin-top:1px}`;
+      .tkp-sub{display:block;font-size:.72rem;font-weight:600;opacity:.7;margin-top:2px;line-height:1.2}`;
         document.head.appendChild(st);
       }
       function close() {
@@ -9627,9 +9628,12 @@
       function mark(i) { const a = items(); a.forEach(x => x.classList.remove('hi')); if (a[i]) { hi = i; a[i].classList.add('hi'); a[i].scrollIntoView({ block: 'nearest' }); } }
       function pick(v) {
         const inp = cur; close(); if (!inp) return;
-        inp.value = v;
-        inp.dispatchEvent(new Event('input', { bubbles: true }));
-        inp.dispatchEvent(new Event('change', { bubbles: true }));
+        silent = true; // jangan buka ulang panel gara-gara event input hasil pilihan ini (mis. SKU 'aqg' & 'aqge')
+        try {
+          inp.value = v;
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          inp.dispatchEvent(new Event('change', { bubbles: true }));
+        } finally { silent = false; }
         try { inp.focus({ preventScroll: true }); } catch (e) {}
       }
       function show(inp) {
@@ -9660,7 +9664,7 @@
       }
       function target(e) { const t = e.target; return (t && t.tagName === 'INPUT' && (t.hasAttribute('list') || t.dataset.tkList)) ? t : null; }
       document.addEventListener('focusin', e => { const t = target(e); if (!t || !ON()) return; takeOver(t); show(t); }, true);
-      document.addEventListener('input', e => { const t = target(e); if (t && ON() && document.activeElement === t) show(t); }, true);
+      document.addEventListener('input', e => { if (silent) return; const t = target(e); if (t && ON() && document.activeElement === t) show(t); }, true);
       document.addEventListener('click', e => { const t = target(e); if (t && ON() && !pop) { takeOver(t); show(t); } }, true);
       document.addEventListener('keydown', e => {
         if (!pop || !cur || e.target !== cur) return;
