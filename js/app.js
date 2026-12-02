@@ -4064,6 +4064,7 @@
     }
 
     // ========== MANAJEMEN PIUTANG ==========
+    function togglePiutangView(){let b=false;try{b=localStorage.getItem('tirtaPtView')==='big';localStorage.setItem('tirtaPtView',b?'':'big')}catch(e){}loadPiutang();}
     function loadPiutang() {
       // Piutang = transaksi status belumTransfer
       const piutang = allTrxList.filter(t=>(t.status||'').toLowerCase().replace(/\s/g,'')==='belumtransfer'||(t.status||'')==='belumTransfer');
@@ -4096,7 +4097,8 @@
 
       const _agCol = { hijau:'#16A34A', kuning:'#D97706', orange:'#EA580C', merah:'#DC2626' };
       const oldestAll = piutang.length ? agingLabel(piutang[0].tgl||today) : {label:'-'};
-      document.getElementById('contentArea').innerHTML=`<div class="tx pt">
+      let _ptBig=false;try{_ptBig=localStorage.getItem('tirtaPtView')==='big'}catch(e){}
+      document.getElementById('contentArea').innerHTML=`<div class="tx pt ${_ptBig?'':'m-a'}">
         <div class="tx-hero pt-hero">
           <div class="tx-hero-top"><div><div class="tx-eyebrow"><i class="fas fa-file-invoice-dollar"></i> Piutang</div><div class="tx-hero-sub">Belum bayar · semua tanggal</div></div><div class="tx-hero-actions"><button class="tx-hbtn" onclick="exportPiutangExcel()"><i class="fas fa-file-excel"></i> Excel</button></div></div>
           <div class="tx-hero-val">${fmtRp(totalPiutang)}</div>
@@ -4108,7 +4110,7 @@
           </div>
         </div>
 
-        <div class="pt-sec-h"><div class="pt-sec-t"><i class="fas fa-users"></i> Rekap per Customer</div><button class="btn btn-sm btn-primary" onclick="cetakPiutangCustomer()"><i class="fas fa-receipt"></i> Cetak</button></div>
+        <div class="pt-sec-h"><div class="pt-sec-t"><i class="fas fa-users"></i> Rekap per Customer</div><span style="display:flex;gap:6px"><button class="btn btn-sm pt-viewbtn" onclick="togglePiutangView()" title="Ganti ukuran tampilan"><i class="fas ${_ptBig?'fa-compress':'fa-expand'}"></i> ${_ptBig?'Ringkas':'Besar'}</button><button class="btn btn-sm btn-primary" onclick="cetakPiutangCustomer()"><i class="fas fa-receipt"></i> Cetak</button></span></div>
         <div class="card tx-card" style="padding:0;overflow:hidden"><div class="table-wrap"><table class="tx-table pt-table"><thead><tr><th>Customer</th><th style="text-align:right">Jml Trx</th><th style="text-align:right">Total</th><th>Terlama</th><th>Aksi</th></tr></thead><tbody>
           ${custRows.length ? custRows.map(r=>{const ag=agingLabel(r.oldest);const _ci=custRows.indexOf(r);return`<tr class="tx-row pt-row"><td data-label="Customer" class="pt-name">${esc(r.customer)}</td><td data-label="Jml Trx" class="pt-cnt">${r.count} transaksi</td><td data-label="Total" class="pt-total">${fmtRp(r.total)}</td><td data-label="Terlama" class="pt-age"><span style="color:${_agCol[ag.cls]||'#D97706'};font-weight:800">${ag.label}</span></td><td data-label="" class="pt-act"><button class="btn btn-sm btn-primary" onclick="tagihWaIdx(${_ci})">💬 Tagih WA</button></td></tr>`;}).join('') : '<tr><td colspan="5" class="text-center text-sm" style="padding:28px">Tidak ada piutang 🎉</td></tr>'}
         </tbody></table></div></div>
