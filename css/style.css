@@ -2599,10 +2599,6 @@ body.light-mode select:not(.swal2-popup select) optgroup { background:#fff !impo
 .jx.vf .jx-foto-row{gap:6px!important}
 .jx.vf .jx-reset,.jx.vf .slide-confirm{height:40px!important}
 
-.jx.vf .jual-col-right{display:flex;flex-direction:column}
-.jx.vf .jx-foto{order:5}.jx.vf .jx-total{order:6;position:sticky;bottom:152px;z-index:6;box-shadow:0 8px 22px rgba(0,90,180,.35)!important}
-.jx.vf .jx-actions{order:7;position:sticky;bottom:98px;z-index:6;padding:6px 8px;margin:0 -4px;border-radius:20px;background:rgba(255,255,255,.96);box-shadow:0 -6px 18px rgba(0,60,140,.12)}
-.jx.vf .jx-extra{order:4}.jx.vf #itemsContainer{order:3}
 }
 @media (min-width:860px){
 /* ===== MODEL 2: Kasir (baris tabel + total menempel bawah) ===== */
