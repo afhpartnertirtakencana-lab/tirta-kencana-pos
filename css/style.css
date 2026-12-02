@@ -2533,3 +2533,29 @@ body:not(.light-mode) select:not(.swal2-select):not(.swal2-popup select) option,
 body:not(.light-mode) select:not(.swal2-select):not(.swal2-popup select) optgroup { background:#0B4A94 !important; color:#fff !important; }
 body.light-mode select:not(.swal2-popup select) option,
 body.light-mode select:not(.swal2-popup select) optgroup { background:#fff !important; color:#0F2A4A !important; }
+
+/* v107 Piutang ringkas (Model A) - mobile */
+@media (max-width:760px){
+.pt.m-a .tx-table tbody tr{grid-template-columns:1fr auto auto!important;gap:0 10px!important;padding:9px 12px 9px 15px!important;margin-bottom:6px!important;border-radius:14px!important;align-items:center}
+.pt.m-a .pt-table:not(.pt-dtable) .pt-name{grid-column:1!important;grid-row:1;font-size:.86rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt.m-a .pt-table:not(.pt-dtable) .pt-cnt{grid-column:1!important;grid-row:2;font-size:.64rem!important;margin:0!important}
+.pt.m-a .pt-table:not(.pt-dtable) .pt-total{grid-column:2!important;grid-row:1;font-size:.88rem!important;text-align:right}
+.pt.m-a .pt-table:not(.pt-dtable) .pt-age{grid-column:2!important;grid-row:2;font-size:.64rem!important;text-align:right}
+.pt.m-a .pt-total,.pt.m-a .pt-age,.pt.m-a .pt-nett{padding:0!important;border:0!important}
+.pt.m-a .pt-total::before,.pt.m-a .pt-age::before,.pt.m-a .pt-nett::before{display:none!important}
+.pt.m-a .pt-table:not(.pt-dtable) .pt-act{grid-column:3!important;grid-row:1 / span 2;margin:0!important}
+.pt.m-a .pt-table:not(.pt-dtable) .pt-act .btn{font-size:0!important;width:38px;height:38px;padding:0!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center}
+.pt.m-a .pt-table:not(.pt-dtable) .pt-act .btn::before{content:'💬';font-size:17px}
+/* detail */
+.pt.m-a .pt-dtable tr{grid-template-columns:auto auto 1fr auto!important}
+.pt.m-a .pt-dtable .pt-cust{grid-column:1 / 4!important;grid-row:1!important;font-size:.86rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt.m-a .pt-dtable .pt-nett{grid-column:4!important;grid-row:1!important;font-size:.88rem!important;text-align:right}
+.pt.m-a .pt-dtable .pt-tgl{grid-column:1!important;grid-row:2!important;font-size:.64rem!important;text-align:left!important}
+.pt.m-a .pt-dtable .pt-sales{grid-column:2!important;grid-row:2!important;font-size:.64rem!important;margin:0!important}
+.pt.m-a .pt-dtable .pt-sales::before{content:'· '}
+.pt.m-a .pt-dtable .pt-age{grid-column:4!important;grid-row:2!important;font-size:.64rem!important;text-align:right!important}
+.pt.m-a .pt-dtable .pt-act{grid-column:1 / -1!important;grid-row:3!important;margin-top:6px!important;justify-content:flex-start!important;gap:6px!important}
+.pt.m-a .pt-dtable .pt-act .btn{padding:4px 10px!important;font-size:.68rem!important;height:auto!important;min-height:0!important}
+}
+@media (min-width:761px){.pt-viewbtn{display:none}}
+.pt-viewbtn{background:rgba(239,68,68,.12)!important;color:#DC2626!important;border:1px solid rgba(239,68,68,.3)!important}
