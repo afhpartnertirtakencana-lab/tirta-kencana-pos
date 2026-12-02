@@ -2690,7 +2690,7 @@
       _currentTrxId = trxIdVal;
       document.getElementById('contentArea').innerHTML = `
         <datalist id="productDatalist">${datalistOptions}</datalist>
-        <div class="jx">
+        <div class="jx vf">
         <div class="jx-hero">
           <div class="jx-hero-txt">
             <div class="jx-hero-eyebrow"><i class="fas fa-cash-register"></i> Penjualan</div>
