@@ -3330,7 +3330,7 @@
         banks.forEach((b, i) => { if (i) L.push(''); L.push('🏦 *' + b.nama + '*'); if (b.norek) L.push('No. Rek: *' + b.norek + '*'); L.push('a.n. *' + (b.penerima || '-') + '*'); });
         L.push('');
         if (sisa > 0) L.push('Jumlah: *Rp ' + Number(sisa).toLocaleString('id-ID') + '*');
-        L.push('Mohon kirim bukti transfer', 'setelah pembayaran 🙏');
+        L.push('Mohon kirim bukti', 'transfernya ya 🙏');
         return L;
       } catch (e) { return []; }
     }
@@ -11271,9 +11271,9 @@ if ('serviceWorker' in navigator) {
   (function() {
     var STORE_ADDRESS = 'WTC MANGGA DUA LANTAI UG A/53';
     var STORE_WA = 'WA : 0882-1105-8000';
-    // [v111] Garis = selebar baris terpanjang (alamat toko). Dari screenshot WA asli: 40 tanda '-' = selebar baris alamat.
+    // [v111] Garis = selebar baris terpanjang (alamat toko). Dari screenshot WA asli: 38 tanda '-' = selebar baris alamat (muat persis di HP, 40 patah). Dipakai 36 supaya aman; semua baris teks dijaga <= lebar alamat.
     // Dulu 64 karakter -> di HP patah jadi 2 baris. Semua baris teks lain dijaga tidak lebih panjang dari alamat.
-    var WA_LINE_WIDTH = 40;
+    var WA_LINE_WIDTH = 36;
     var WA_DIVIDER = '-'.repeat(WA_LINE_WIDTH);
 
     function _waCenter(text) {
@@ -11310,7 +11310,7 @@ if ('serviceWorker' in navigator) {
       lines.push(WA_DIVIDER);
       var bk = _waBankLines(trx);
       if (bk.length) { bk.slice(1).forEach(function(l) { lines.push(l); }); lines.push(WA_DIVIDER); }
-      lines.push('Terima kasih atas pembelian Anda 🙏');
+      lines.push('Terima kasih atas', 'pembelian Anda 🙏');
       return lines;
     }
 
@@ -11363,7 +11363,7 @@ if ('serviceWorker' in navigator) {
         lines.push('Setor      : ' + fmtRp(p.setor));
         lines.push('Selisih    : ' + fmtRp(p.selisih));
         lines.push(WA_DIVIDER);
-        lines.push('Terima kasih atas pembelian Anda 🙏');
+        lines.push('Terima kasih atas', 'pembelian Anda 🙏');
         window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
       };
     }
