@@ -11271,9 +11271,9 @@ if ('serviceWorker' in navigator) {
   (function() {
     var STORE_ADDRESS = 'WTC MANGGA DUA LANTAI UG A/53';
     var STORE_WA = 'WA : 0882-1105-8000';
-    // [v111] Garis = selebar baris terpanjang (alamat toko). Dari screenshot WA asli: 38 tanda '-' = selebar baris alamat (muat persis di HP, 40 patah). Dipakai 36 supaya aman; semua baris teks dijaga <= lebar alamat.
+    // [v111] Garis = selebar baris terpanjang (alamat toko). Dari screenshot WA asli: 38 tanda '-' = selebar baris alamat (muat persis di HP, 40 patah). Dipakai 38 (hasil ukur screenshot HP & web: 38 tanda = lebar alamat = baris terpanjang; 40 patah di HP).
     // Dulu 64 karakter -> di HP patah jadi 2 baris. Semua baris teks lain dijaga tidak lebih panjang dari alamat.
-    var WA_LINE_WIDTH = 36;
+    var WA_LINE_WIDTH = 38;
     var WA_DIVIDER = '-'.repeat(WA_LINE_WIDTH);
 
     function _waCenter(text) {
