@@ -3327,9 +3327,10 @@
         if (!banks.length) return [];
         let sisa = 0; try { sisa = _sisa(trx); } catch (e) {}
         const L = ['', '💳 *Transfer ke:*'];
-        banks.forEach(b => { L.push('🏦 *' + b.nama + '*'); if (b.norek) L.push('No. Rek: *' + b.norek + '*'); L.push('a.n. *' + (b.penerima || '-') + '*'); });
+        banks.forEach((b, i) => { if (i) L.push(''); L.push('🏦 *' + b.nama + '*'); if (b.norek) L.push('No. Rek: *' + b.norek + '*'); L.push('a.n. *' + (b.penerima || '-') + '*'); });
+        L.push('');
         if (sisa > 0) L.push('Jumlah: *Rp ' + Number(sisa).toLocaleString('id-ID') + '*');
-        L.push('Mohon kirim bukti transfer setelah pembayaran 🙏');
+        L.push('Mohon kirim bukti transfer', 'setelah pembayaran 🙏');
         return L;
       } catch (e) { return []; }
     }
@@ -11270,8 +11271,9 @@ if ('serviceWorker' in navigator) {
   (function() {
     var STORE_ADDRESS = 'WTC MANGGA DUA LANTAI UG A/53';
     var STORE_WA = 'WA : 0882-1105-8000';
-    var WA_DASH_RATIO = 1.85; // '-' lebih tipis dari huruf biasa di WA, jadi butuh ±1.85x jumlah karakter biar visualnya sepanjang alamat + 3 huruf (tidak kependekan, tidak kepanjangan)
-    var WA_LINE_WIDTH = Math.round((STORE_ADDRESS.length + 3) * WA_DASH_RATIO) + 5; // garis berakhir 3 huruf setelah "A/53" + 5 titik tambahan
+    // [v111] Garis = selebar baris terpanjang (alamat toko). Dari screenshot WA asli: 40 tanda '-' = selebar baris alamat.
+    // Dulu 64 karakter -> di HP patah jadi 2 baris. Semua baris teks lain dijaga tidak lebih panjang dari alamat.
+    var WA_LINE_WIDTH = 40;
     var WA_DIVIDER = '-'.repeat(WA_LINE_WIDTH);
 
     function _waCenter(text) {
@@ -11281,42 +11283,50 @@ if ('serviceWorker' in navigator) {
       return ' '.repeat(left) + text;
     }
 
+    // [v111] Satu pembuat teks nota WA dipakai oleh semua tombol WA struk (pilih kontak & langsung ke pelanggan).
+    // Item dipecah 2 baris (nama / qty x harga = subtotal) supaya tidak ada baris yang lebih panjang dari garis.
+    function _buildStrukWaLines(trx, items) {
+      var storeName = (settings.namaToko || 'Tirta Kencana').toUpperCase();
+      var rp = function(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); };
+      var lines = ['🧾 *STRUK TRANSAKSI*', WA_DIVIDER, storeName, STORE_ADDRESS, STORE_WA, WA_DIVIDER];
+      lines.push('No: *' + trx.id + '*');
+      lines.push('Tgl: ' + fmtDate(trx.tgl));
+      lines.push('Pelanggan: *' + (trx.customer || '-') + '*');
+      if (trx.sales) lines.push('Sales: ' + trx.sales);
+      lines.push('Status: *' + (_payText(trx) || (trx.status === 'cod' ? 'COD' : trx.status === 'transfer' ? 'Transfer' : trx.status === 'qris' ? 'QRIS' : 'Belum Transfer')) + '*');
+      lines.push(WA_DIVIDER);
+      items.forEach(function(it) {
+        var nettPer = it.nettPer !== undefined ? it.nettPer : (it.harga || 0) - (it.discRpPer || 0);
+        var sub = nettPer * (it.qty || 1);
+        lines.push('💧 ' + it.nama);
+        lines.push('   ' + it.qty + ' x ' + rp(it.harga) + (it.discRpPer ? ' (disc -' + rp(it.discRpPer) + ')' : ''));
+        lines.push('   = ' + rp(sub));
+      });
+      lines.push(WA_DIVIDER);
+      lines.push('Gross : ' + rp(trx.gross));
+      if (trx.diskon) lines.push('Diskon: -' + rp(trx.diskon));
+      if (trx.biayaJml && trx.biayaJml > 0) lines.push((trx.biayaKet || 'Biaya Tambahan') + ': +' + rp(trx.biayaJml));
+      lines.push('*TOTAL : ' + rp(trx.nett) + '*');
+      lines.push(WA_DIVIDER);
+      var bk = _waBankLines(trx);
+      if (bk.length) { bk.slice(1).forEach(function(l) { lines.push(l); }); lines.push(WA_DIVIDER); }
+      lines.push('Terima kasih atas pembelian Anda 🙏');
+      return lines;
+    }
+
     if (typeof doStrukWA === 'function') {
       doStrukWA = function() {
         if (!_strKData) return;
-        var trx = _strKData.trx, items = _strKData.items || [];
-        var storeName = (settings.namaToko || 'Tirta Kencana').toUpperCase();
-        var lines = [
-          '🧾 *STRUK TRANSAKSI*',
-          WA_DIVIDER,
-          storeName,
-          STORE_ADDRESS,
-          STORE_WA,
-          WA_DIVIDER
-        ];
-        lines.push('No: *' + trx.id + '*');
-        lines.push('Tgl: ' + fmtDate(trx.tgl));
-        lines.push('Pelanggan: *' + (trx.customer || '-') + '*');
-        if (trx.sales) lines.push('Sales: ' + trx.sales);
-        lines.push('Status: *' + (_payText(trx) || (trx.status === 'cod' ? 'COD' : trx.status === 'transfer' ? 'Transfer' : trx.status === 'qris' ? 'QRIS' : 'Belum Transfer')) + '*');
-        lines.push(WA_DIVIDER);
-        items.forEach(function(it) {
-          var nettPer = it.nettPer !== undefined ? it.nettPer : (it.harga || 0) - (it.discRpPer || 0);
-          var sub = nettPer * (it.qty || 1);
-          lines.push('💧 ' + it.nama + ' (' + it.qty + 'x Rp ' + Number(it.harga).toLocaleString('id-ID') + ')');
-          if (it.discRpPer) lines.push('   Disc: -Rp ' + Number(it.discRpPer).toLocaleString('id-ID'));
-          lines.push('   = Rp ' + Number(sub).toLocaleString('id-ID'));
-        });
-        lines.push(WA_DIVIDER);
-        lines.push('Gross : Rp ' + Number(trx.gross).toLocaleString('id-ID'));
-        if (trx.diskon) lines.push('Diskon: -Rp ' + Number(trx.diskon).toLocaleString('id-ID'));
-        if (trx.biayaJml && trx.biayaJml > 0) lines.push((trx.biayaKet || 'Biaya Tambahan') + ': +Rp ' + Number(trx.biayaJml).toLocaleString('id-ID'));
-        lines.push('*TOTAL : Rp ' + Number(trx.nett).toLocaleString('id-ID') + '*');
-        lines.push(WA_DIVIDER);
-        _waBankLines(trx).forEach(function(l) { lines.push(l); });
-        if (_waBankLines(trx).length) lines.push(WA_DIVIDER);
-        lines.push('Terima kasih atas pembelian Anda 🙏');
+        var lines = _buildStrukWaLines(_strKData.trx, _strKData.items || []);
         window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+      };
+    }
+    if (typeof doStrukWaPelanggan === 'function') {
+      doStrukWaPelanggan = function() {
+        if (!_strKData) return;
+        var trx = _strKData.trx;
+        if (!trx.customer) return Swal.fire('Info', 'Transaksi ini tidak punya nama pelanggan.', 'info');
+        kirimWaKeNomorPelanggan(trx.customer, _buildStrukWaLines(trx, _strKData.items || []).join('\n'));
       };
     }
 
