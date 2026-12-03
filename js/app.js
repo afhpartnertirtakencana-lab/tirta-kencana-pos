@@ -11275,6 +11275,12 @@ if ('serviceWorker' in navigator) {
     // Dulu 64 karakter -> di HP patah jadi 2 baris. Semua baris teks lain dijaga tidak lebih panjang dari alamat.
     var WA_LINE_WIDTH = 38;
     var WA_DIVIDER = '-'.repeat(WA_LINE_WIDTH);
+    // [v113] Lebar garis menyesuaikan perangkat PENGIRIM: HP = 38 tanda (muat di HP, tidak patah); tablet/web (layar >= 768px) = 59 tanda
+    // (hasil ukur screenshot tablet: baris alamat 528 px = 59 tanda '-' 8,9 px). Dipanggil tiap kali pesan dibuat.
+    function _waRefreshDivider() {
+      WA_LINE_WIDTH = (window.innerWidth >= 768) ? 59 : 38;
+      WA_DIVIDER = '-'.repeat(WA_LINE_WIDTH);
+    }
 
     function _waCenter(text) {
       text = String(text || '');
@@ -11286,6 +11292,7 @@ if ('serviceWorker' in navigator) {
     // [v111] Satu pembuat teks nota WA dipakai oleh semua tombol WA struk (pilih kontak & langsung ke pelanggan).
     // Item dipecah 2 baris (nama / qty x harga = subtotal) supaya tidak ada baris yang lebih panjang dari garis.
     function _buildStrukWaLines(trx, items) {
+      _waRefreshDivider();
       var storeName = (settings.namaToko || 'Tirta Kencana').toUpperCase();
       var rp = function(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); };
       var lines = ['🧾 *STRUK TRANSAKSI*', WA_DIVIDER, storeName, STORE_ADDRESS, STORE_WA, WA_DIVIDER];
@@ -11332,6 +11339,7 @@ if ('serviceWorker' in navigator) {
 
     if (typeof doSetoranWA === 'function') {
       doSetoranWA = function() {
+        _waRefreshDivider();
         if (!_lastSetoranPayload) return;
         var p = _lastSetoranPayload;
         var storeName = (settings.namaToko || 'Tirta Kencana').toUpperCase();
