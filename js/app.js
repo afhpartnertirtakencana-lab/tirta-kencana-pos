@@ -3315,10 +3315,28 @@
     function doStrukPng() { if (!_strKData) return; const off = document.getElementById('strukOffscreen'); off.style.cssText = 'position:fixed;left:-9999px;top:0;pointer-events:none;z-index:-1;background:#e8f2f9;padding:20px'; const ns = (_strKData.trx.status||'').toLowerCase(); const render = () => { off.innerHTML = buildStrukHTML(_strKData); const el = off.querySelector('#struk-root'); if (!el) return Swal.fire('Error','Gagal render','error'); setTimeout(() => { html2canvas(el, {backgroundColor:'#e8f2f9',scale:2.5,useCORS:true,allowTaint:true,logging:false}).then(canvas => { const a = document.createElement('a'); a.download = 'Struk-'+(_strKData.trx.id||'trx')+'.png'; a.href = canvas.toDataURL('image/png'); document.body.appendChild(a); a.click(); document.body.removeChild(a); off.innerHTML = ''; Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2000, icon: 'success', title: 'Struk tersimpan' }); }).catch(err => { off.innerHTML=''; Swal.fire('Error',err.message,'error'); }); }, 400); }; if (ns === 'qris' && _qrisUrl && _qrisUrl.indexOf('data:') !== 0) { _ensureQrisDataUrl(_qrisUrl).then(dataUrl => { const orig = _qrisUrl; _qrisUrl = dataUrl || ''; render(); _qrisUrl = orig; if (!dataUrl) Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 4500, icon: 'warning', title: 'Gambar QRIS gagal disertakan di PNG. Upload ulang QRIS lewat menu Pengaturan agar selalu muncul saat download.' }); }); } else { render(); } }
     // [NEW] Footer pesan struk WA - dipakai baik oleh "WhatsApp" (share generik)
     // maupun "Kirim ke Pelanggan" (langsung ke nomor), supaya isinya konsisten.
+    // [v110] Nota WA: kalau belum dibayar (Belum Transfer / ada sisa belum bayar), sertakan nomor rekening di bagian bawah.
+    function _waBankLines(trx) {
+      try {
+        const st = String(trx.status || '').toLowerCase().replace(/\s/g, '');
+        let belum = st === 'belumtransfer';
+        if (!belum) { try { belum = (_payBreak(trx).belum || 0) > 0; } catch (e) {} }
+        if (!belum) return [];
+        // Sumber & aturan SAMA dengan struk status Transfer (buildStrukHTML): settings.bank1/bank2, tampil jika ada nama bank.
+        const banks = [settings.bank1, settings.bank2].filter(b => b && b.nama);
+        if (!banks.length) return [];
+        let sisa = 0; try { sisa = _sisa(trx); } catch (e) {}
+        const L = ['', '💳 *Transfer ke:*'];
+        banks.forEach(b => { L.push('🏦 *' + b.nama + '*'); if (b.norek) L.push('No. Rek: *' + b.norek + '*'); L.push('a.n. *' + (b.penerima || '-') + '*'); });
+        if (sisa > 0) L.push('Jumlah: *Rp ' + Number(sisa).toLocaleString('id-ID') + '*');
+        L.push('Mohon kirim bukti transfer setelah pembayaran 🙏');
+        return L;
+      } catch (e) { return []; }
+    }
     function _strukWaFooterLines(trxId) {
       return ['', 'Terima kasih atas pembelian Anda 🙏', 'Cetak struk, silahkan klik: https://bit.ly/4izrFGU', 'Nomor Transaksi: *' + trxId + '*'];
     }
-    function doStrukWA() { if (!_strKData) return; const trx = _strKData.trx, items = _strKData.items || []; let lines = ['🧾 *STRUK TRANSAKSI*','*'+(settings.namaToko||'Tirta Kencana')+'*','━━━━━━━━━━━━━━━━━━━━━━']; lines.push('No: *'+trx.id+'*'); lines.push('Tgl: '+fmtDate(trx.tgl)); lines.push('Pelanggan: *'+(trx.customer||'-')+'*'); if (trx.sales) lines.push('Sales: '+trx.sales); lines.push('Status: *'+(_payText(trx) || (trx.status==='cod'?'COD':trx.status==='transfer'?'Transfer':trx.status==='qris'?'QRIS':'Belum Transfer'))+'*'); lines.push('━━━━━━━━━━━━━━━━━━━━━━'); items.forEach(it => { const nettPer = it.nettPer !== undefined ? it.nettPer : (it.harga||0) - (it.discRpPer||0); const sub = nettPer * (it.qty||1); lines.push('- '+it.nama+' ('+it.qty+'x Rp '+Number(it.harga).toLocaleString('id-ID')+')'); if (it.discRpPer) lines.push('  Disc: -Rp '+Number(it.discRpPer).toLocaleString('id-ID')); lines.push('  = Rp '+Number(sub).toLocaleString('id-ID')); }); lines.push('━━━━━━━━━━━━━━━━━━━━━━'); lines.push('Gross : Rp '+Number(trx.gross).toLocaleString('id-ID')); if (trx.diskon) lines.push('Diskon: -Rp '+Number(trx.diskon).toLocaleString('id-ID')); if (trx.biayaJml&&trx.biayaJml>0) lines.push((trx.biayaKet||'Biaya Tambahan')+': +Rp '+Number(trx.biayaJml).toLocaleString('id-ID')); lines.push('*TOTAL : Rp '+Number(trx.nett).toLocaleString('id-ID')+'*'); lines = lines.concat(_strukWaFooterLines(trx.id)); window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank'); }
+    function doStrukWA() { if (!_strKData) return; const trx = _strKData.trx, items = _strKData.items || []; let lines = ['🧾 *STRUK TRANSAKSI*','*'+(settings.namaToko||'Tirta Kencana')+'*','━━━━━━━━━━━━━━━━━━━━━━']; lines.push('No: *'+trx.id+'*'); lines.push('Tgl: '+fmtDate(trx.tgl)); lines.push('Pelanggan: *'+(trx.customer||'-')+'*'); if (trx.sales) lines.push('Sales: '+trx.sales); lines.push('Status: *'+(_payText(trx) || (trx.status==='cod'?'COD':trx.status==='transfer'?'Transfer':trx.status==='qris'?'QRIS':'Belum Transfer'))+'*'); lines.push('━━━━━━━━━━━━━━━━━━━━━━'); items.forEach(it => { const nettPer = it.nettPer !== undefined ? it.nettPer : (it.harga||0) - (it.discRpPer||0); const sub = nettPer * (it.qty||1); lines.push('- '+it.nama+' ('+it.qty+'x Rp '+Number(it.harga).toLocaleString('id-ID')+')'); if (it.discRpPer) lines.push('  Disc: -Rp '+Number(it.discRpPer).toLocaleString('id-ID')); lines.push('  = Rp '+Number(sub).toLocaleString('id-ID')); }); lines.push('━━━━━━━━━━━━━━━━━━━━━━'); lines.push('Gross : Rp '+Number(trx.gross).toLocaleString('id-ID')); if (trx.diskon) lines.push('Diskon: -Rp '+Number(trx.diskon).toLocaleString('id-ID')); if (trx.biayaJml&&trx.biayaJml>0) lines.push((trx.biayaKet||'Biaya Tambahan')+': +Rp '+Number(trx.biayaJml).toLocaleString('id-ID')); lines.push('*TOTAL : Rp '+Number(trx.nett).toLocaleString('id-ID')+'*'); lines = lines.concat(_waBankLines(trx)); lines = lines.concat(_strukWaFooterLines(trx.id)); window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank'); }
     // [NEW] Sama persis isi pesannya dengan doStrukWA() di atas, bedanya dikirim
     // LANGSUNG ke nomor WA pelanggan yang bersangkutan (tersimpan/diminta sekali),
     // bukan share generik yang masih harus cari kontak manual.
@@ -3336,6 +3354,7 @@
       if (trx.diskon) lines.push('Diskon: -Rp '+Number(trx.diskon).toLocaleString('id-ID'));
       if (trx.biayaJml&&trx.biayaJml>0) lines.push((trx.biayaKet||'Biaya Tambahan')+': +Rp '+Number(trx.biayaJml).toLocaleString('id-ID'));
       lines.push('*TOTAL : Rp '+Number(trx.nett).toLocaleString('id-ID')+'*');
+      lines = lines.concat(_waBankLines(trx));
       lines = lines.concat(_strukWaFooterLines(trx.id));
       kirimWaKeNomorPelanggan(trx.customer, lines.join('\n'));
     }
@@ -11294,6 +11313,8 @@ if ('serviceWorker' in navigator) {
         if (trx.biayaJml && trx.biayaJml > 0) lines.push((trx.biayaKet || 'Biaya Tambahan') + ': +Rp ' + Number(trx.biayaJml).toLocaleString('id-ID'));
         lines.push('*TOTAL : Rp ' + Number(trx.nett).toLocaleString('id-ID') + '*');
         lines.push(WA_DIVIDER);
+        _waBankLines(trx).forEach(function(l) { lines.push(l); });
+        if (_waBankLines(trx).length) lines.push(WA_DIVIDER);
         lines.push('Terima kasih atas pembelian Anda 🙏');
         window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
       };
