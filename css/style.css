@@ -2635,3 +2635,12 @@ body.light-mode select:not(.swal2-popup select) optgroup { background:#fff !impo
  .jx.vf .jx-subrow{grid-column:5;grid-row:1 / 3;align-items:flex-end;text-align:right}
  .jx.vf .jx-total{position:static}
 }
+
+/* v114 Tulisan lebih jelas: ukuran lewat html font-size (rem), kontras & ketebalan lewat body.tk-clear */
+body.tk-clear:not(.light-mode){ --text:#FFFFFF; --text2:#C4E9FB; --text3:#A8D6EE; }
+body.tk-clear.light-mode{ --text:#06182E; --text2:#1B3A5F; --text3:#33547A; }
+body.tk-clear{ font-weight:500; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+body.tk-clear label, body.tk-clear th, body.tk-clear .section-title{ font-weight:700; }
+body.tk-clear input, body.tk-clear select, body.tk-clear textarea{ font-weight:600; }
+body.tk-clear.light-mode input::placeholder, body.tk-clear.light-mode textarea::placeholder{ color:#4A6283; opacity:1; }
+body.tk-clear:not(.light-mode) input::placeholder, body.tk-clear:not(.light-mode) textarea::placeholder{ color:#9CC7E0; opacity:1; }
