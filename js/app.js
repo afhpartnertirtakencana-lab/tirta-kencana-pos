@@ -10120,10 +10120,13 @@
     function deletePelanggan(idx) { const nama = allCustomers[idx]; Swal.fire(_delOpts('Hapus pelanggan?', '<b>'+esc(allCustomers[idx])+'</b>')).then(r => { if (r.isConfirmed) { allCustomers.splice(idx,1); pelanggan = allCustomers.slice(); saveLocalData(); renderPelangganList(); syncCustomersToSheet(); if (nama) logEditAction('pelanggan', nama, nama, { nama }, null); Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1500, icon: 'success', title: 'Pelanggan dihapus' }); } }); }
 
     // ========== PENGATURAN ==========
-    function loadPengaturan() { 
+    function loadPengaturan() { setTimeout(function(){ if (window.tkApplyText) tkApplyText(); }, 0);
       document.getElementById('contentArea').innerHTML = `
         <div class="card">
           <div class="card-title"><i class="fas fa-cog"></i> Pengaturan</div>
+          <div class="section-title">🔠 Tampilan Tulisan (perangkat ini)</div>
+          <div class="form-group"><label>Ukuran Tulisan</label><select id="tkSizeSel" onchange="tkSetTextSize(this.value)"><option value="">Normal</option><option value="l">Besar</option><option value="xl">Sangat besar</option></select></div>
+          <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="tkBoldChk" onchange="tkSetTextBold(this.checked)" style="width:auto"> Tulisan lebih tegas (lebih tebal &amp; kontras tinggi)</label></div>
           <div class="section-title">🏢 Info Toko</div>
           <div class="form-group"><label>Logo</label><div class="img-upload-box" onclick="document.getElementById('logoInput').click()"><input type="file" id="logoInput" accept="image/*" onchange="uploadLogo(event)" style="display:none"><div id="logoPrev"><div class="img-placeholder">🖼️ Klik untuk upload logo</div></div></div></div>
           <div class="form-group"><label>QRIS</label><div class="img-upload-box" onclick="document.getElementById('qrisInput').click()"><input type="file" id="qrisInput" accept="image/*" onchange="uploadQris(event)" style="display:none"><div id="qrisPrev"><div class="img-placeholder">📱 Upload gambar QRIS</div></div></div></div>
@@ -11403,4 +11406,32 @@ if ('serviceWorker' in navigator) {
       if (h) el.insertAdjacentHTML('afterbegin', h);
     } catch(e) { console.warn('hero extra:', e); }
   };
+})();
+
+// ========== [v114] TULISAN LEBIH JELAS (ukuran + kontras), per perangkat ==========
+(function () {
+  var SIZES = { '': 1, 'l': 1.15, 'xl': 1.3 };
+  var LABEL = { '': 'Normal', 'l': 'Besar', 'xl': 'Sangat besar' };
+  function get(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  // Bawaan: Besar + Tegas (bisa diubah di Atur atau tombol Aa)
+  function curSize() { var s = get('tirtaTxtSize', 'l'); return SIZES.hasOwnProperty(s) ? s : 'l'; }
+  function curBold() { return get('tirtaTxtBold', '1') === '1'; }
+  window.tkApplyText = function () {
+    var s = curSize();
+    document.documentElement.style.fontSize = (16 * SIZES[s]) + 'px';
+    if (document.body) document.body.classList.toggle('tk-clear', curBold());
+    var b = document.getElementById('btnTxtSize'); if (b) b.title = 'Ukuran tulisan: ' + LABEL[s] + ' (ketuk untuk ganti)';
+    var sel = document.getElementById('tkSizeSel'); if (sel) sel.value = s;
+    var ck = document.getElementById('tkBoldChk'); if (ck) ck.checked = curBold();
+  };
+  window.tkCycleTextSize = function () {
+    var order = ['', 'l', 'xl'], n = order[(order.indexOf(curSize()) + 1) % 3];
+    set('tirtaTxtSize', n); tkApplyText();
+    if (typeof Swal !== 'undefined') Swal.fire({ toast: true, position: 'top', timer: 1100, showConfirmButton: false, icon: 'info', title: 'Tulisan: ' + LABEL[n] });
+  };
+  window.tkSetTextSize = function (v) { set('tirtaTxtSize', v); tkApplyText(); };
+  window.tkSetTextBold = function (on) { set('tirtaTxtBold', on ? '1' : '0'); tkApplyText(); };
+  document.documentElement.style.fontSize = (16 * SIZES[curSize()]) + 'px';
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tkApplyText); else tkApplyText();
 })();
