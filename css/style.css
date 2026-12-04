@@ -2644,3 +2644,22 @@ body.tk-clear label, body.tk-clear th, body.tk-clear .section-title{ font-weight
 body.tk-clear input, body.tk-clear select, body.tk-clear textarea{ font-weight:600; }
 body.tk-clear.light-mode input::placeholder, body.tk-clear.light-mode textarea::placeholder{ color:#4A6283; opacity:1; }
 body.tk-clear:not(.light-mode) input::placeholder, body.tk-clear:not(.light-mode) textarea::placeholder{ color:#9CC7E0; opacity:1; }
+
+/* v115 Ikon berwarna per menu (Lainnya + menu dashboard) & tombol geser Jual tidak terpotong */
+.bnav-more-item i{ width:46px; height:46px; border-radius:15px; display:flex; align-items:center; justify-content:center; font-size:1.2rem;
+  color:var(--ic,var(--biru2)); background:var(--icbg,var(--biru-muda)); border:1px solid var(--icbd,transparent); }
+.bnav-more-item span{ margin-top:1px; }
+body .dx-menu .menu-grid .menu-circle-item .menu-circle i{ color:var(--ic,#5CC0FF) !important; }
+body .dx-menu .menu-grid .menu-circle-item[style*="--ic"] .menu-circle{ background:var(--icbg) !important; border-color:var(--icbd) !important; }
+body .dx-menu .menu-circle-item:hover .menu-circle{ border-color:var(--ic,#29A8FF) !important; }
+.jx.vf .jx-reset,.jx.vf .slide-confirm{ height:48px !important; }
+.jx.vf .slide-confirm-thumb{ top:3px !important; }
+
+/* v115 Dark mode: sheet "Lainnya" tidak tembus pandang + warna status lebih terang agar terbaca */
+body:not(.light-mode) .bottom-nav-more-sheet{ background:linear-gradient(180deg,#0A3366 0%,#04203F 100%) !important; border-color:rgba(41,168,255,0.35) !important; }
+body:not(.light-mode) .bnav-more-backdrop.open{ background:rgba(0,8,20,0.72) !important; }
+body:not(.light-mode) .bnav-more-item span{ color:#E6F6FF; }
+body:not(.light-mode) [style*="color:#16A34A"]:not([style*="background"]){ color:#4ADE80 !important; }
+body:not(.light-mode) [style*="color:#DC2626"]:not([style*="background"]){ color:#F87171 !important; }
+body:not(.light-mode) [style*="color:#EA580C"]:not([style*="background"]){ color:#FB923C !important; }
+body:not(.light-mode) [style*="color:#D97706"]:not([style*="background"]){ color:#FBBF24 !important; }
