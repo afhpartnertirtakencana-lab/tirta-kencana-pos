@@ -10139,6 +10139,8 @@
           <div class="section-title">🔠 Tampilan Tulisan (perangkat ini)</div>
           <div class="form-group"><label>Ukuran Tulisan</label><select id="tkSizeSel" onchange="tkSetTextSize(this.value)"><option value="">Normal</option><option value="l">Besar</option><option value="xl">Sangat besar</option></select></div>
           <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="tkBoldChk" onchange="tkSetTextBold(this.checked)" style="width:auto"> Tulisan lebih tegas (lebih tebal &amp; kontras tinggi)</label></div>
+          <div class="section-title">💬 Aplikasi WhatsApp (perangkat ini)</div>
+          <div class="form-group"><label>Kirim nota / pesan ke pelanggan lewat</label><select id="tkWaSel" onchange="tkSetWaApp(this.value)"><option value="">Otomatis (bawaan HP)</option><option value="wa">WhatsApp biasa</option><option value="w4b">WhatsApp Business</option></select><small style="opacity:.75">Berlaku untuk HP/tablet ini saja. Kalau aplikasi yang dipilih belum terpasang, akan dibuka lewat bawaan.</small></div>
           <div class="section-title">🏢 Info Toko</div>
           <div class="form-group"><label>Logo</label><div class="img-upload-box" onclick="document.getElementById('logoInput').click()"><input type="file" id="logoInput" accept="image/*" onchange="uploadLogo(event)" style="display:none"><div id="logoPrev"><div class="img-placeholder">🖼️ Klik untuk upload logo</div></div></div></div>
           <div class="form-group"><label>QRIS</label><div class="img-upload-box" onclick="document.getElementById('qrisInput').click()"><input type="file" id="qrisInput" accept="image/*" onchange="uploadQris(event)" style="display:none"><div id="qrisPrev"><div class="img-placeholder">📱 Upload gambar QRIS</div></div></div></div>
@@ -11446,4 +11448,35 @@ if ('serviceWorker' in navigator) {
   window.tkSetTextBold = function (on) { set('tirtaTxtBold', on ? '1' : '0'); tkApplyText(); };
   document.documentElement.style.fontSize = (16 * SIZES[curSize()]) + 'px';
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tkApplyText); else tkApplyText();
+})();
+
+// [v118] Pilihan aplikasi WhatsApp (biasa / Business) per perangkat
+(function () {
+  function get() { try { return localStorage.getItem('tirtaWaApp') || ''; } catch (e) { return ''; } }
+  window.tkSetWaApp = function (v) {
+    try { localStorage.setItem('tirtaWaApp', v); } catch (e) {}
+    if (typeof Swal !== 'undefined') Swal.fire({ toast: true, position: 'top', timer: 1400, showConfirmButton: false, icon: 'success', title: v === 'w4b' ? 'Pakai WhatsApp Business' : v === 'wa' ? 'Pakai WhatsApp biasa' : 'Pakai bawaan HP' });
+  };
+  var _ap = window.tkApplyText;
+  window.tkApplyText = function () { if (_ap) _ap.apply(this, arguments); var e = document.getElementById('tkWaSel'); if (e) e.value = get(); };
+  var _open = window.open.bind(window);
+  window.open = function (url, t, f) {
+    try {
+      var m = typeof url === 'string' && url.match(/^https:\/\/wa\.me\/(\d*)\?text=(.*)$/);
+      var app = get();
+      if (m && app && m[1] !== '6288211058000') {
+        var ua = navigator.userAgent || '';
+        if (/Android/i.test(ua)) {
+          var pkg = app === 'w4b' ? 'com.whatsapp.w4b' : 'com.whatsapp';
+          window.location.href = 'intent://send?' + (m[1] ? 'phone=' + m[1] + '&' : '') + 'text=' + m[2] + '#Intent;scheme=whatsapp;package=' + pkg + ';S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+          return null;
+        }
+        if (/iPhone|iPad|iPod/i.test(ua) && app === 'w4b') {
+          window.location.href = 'whatsapp-business://send?' + (m[1] ? 'phone=' + m[1] + '&' : '') + 'text=' + m[2];
+          return null;
+        }
+      }
+    } catch (e) {}
+    return _open(url, t, f);
+  };
 })();
