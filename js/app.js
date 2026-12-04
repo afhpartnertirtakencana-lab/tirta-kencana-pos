@@ -1735,7 +1735,7 @@
         return `<div class="bnav-item ${active ? 'active' : ''}" onclick="navigateTo('${it.page}')">${it.viewOnly ? '<i class="fas fa-lock bnav-lock"></i>' : ''}<i class="fas ${it.icon}"></i><span>${esc(it.label)}</span></div>`;
       }).join('') + `<div class="bnav-item ${moreActive ? 'active' : ''}" onclick="toggleBnavMore()"><i class="fas fa-ellipsis-h"></i><span>Lainnya</span></div>`;
       moreGrid.innerHTML = cfg.more.map(it =>
-        `<div class="bnav-more-item" onclick="navigateTo('${it.page}');closeBnavMore()"><i class="fas ${it.icon}"></i><span>${esc(it.label)}</span></div>`
+        `<div class="bnav-more-item"${_tkIcStyle(it.page)} onclick="navigateTo('${it.page}');closeBnavMore()"><i class="fas ${it.icon}"></i><span>${esc(it.label)}</span></div>`
       ).join('');
     }
     function toggleBnavMore() {
@@ -2319,9 +2319,20 @@
         footer: list.length ? `<button type="button" class="dxp-btn" onclick="Swal.close();navigateTo('piutang')"><i class="fas fa-file-invoice-dollar"></i> Buka Halaman Piutang</button>` : '' });
     }
 
+    // [v115] Warna ikon per menu (supaya tidak biru semua)
+    var TK_IC = { dashboard:'#0EA5E9', penjualan:'#22C55E', transaksi:'#818CF8', rekap:'#F59E0B', rekapharian:'#FB923C', piutang:'#F87171',
+      pelanggan:'#22D3EE', produk:'#A78BFA', retur:'#FB7185', setoran:'#34D399', rekapsetoran:'#2DD4BF', stockbarang:'#38BDF8', cekstock:'#A3E635',
+      cekkosongan:'#FBBF24', inputbarang:'#60A5FA', rekapinput:'#818CF8', pesanan:'#F472B6', titipan:'#F59E0B', grafik:'#C084FC', profit:'#4ADE80',
+      laporanbulanan:'#FB923C', analisacust:'#A78BFA', diskonpel:'#FACC15', auditlog:'#94A3B8', googledrive:'#4ADE80', googlesheets:'#34D399',
+      panduan:'#38BDF8', pengaturan:'#94A3B8', pengaturanUser:'#94A3B8' };
+    function _tkIcStyle(page) {
+      var h = TK_IC[page]; if (!h) return '';
+      var r = parseInt(h.slice(1,3),16), g = parseInt(h.slice(3,5),16), b = parseInt(h.slice(5,7),16);
+      return ' style="--ic:' + h + ';--icbg:rgba(' + r + ',' + g + ',' + b + ',0.16);--icbd:rgba(' + r + ',' + g + ',' + b + ',0.38)"';
+    }
     function menuItem(page, label, icon) {
       return `
-        <div class="menu-circle-item" onclick="navigateTo('${page}')">
+        <div class="menu-circle-item"${_tkIcStyle(page)} onclick="navigateTo('${page}')">
           <div class="menu-circle"><i class="fas ${icon}"></i></div>
           <div class="menu-circle-label">${label}</div>
         </div>
