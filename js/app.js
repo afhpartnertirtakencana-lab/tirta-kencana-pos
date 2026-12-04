@@ -9579,11 +9579,12 @@
       const MQW = window.matchMedia('(min-width:768px)'), MQC = window.matchMedia('(any-pointer:coarse)');
       // Perangkat sentuh/tablet: layar sentuh terdeteksi lewat salah satu dari 3 cara (tablet yang dicolok mouse kadang
       // hanya melapor pointer 'fine', jadi any-pointer saja tidak cukup).
-      const MQ = { get matches() { return MQW.matches && (MQC.matches || (navigator.maxTouchPoints || 0) > 0 || /Android|iPad|Tablet/i.test(navigator.userAgent || '')); } };
+      // [v117] HP Android juga memakai panel ini (popup bawaan Android gelap & tak bisa diwarnai). iPhone tetap bawaan iOS.
+      const MQ = { get matches() { const ua = navigator.userAgent || ''; return /Android/i.test(ua) || (MQW.matches && (MQC.matches || (navigator.maxTouchPoints || 0) > 0 || /iPad|Tablet/i.test(ua))); } };
       const CSS = `
       .tkpick{position:fixed;z-index:2147483000;box-sizing:border-box;background:#fff;color:#0F2A4A;border:1px solid #CFE2F7;border-radius:14px;box-shadow:0 14px 40px rgba(10,60,130,.30);overflow-y:auto;padding:6px;font-family:inherit;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
       body:not(.light-mode) .tkpick{background:#0B4A94;color:#fff;border-color:rgba(255,255,255,.2)}
-      .tkp-it{padding:11px 14px;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer;line-height:1.25;word-break:break-word}
+      .tkp-it{padding:12px 14px;border-radius:10px;font-size:.95rem;font-weight:700;cursor:pointer;line-height:1.25;word-break:break-word}
       .tkp-it:hover,.tkp-it.hi{background:#E6F1FF}
       body:not(.light-mode) .tkp-it:hover,body:not(.light-mode) .tkp-it.hi{background:rgba(255,255,255,.16)}
       .tkp-it.sel{background:#1E63E9;color:#fff}
@@ -9663,7 +9664,7 @@
     (function () {
       if (!window.matchMedia) return;
       const MQW = window.matchMedia('(min-width:768px)'), MQC = window.matchMedia('(any-pointer:coarse)');
-      const ON = () => MQW.matches && (MQC.matches || (navigator.maxTouchPoints || 0) > 0 || /Android|iPad|Tablet/i.test(navigator.userAgent || ''));
+      const ON = () => /Android/i.test(navigator.userAgent || '') || (MQW.matches && (MQC.matches || (navigator.maxTouchPoints || 0) > 0 || /iPad|Tablet/i.test(navigator.userAgent || '')));
       let pop = null, cur = null, hi = -1, silent = false;
       function css() {
         if (document.getElementById('tkpickCss2')) return;
@@ -9672,7 +9673,7 @@
         st.textContent = `
       .tkpick{position:fixed;z-index:2147483000;box-sizing:border-box;background:#fff;color:#0F2A4A;border:1px solid #CFE2F7;border-radius:14px;box-shadow:0 14px 40px rgba(10,60,130,.30);overflow-y:auto;padding:6px;font-family:inherit;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
       body:not(.light-mode) .tkpick{background:#0B4A94;color:#fff;border-color:rgba(255,255,255,.2)}
-      .tkp-it{padding:11px 14px;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer;line-height:1.25;word-break:break-word}
+      .tkp-it{padding:12px 14px;border-radius:10px;font-size:.95rem;font-weight:700;cursor:pointer;line-height:1.25;word-break:break-word}
       .tkp-it:hover,.tkp-it.hi{background:#E6F1FF}
       body:not(.light-mode) .tkp-it:hover,body:not(.light-mode) .tkp-it.hi{background:rgba(255,255,255,.16)}
       .tkp-it.sel{background:#1E63E9;color:#fff}
