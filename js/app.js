@@ -6685,7 +6685,7 @@
     }
 
     // ========== REKAP INPUT (dengan tabel detail bisa edit qty & status) ==========
-    async function loadRekapInput() { const today = localDateStr(); document.getElementById('contentArea').innerHTML = `<div class="ri">
+    async function loadRekapInput() { const today = localDateStr(); document.getElementById('contentArea').innerHTML = `<div class="ri tx">
         <div class="ri-hero">
           <div class="ri-eyebrow"><i class="fas fa-clipboard-list"></i> Rekap Input Barang</div>
           <div class="ri-hero-sub" id="riHeroSub">Pilih tanggal lalu tekan Tampilkan</div>
@@ -6693,10 +6693,58 @@
           <div class="ri-hero-lbl">Total Kiriman + Titipan</div>
           <div class="ri-chips"><div class="ri-chip"><i class="fas fa-boxes"></i><div><span>Kiriman</span><b id="riKir">Rp 0</b></div></div><div class="ri-chip"><i class="fas fa-hand-holding-box"></i><div><span>Titipan</span><b id="riTit">Rp 0</b></div></div></div>
         </div>
-        <div class="ri-panel"><div class="ri-row"><div class="form-group"><label>Tanggal</label><input type="date" id="rekapInputTgl" value="${today}"></div><button class="ri-go" onclick="doRekapInput()"><i class="fas fa-chart-pie"></i> Tampilkan</button></div></div>
-        <div id="rekapInputContent"><div class="rk-empty"><i class="fas fa-chart-simple"></i><div>Pilih tanggal lalu klik Tampilkan</div></div></div></div>`; await syncStockHistoryFromGAS(); doRekapInput(); }
-    function doRekapInput() { const tgl = document.getElementById('rekapInputTgl').value; if (!tgl) return Swal.fire('Error','Pilih tanggal','error'); const filtered = stockInHistory.filter(s => (s.date||s.tgl||'').substring(0,10) === tgl); const data = hitungRekapLokal(filtered); renderRekapInput(data); // tambahkan tabel detail dengan fitur edit
-      document.getElementById('rekapInputContent').innerHTML += buildStockDetailTableEditable(filtered);
+        <div class="tx-filter ri-filter">
+          <div class="ri-fdate"><label>Tanggal</label><input type="date" id="rekapInputTgl" value="${today}" onchange="doRekapInput()"></div>
+          <div class="ri-fdrv"><label>Driver</label><select id="riDriver" onchange="riApply()"><option value="">Semua Driver</option></select></div>
+          <div class="ri-seg" id="riSeg"><button type="button" class="on" data-v="" onclick="riSetStatus('')">Semua</button><button type="button" data-v="kiriman" onclick="riSetStatus('kiriman')">Kiriman</button><button type="button" data-v="titipan" onclick="riSetStatus('titipan')">Titipan</button></div>
+          <div class="tx-search"><i class="fas fa-magnifying-glass"></i><input id="riSearch" placeholder="Cari SKU / nama barang / driver…" oninput="riApply()" autocomplete="off"></div>
+        </div>
+        <div id="rekapInputContent"><div class="rk-empty"><i class="fas fa-chart-simple"></i><div>Memuat data…</div></div></div></div>`; await syncStockHistoryFromGAS(); doRekapInput(); }
+    // [v121] filter Rekap Input: tanggal + driver + status + pencarian (gaya menu Transaksi)
+    let _riStatus = '';
+    function riSetStatus(v) { _riStatus = v; document.querySelectorAll('#riSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); riApply(); }
+    function doRekapInput() {
+      const tgl = document.getElementById('rekapInputTgl').value; if (!tgl) return Swal.fire('Error','Pilih tanggal','error');
+      window._riBase = stockInHistory.filter(s => (s.date||s.tgl||'').substring(0,10) === tgl);
+      const dsel = document.getElementById('riDriver');
+      if (dsel) { const cur = dsel.value, ds = [...new Set(window._riBase.map(s => s.driver).filter(Boolean))].sort(); dsel.innerHTML = '<option value="">Semua Driver</option>' + ds.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join(''); if (ds.includes(cur)) dsel.value = cur; }
+      riApply();
+    }
+    function riApply(keepPage) {
+      const base = window._riBase || [], q = (document.getElementById('riSearch')?.value || '').trim().toLowerCase(), drv = document.getElementById('riDriver')?.value || '';
+      const list = base.filter(s => (!drv || s.driver === drv) && (!_riStatus || String(s.status||'').toLowerCase() === _riStatus) && (!q || [s.sku, s.nama, s.driver, s.id].join(' ').toLowerCase().includes(q)));
+      if (keepPage !== true) pgReset('rinp');
+      renderRekapInput(hitungRekapLokal(list));
+      const box = document.getElementById('rekapInputContent'); if (!box) return;
+      const w = document.createElement('div'); w.id = 'riDetailWrap'; box.appendChild(w);
+      riRenderDetail(list);
+    }
+    function _riDateOf(s) { return s.date || (s.createdAt ? (s.createdAt.length > 10 ? new Date(s.createdAt).toISOString().substring(0,10) : s.createdAt.substring(0,10)) : ''); }
+    function riRenderDetail(list) {
+      const w = document.getElementById('riDetailWrap'); if (!w) return;
+      window._pgRerender_rinp = () => riRenderDetail(list);
+      const head = `<div class="ri-dhead"><i class="fas fa-clipboard-list"></i> Detail Input Barang <span>${list.length} baris</span></div>`;
+      if (!list.length) { w.innerHTML = head + '<div class="ri-empty">Tidak ada data input barang untuk filter ini.</div>'; return; }
+      const pg = pgSlice(list, 'rinp', 20);
+      w.innerHTML = head + '<div class="ri-dlist">' + pg.items.map(s => {
+        const id = esc(s.id).replace(/'/g,"\\'"), disc = s.disc || 0, net = ((s.hargaModal||0) - disc) * (s.qty||0), tit = String(s.status||'').toLowerCase() === 'titipan';
+        return `<div class="ri-card ${tit ? 'tit' : 'kir'}">
+          <div class="ri-c-top"><span class="ri-c-id">${esc(s.id||'')}</span><span class="ri-c-date">${esc(fmtDate(_riDateOf(s)))}</span></div>
+          <div class="ri-c-name">${esc(s.nama||s.sku||'')}</div>
+          <div class="ri-c-meta"><span class="ri-sku">${esc(s.sku||'')}</span><span>${esc(s.driver||'-')} · Rit ${esc(s.rit||'-')}</span></div>
+          <div class="ri-c-grid">
+            <label><span>Qty</span><input type="number" min="1" inputmode="numeric" value="${s.qty}" onchange="editStockQty('${id}',this.value);riApply(true)"></label>
+            <div><span>Harga Modal</span><b>${fmtRp(s.hargaModal||0)}</b></div>
+            <div><span>Disc</span><b>${fmtRp(disc)}</b></div>
+            <div class="ri-net"><span>Net Modal</span><b>${fmtRp(net)}</b></div>
+          </div>
+          <div class="ri-c-act">
+            <select class="ri-st" onchange="editStockStatus('${id}',this.value);riApply(true)"><option value="kiriman" ${!tit?'selected':''}>Kiriman</option><option value="titipan" ${tit?'selected':''}>Titipan</option></select>
+            <button class="btn tx-b btn-primary" onclick="cetakStrukInputBarang('${id}')">🧾 Cetak</button>
+            <button class="btn tx-b ri-del" title="Hapus" aria-label="Hapus input barang" onclick="deleteStockIn('${id}')">🗑</button>
+          </div>
+        </div>`;
+      }).join('') + '</div>' + pgBar('rinp', pg.page, pg.totalPages, pg.total, pg.pageSize);
     }
     function hitungRekapLokal(list) { const driverMap = {}; list.forEach(entry => { const driver = entry.driver || '', rit = entry.rit || '', status = (entry.status||'').toLowerCase(), sku = entry.sku || '', qty = entry.qty || 0, hargaModal = entry.hargaModal || 0, disc = entry.disc || 0, netModalPerItem = hargaModal - disc, totalRp = qty * netModalPerItem; if (!driver || !rit || !sku || qty === 0) return; if (!driverMap[driver]) driverMap[driver] = {}; if (!driverMap[driver][rit]) driverMap[driver][rit] = { totalRp: 0, kiriman: { totalRp: 0, items: {} }, titipan: { totalRp: 0, items: {} } }; driverMap[driver][rit].totalRp += totalRp; if (status === 'kiriman') { driverMap[driver][rit].kiriman.totalRp += totalRp; driverMap[driver][rit].kiriman.items[sku] = (driverMap[driver][rit].kiriman.items[sku]||0) + qty; } else if (status === 'titipan') { driverMap[driver][rit].titipan.totalRp += totalRp; driverMap[driver][rit].titipan.items[sku] = (driverMap[driver][rit].titipan.items[sku]||0) + qty; } }); const rekap = [], kiriman = [], titipan = [], kirimanQty = [], titipanQty = []; for (const d in driverMap) { for (const r in driverMap[d]) { const entry = driverMap[d][r]; rekap.push({ driver: d, rit: r, total: entry.totalRp }); if (entry.kiriman.totalRp > 0) { kiriman.push({ driver: d, rit: r, total: entry.kiriman.totalRp }); for (const sku in entry.kiriman.items) kirimanQty.push({ driver: d, rit: r, sku, qty: entry.kiriman.items[sku] }); } if (entry.titipan.totalRp > 0) { titipan.push({ driver: d, rit: r, total: entry.titipan.totalRp }); for (const sku in entry.titipan.items) titipanQty.push({ driver: d, rit: r, sku, qty: entry.titipan.items[sku] }); } } } const sum = arr => arr.reduce((s,x)=>s+x.total,0); return { rekap, grandRekap: sum(rekap), kiriman, grandKiriman: sum(kiriman), titipan, grandTitipan: sum(titipan), kirimanQty, titipanQty }; }
     function _riUpdateHero(data) { try {
@@ -6780,7 +6828,7 @@
       const inpId = 'INP-' + Date.now().toString(36).toUpperCase(); 
       _currentTrxId = inpId;
       document.getElementById('contentArea').innerHTML = 
-        `<div class="jual-two-col">
+        `<div class="jual-two-col ib">
         <div class="card jual-col-left"><div class="card-title"><i class="fas fa-boxes"></i> Input Barang Masuk</div>
         <div class="form-group"><label>ID Input</label><input id="inpId" readonly value="${inpId}" style="font-family:var(--mono)"></div>
         <div class="flex-row"><div class="form-group col-1"><label>Driver *</label><select id="inpDriver">${dOpts}</select></div><div class="form-group col-1"><label>Rit *</label><input id="inpRit" placeholder="Rit"></div></div>
@@ -6801,11 +6849,15 @@
           </div>
         </div>
         </div>
-        <div class="card jual-col-right"><div class="card-title"><i class="fas fa-boxes"></i> Item</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>📦 Item</strong><button class="btn btn-outline btn-sm" onclick="addItemInputRow()">+ Item</button></div>
+        <div class="card jual-col-right"><div class="card-title ib-ct"><span><i class="fas fa-box-open"></i> Item Barang</span><button type="button" class="ib-add" onclick="addItemInputRow()"><i class="fas fa-plus"></i> Item</button></div>
         <div id="inputItemsContainer"></div>
-        <div class="total-box"><div class="flex-between"><span>Total Qty</span><span id="inpTotalQty">0</span></div><div class="flex-between"><span>Gross Modal</span><span id="inpGrossModal" style="font-family:var(--mono)">Rp 0</span></div><div class="flex-between"><span>Total Disc</span><span id="inpTotalDisc" style="font-family:var(--mono);color:var(--merah)">Rp 0</span></div><div class="flex-between" style="font-size:1.1rem;font-weight:800"><span>TOTAL MODAL BERSIH</span><span id="inpNetModal" style="font-family:var(--mono);color:var(--biru)">Rp 0</span></div></div>
-        <button class="btn btn-primary btn-block" onclick="saveStockIn()">💾 Simpan Input Barang</button>
+        <div class="ib-total">
+          <div class="ib-tr"><span>Total Qty</span><b id="inpTotalQty">0</b></div>
+          <div class="ib-tr"><span>Gross Modal</span><b id="inpGrossModal">Rp 0</b></div>
+          <div class="ib-tr"><span>Total Disc</span><b id="inpTotalDisc" class="neg">Rp 0</b></div>
+          <div class="ib-tr big"><span>Total Modal Bersih</span><b id="inpNetModal">Rp 0</b></div>
+        </div>
+        <button class="btn btn-primary btn-block ib-save" onclick="saveStockIn()"><i class="fas fa-floppy-disk"></i> Simpan Input Barang</button>
         </div>
         </div>
         `; 
@@ -9359,9 +9411,22 @@
       setInterval(checkAndRun, 60000);
     }
 
-    function addItemInputRow(skuVal) { let pOpts = '<option value="">-- pilih --</option>'; products.forEach(p => { pOpts += `<option value="${esc(p.sku)}">${esc(p.sku)} - ${esc(p.nama)}</option>`; }); const div = document.createElement('div'); div.className = 'cart-item-row'; div.innerHTML = `<select class="cart-item-select" style="flex:2;min-width:100px" onchange="isiModalInputRow(this)">${pOpts}</select><input class="cart-qty" type="number" min="1" placeholder="0" style="width:50px" oninput="recalcInputTotals()"><input class="cart-disc" type="number" min="0" value="0" placeholder="Harga Modal" readonly style="width:70px;background:var(--biru-muda)"><input class="cart-disc" type="number" min="0" value="" placeholder="Disc" style="width:55px" oninput="recalcInputTotals()"><button class="btn btn-danger btn-sm" onclick="this.parentElement.remove();recalcInputTotals()">✕</button>`; document.getElementById('inputItemsContainer').appendChild(div); if (skuVal) { const sel = div.querySelector('select'); sel.value = skuVal; isiModalInputRow(sel); } recalcInputTotals(); }
+    function addItemInputRow(skuVal) {
+      let pOpts = '<option value="">-- Pilih produk --</option>'; products.forEach(p => { pOpts += `<option value="${esc(p.sku)}">${esc(p.sku)} - ${esc(p.nama)}</option>`; });
+      const div = document.createElement('div'); div.className = 'cart-item-row ib-item';
+      div.innerHTML = `<div class="ib-top"><select class="cart-item-select" onchange="isiModalInputRow(this)">${pOpts}</select><button type="button" class="ib-del" title="Hapus item" aria-label="Hapus item" onclick="this.closest('.cart-item-row').remove();recalcInputTotals()">✕</button></div>
+        <div class="ib-grid">
+          <label><span>Qty</span><input class="cart-qty" type="number" min="1" inputmode="numeric" placeholder="0" oninput="recalcInputTotals()"></label>
+          <label><span>Harga Modal</span><input type="number" placeholder="0" readonly class="ib-ro"></label>
+          <label><span>Disc / pcs</span><input class="cart-disc" type="number" min="0" inputmode="numeric" value="" placeholder="0" oninput="recalcInputTotals()"></label>
+        </div>
+        <div class="ib-sub"><span>Subtotal</span><b class="ib-subv">Rp 0</b></div>`;
+      document.getElementById('inputItemsContainer').appendChild(div);
+      if (skuVal) { const sel = div.querySelector('select'); sel.value = skuVal; isiModalInputRow(sel); }
+      recalcInputTotals();
+    }
     function isiModalInputRow(sel) { const sku = sel.value; const p = products.find(x => x.sku === sku); const row = sel.closest('.cart-item-row'); if (!row) return; const inputs = row.querySelectorAll('input'); inputs[1].value = p ? (p.modal || 0) : 0; recalcInputTotals(); }
-    function recalcInputTotals() { const rows = document.querySelectorAll('#inputItemsContainer .cart-item-row'); let tq=0,gm=0,td=0; rows.forEach(row => { const inputs = row.querySelectorAll('input'); const q = parseInt(inputs[0].value)||0, h = parseFloat(inputs[1].value)||0, d = parseFloat(inputs[2].value)||0; tq+=q; gm+=q*h; td+=q*d; }); document.getElementById('inpTotalQty').textContent=tq; document.getElementById('inpGrossModal').textContent=fmtRp(gm); document.getElementById('inpTotalDisc').textContent=fmtRp(td); document.getElementById('inpNetModal').textContent=fmtRp(gm-td); }
+    function recalcInputTotals() { const rows = document.querySelectorAll('#inputItemsContainer .cart-item-row'); let tq=0,gm=0,td=0; rows.forEach(row => { const inputs = row.querySelectorAll('input'); const q = parseInt(inputs[0].value)||0, h = parseFloat(inputs[1].value)||0, d = parseFloat(inputs[2].value)||0; tq+=q; gm+=q*h; td+=q*d; const sv = row.querySelector('.ib-subv'); if (sv) sv.textContent = fmtRp(q*(h-d)); }); document.getElementById('inpTotalQty').textContent=tq; document.getElementById('inpGrossModal').textContent=fmtRp(gm); document.getElementById('inpTotalDisc').textContent=fmtRp(td); document.getElementById('inpNetModal').textContent=fmtRp(gm-td); }
     function getInputItems() { const rows = document.querySelectorAll('#inputItemsContainer .cart-item-row'); const items = []; rows.forEach(row => { const sel = row.querySelector('select'); const inputs = row.querySelectorAll('input'); const sku = sel.value; const p = products.find(x => x.sku === sku); if (!sku || !p) return; const qty = parseInt(inputs[0].value)||0, hargaModal = parseFloat(inputs[1].value)||0, disc = parseFloat(inputs[2].value)||0; if (qty > 0) items.push({ sku, nama: p.nama, qty, hargaModal, disc, netModal: (hargaModal - disc) * qty }); }); return items; }
     async function saveStockIn() { 
       const inpId = document.getElementById('inpId').value.trim(), driver = document.getElementById('inpDriver').value, rit = document.getElementById('inpRit').value.trim(), status = document.getElementById('inpStatus').value; 
@@ -9435,7 +9500,7 @@
         saveLocalData();
         enqueueSync('deleteInputBarang', [id], 'Hapus input barang ' + id);
         if (rec) logEditAction('stock', id, rec.nama || id, rec, null);
-        renderStockHistory();
+        renderStockHistory(); try { if (currentPage === 'rekapinput') doRekapInput(); } catch(e) {}
         Swal.fire({ toast:true, position:'top-end', showConfirmButton:false, timer:1500, icon:'success', title:'Data dihapus' });
       }
     }
