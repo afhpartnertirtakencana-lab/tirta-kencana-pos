@@ -4701,7 +4701,7 @@
     function _nettCell(t) {
       const paid = _cicPaid(t.id);
       const rt = _retNilai(t.id);
-      return (paid > 0 || rt > 0) ? `${fmtRp(_sisa(t))}<div style="font-size:.62rem;font-weight:600;opacity:.75;white-space:nowrap">dari ${fmtRp(t.nett||0)}${paid > 0 ? ' · dibayar ' + fmtRp(paid) : ''}${rt > 0 ? ' · retur ' + fmtRp(rt) : ''}</div>` : fmtRp(t.nett||0);
+      return (paid > 0 || rt > 0) ? `<span class="pt-nm">${fmtRp(_sisa(t))}</span><div class="pt-ns" style="font-size:.62rem;font-weight:600;opacity:.75;white-space:nowrap">dari ${fmtRp(t.nett||0)}${paid > 0 ? ' · dibayar ' + fmtRp(paid) : ''}${rt > 0 ? ' · retur ' + fmtRp(rt) : ''}</div>` : fmtRp(t.nett||0);
     }
     function _cicMetodeLabel(m) { return m === 'transfer' ? 'Transfer' : m === 'qris' ? 'QRIS' : 'COD'; }
     function cicilUI(id) {
