@@ -5800,11 +5800,14 @@
       // supaya harga/modal asli tetap dipertahankan selama SKU-nya tidak diganti.
       const rows = document.querySelectorAll('#editItemsWrap .edit-item-row');
       const newItems = [];
-      let blankRows = 0;
+      let blankRows = 0, invalidRows = 0;
       rows.forEach(row => {
-        const sku = row.querySelector('.edit-item-sku').value;
-        if (!sku) { blankRows++; return; } // baris baru yang produknya belum dipilih
+        const rawSku = (row.querySelector('.edit-item-sku').value || '').trim();
+        if (!rawSku) { blankRows++; return; } // baris baru yang produknya belum dipilih
         const orig = ctx.origByKey[row.dataset.key] || null;
+        const pm = products.find(x => String(x.sku).toLowerCase() === rawSku.toLowerCase());
+        const sku = pm ? pm.sku : ((orig && String(orig.sku).toLowerCase() === rawSku.toLowerCase()) ? orig.sku : '');
+        if (!sku) { invalidRows++; return; } // SKU diketik tapi tidak ada di daftar produk
         const qty = Math.max(1, parseInt(row.querySelector('.edit-item-qty').value) || (orig && orig.qty) || 1);
         const discRpPer = Math.max(0, parseFloat(row.querySelector('.edit-item-disc').value) || 0);
         const p = products.find(x => x.sku === sku);
@@ -5819,7 +5822,7 @@
       const itemDisc = newItems.reduce((s,it)=>s+(it.discRpPer||0)*(it.qty||0),0);
       const diskon = itemDisc + ctx.globalDiscPortion;
       const nett = gross - diskon + ctx.biayaJml;
-      return { items: newItems, gross, diskon, nett, blankRows };
+      return { items: newItems, gross, diskon, nett, blankRows, invalidRows };
     }
     function _editTrxRecalc() {
       const calc = _editTrxCalc();
@@ -5835,21 +5838,44 @@
     // tombol "+ Item" (it = null, produk belum dipilih). Ada tombol ✕ per baris
     // untuk menghapus item, seperti di menu Jual.
     function _editTrxRowHtml(key, it) {
-      const opts = window._editTrxProdOpts || '';
-      let optsHtml;
-      if (it) {
-        const known = products.some(p => p.sku === it.sku);
-        optsHtml = (known ? '' : `<option value="${esc(it.sku)}" selected>${esc(it.sku)} - ${esc(it.nama||'')} (sudah tidak ada di Produk)</option>`)
-          + (known ? opts.replace(`value="${esc(it.sku)}"`, `value="${esc(it.sku)}" selected`) : opts);
-      } else {
-        optsHtml = `<option value="" selected>-- Pilih Produk --</option>` + opts;
-      }
-      return `<div class="edit-item-row" data-key="${key}" style="display:flex;gap:6px;align-items:center;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:8px 10px">
-            <select class="edit-item-sku" onchange="_editTrxRecalc()" style="flex:2;min-width:0;font-size:0.78rem;padding:7px 8px;border-radius:8px;border:1px solid #E2E8F0;background:#fff;color:#1a2332">${optsHtml}</select>
-            <input class="edit-item-qty" type="number" min="1" value="${it ? (it.qty||1) : 1}" title="Qty" oninput="_editTrxRecalc()" style="width:52px;font-size:0.78rem;padding:7px 6px;border-radius:8px;border:1px solid #E2E8F0;background:#fff;text-align:center;color:#1a2332">
-            <input class="edit-item-disc" type="number" min="0" value="${it ? (it.discRpPer||0) : 0}" title="Disc per item (Rp)" oninput="_editTrxRecalc()" style="width:76px;font-size:0.78rem;padding:7px 6px;border-radius:8px;border:1px solid #E2E8F0;background:#fff;text-align:center;color:#1a2332">
-            <button type="button" onclick="_editTrxRemoveItem(this)" title="Hapus item ini" style="width:28px;height:28px;border-radius:8px;border:none;background:#FEE2E2;color:#DC2626;cursor:pointer;flex-shrink:0;font-size:0.8rem;padding:0">✕</button>
+      const pm = it ? products.find(x => String(x.sku).toLowerCase() === String(it.sku).toLowerCase()) : null;
+      const nm = it ? ((pm ? pm.nama : it.nama) || '') : '';
+      const IS = 'font-size:0.78rem;padding:7px 8px;border-radius:8px;border:1px solid #E2E8F0;background:#fff;color:#1a2332';
+      return `<div class="edit-item-row" data-key="${key}" style="display:flex;gap:6px;align-items:flex-start;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:8px 10px">
+            <div style="flex:2;min-width:0"><input class="edit-item-sku" list="editSkuList" value="${it ? esc(it.sku) : ''}" placeholder="Kode / SKU" autocomplete="off" oninput="_editSkuInput(this)" onchange="_editSkuInput(this)" style="width:100%;box-sizing:border-box;${IS}"><div class="edit-item-nm" style="font-size:0.66rem;color:#5a7a90;margin:3px 2px 0;line-height:1.25;word-break:break-word">${esc(nm)}</div></div>
+            <input class="edit-item-qty" type="number" min="1" value="${it ? (it.qty||1) : 1}" title="Qty" oninput="_editTrxRecalc()" style="width:52px;text-align:center;${IS};padding:7px 6px">
+            <input class="edit-item-disc" type="number" min="0" value="${it ? (it.discRpPer||0) : 0}" title="Disc per item (Rp)" oninput="this.dataset.manual='1';_editTrxRecalc()" style="width:76px;text-align:center;${IS};padding:7px 6px">
+            <button type="button" onclick="_editTrxRemoveItem(this)" title="Hapus item ini" style="width:28px;height:28px;border-radius:8px;border:none;background:#FEE2E2;color:#DC2626;cursor:pointer;flex-shrink:0;font-size:0.8rem;padding:0;margin-top:2px">✕</button>
           </div>`;
+    }
+    // [v119] SKU bergaya menu Jual + Disc otomatis sesuai pelanggan (database Diskon Pelanggan)
+    function _editSkuOf(row) {
+      const raw = (row.querySelector('.edit-item-sku').value || '').trim().toLowerCase();
+      const p = raw ? products.find(x => String(x.sku).toLowerCase() === raw) : null;
+      return p ? p.sku : '';
+    }
+    function _editDpApply(row) {
+      const d = row.querySelector('.edit-item-disc'); if (!d || d.dataset.manual === '1') return;
+      const sk = _editSkuOf(row), cust = document.getElementById('editCust')?.value || '';
+      const v = sk ? _dpFor(cust, sk) : null;
+      if (v !== null) { d.value = v || 0; d.dataset.auto = '1'; }
+      else if (d.dataset.auto === '1') { d.value = 0; d.dataset.auto = ''; }
+    }
+    function _editDpAll() {
+      document.querySelectorAll('#editItemsWrap .edit-item-row').forEach(_editDpApply);
+      _editTrxRecalc();
+    }
+    function _editSkuInput(inp) {
+      const row = inp.closest('.edit-item-row'); if (!row) return;
+      const raw = (inp.value || '').trim(), sk = _editSkuOf(row), nmEl = row.querySelector('.edit-item-nm');
+      const orig = (window._editTrxCtx?.origByKey || {})[row.dataset.key];
+      if (nmEl) {
+        if (sk) { nmEl.textContent = products.find(x => x.sku === sk).nama || ''; nmEl.style.color = '#5a7a90'; }
+        else if (orig && raw && String(orig.sku).toLowerCase() === raw.toLowerCase()) { nmEl.textContent = orig.nama || ''; nmEl.style.color = '#5a7a90'; }
+        else { nmEl.textContent = raw ? 'SKU tidak ditemukan' : ''; nmEl.style.color = '#DC2626'; }
+      }
+      if (sk && row.dataset.lastSku !== sk) { row.dataset.lastSku = sk; _editDpApply(row); }
+      _editTrxRecalc();
     }
     function _editTrxAddItem() {
       const ctx = window._editTrxCtx;
@@ -5884,7 +5910,7 @@
       // punya key unik (o0, o1, ...) supaya harga/modal ASLI-nya bisa
       // dipertahankan walau baris lain ditambah/dihapus, dan tombol ✕ untuk
       // hapus item ini dari transaksi.
-      window._editTrxProdOpts = products.map(p => `<option value="${esc(p.sku)}">${esc(p.sku)} - ${esc(p.nama)}</option>`).join('');
+      window._editTrxProdOpts = products.map(p => `<option value="${esc(p.sku)}">${esc(p.nama)}</option>`).join('');
       const origByKey = {};
       items.forEach((it,i) => { origByKey['o'+i] = it; });
       let itemsHtml = items.length ? items.map((it,i) => _editTrxRowHtml('o'+i, it)).join('') : '';
@@ -5909,7 +5935,7 @@
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
             <div><label style="font-size:0.64rem;font-weight:700;color:#5a7a90;text-transform:uppercase;letter-spacing:.03em;display:block;margin-bottom:4px"><i class="fas fa-user" style="margin-right:4px"></i>Customer</label>
-              <select id="editCust" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #E2E8F0;background:#F8FAFC;font-size:0.85rem;color:#1a2332">${allCustomers.map(c => `<option value="${esc(c)}" ${c===trx.customer?'selected':''}>${esc(c)}</option>`).join('')}${!allCustomers.includes(trx.customer||'') && trx.customer ? `<option value="${esc(trx.customer)}" selected>${esc(trx.customer)}</option>` : ''}</select></div>
+              <input id="editCust" list="editCustList" value="${esc(trx.customer||'')}" placeholder="Nama pelanggan" autocomplete="off" oninput="_editDpAll()" onchange="_editDpAll()" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #E2E8F0;background:#F8FAFC;font-size:0.85rem;color:#1a2332"><datalist id="editCustList">${allCustomers.map(c => `<option value="${esc(c)}"></option>`).join('')}</datalist><datalist id="editSkuList">${window._editTrxProdOpts}</datalist></div>
             <div><label style="font-size:0.64rem;font-weight:700;color:#5a7a90;text-transform:uppercase;letter-spacing:.03em;display:block;margin-bottom:4px"><i class="fas fa-id-badge" style="margin-right:4px"></i>Sales</label>
               <select id="editSales" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #E2E8F0;background:#F8FAFC;font-size:0.85rem;color:#1a2332">${(settings.salesList||[]).map(s => `<option value="${esc(s)}" ${s===trx.sales?'selected':''}>${esc(s)}</option>`).join('')}${!(settings.salesList||[]).includes(trx.sales||'') && trx.sales ? `<option value="${esc(trx.sales)}" selected>${esc(trx.sales)}</option>` : ''}</select></div>
           </div>
@@ -5943,6 +5969,7 @@
           // [NEW] Validasi tambahan karena sekarang item bisa ditambah/dihapus
           // bebas - cegah simpan kalau ada baris baru yang produknya belum
           // dipilih, atau kalau semua item malah dihapus semua.
+          if (calc.invalidRows > 0) { Swal.showValidationMessage('Ada SKU yang tidak ada di daftar produk. Pilih dari saran atau perbaiki kodenya.'); return false; }
           if (calc.blankRows > 0) { Swal.showValidationMessage('Ada baris item yang produknya belum dipilih. Pilih produknya atau hapus barisnya (✕).'); return false; }
           if (calc.items.length === 0) { Swal.showValidationMessage('Transaksi harus punya minimal 1 item.'); return false; }
           return {
