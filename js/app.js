@@ -59,7 +59,7 @@
     // ══════════════════════════════════════════════════════════════
     // Fungsi yang memang butuh waktu lama (AI, kirim email): batas waktu lebih panjang dan TANPA jalur cadangan GET,
     // supaya server tidak diminta mengerjakan hal yang sama dua kali (boros jatah AI / email ganda).
-    const _GAS_LONG = { aiTanya: 75000, kirimLaporanEmail: 60000, kirimNotifTes: 45000, selfTest: 60000, backupNow: 60000, driveStatus: 60000, driveSimpanLaporan: 60000, driveEksporData: 120000, driveRestoreBackup: 240000 };
+    const _GAS_LONG = { aiTanya: 75000, kirimLaporanEmail: 60000, kirimNotifTes: 45000, selfTest: 60000, backupNow: 60000, driveStatus: 60000, driveSimpanLaporan: 60000, driveEksporData: 120000, driveRestoreBackup: 240000, arsipRingkas: 90000, arsipSalin: 300000, arsipHapus: 300000 };
     // ===== [v28] Cache baca + stale-while-revalidate =====
     // Panggilan baca (get*) tertentu: hasil disimpan sebentar di memori sehingga membuka menu/riwayat/ulangi-pesanan
     // tidak menunggu server lagi. 'fresh' = langsung dipakai tanpa ke server; 'stale' = tetap ditampilkan seketika
@@ -1303,7 +1303,7 @@
       try {
         const [prod, cust, trx, set, users, stockIn, gasDrivers] = await Promise.all([
           gasCall('getProducts', []), gasCall('getCustomers', []),
-          gasCall('getTrxList', []), gasCall('getSettings', []), gasCall('getUsers', []),
+          gasCall('getTrxList', [_trxDays()]), gasCall('getSettings', []), gasCall('getUsers', []),
           gasCall('getInputBarangHistory', []), gasCall('getDrivers', [])
         ]);
         syncCustomerPhonesFromGAS(); // [NEW] tarik nomor WA pelanggan terbaru dari Sheets juga (tidak perlu ditunggu/di-await, biar tidak memperlambat sync utama)
@@ -1316,6 +1316,7 @@
         if (Array.isArray(prod)) products = prod;
         if (Array.isArray(cust)) { allCustomers = cust; pelanggan = cust.slice(); }
         if (Array.isArray(trx)) {
+          try { const _d = _trxDays(), _co = localDateStr(new Date(Date.now() - _d * 86400000)); window._tkTrxLimited = _d > 0 && !trx.some(t => t.tgl && String(t.tgl).substring(0,10) < _co && !/belum/i.test(t.status || '')); } catch(e) { window._tkTrxLimited = false; }
           const localMap = new Map(allTrxList.map(t => [t.id, t]));
           // [FIX] Backend getTrxList() sekarang SUDAH benar menyertakan item
           // (digabung dari sheet Detail - lihat perbaikan di backend .gs). Sebelumnya
@@ -1954,6 +1955,7 @@
           <div id="dxAlerts"></div>
           <button type="button" class="dx-lap-btn" onclick="showLaporanHarian()"><i class="fas fa-file-lines"></i> Laporan Harian <span>Print · PNG · WA</span></button>
           <div id="dxLowStock"></div>
+          <div id="dxSys"></div>
           ${_dxRekapPanels(today, todayTx)}
         `;
       }
@@ -1965,6 +1967,7 @@
       document.getElementById('contentArea').innerHTML = h;
       try { _dxLoadAlerts(); } catch(e) {}
       try { _dxLoadLowStock(); } catch(e) {}
+      try { _dxLoadSys(); } catch(e) {}
       // Lengkapi item transaksi hari ini (sekali) agar rekap SKU/Customer akurat
       if (role !== 'driver' && !window._dxItemsLoading) {
         const need = allTrxList.some(t => (t.tgl||'').substring(0,10) === today && !(Array.isArray(t.items) && t.items.length));
@@ -5359,6 +5362,11 @@
           <button class="btn btn-primary btn-block" id="btnLapEmail" onclick="laporanEmailUI()"><i class="fas fa-paper-plane"></i> Kirim Laporan Hari Ini ke Email</button>
         </div>
         <div class="card">
+          <div class="card-title"><i class="fas fa-box-archive"></i> Arsip Tahunan</div>
+          <div class="text-sm" style="color:var(--text3);margin-bottom:10px">Memindahkan transaksi tahun lalu ke file Spreadsheet terpisah (folder Drive “Arsip Tirta Kencana”) agar data utama tetap ringan. Transaksi tahun berjalan dan yang belum lunas tidak ikut diarsipkan. Dua langkah: <b>1) Salin ke arsip</b> (aman), lalu <b>2) Hapus dari data utama</b> (setelah diverifikasi dan dibackup otomatis).</div>
+          <div id="arsipList" class="text-sm" style="color:var(--text3)">Memuat…</div>
+        </div>
+        <div class="card">
           <div class="card-title"><i class="fas fa-database"></i> Backup Data</div>
           <div class="text-sm" style="color:var(--text3);margin-bottom:10px">Backup otomatis berjalan tiap malam (~23.30) ke folder Drive “Backup Tirta Kencana”, 30 salinan terakhir disimpan. Anda juga bisa membuat salinan sekarang.</div>
           <button class="btn btn-primary btn-block" id="btnBackupNow" onclick="backupNowUI()"><i class="fas fa-cloud-arrow-up"></i> Backup Sekarang</button>
@@ -5375,7 +5383,7 @@
           <div class="flex-between" style="padding:12px 14px"><div style="font-weight:800;font-size:.85rem"><i class="fas fa-clipboard-list" style="margin-right:6px"></i>Audit Log <span class="text-sm" style="color:var(--text3);font-weight:600">(300 terbaru)</span></div><button class="btn btn-sm btn-outline" onclick="refreshAuditLog()"><i class="fas fa-rotate"></i></button></div>
           <div id="auditList" class="text-sm text-center" style="padding:24px;color:var(--text3)"><i class="fas fa-spinner fa-spin"></i> Memuat…</div>
         </div>`;
-      refreshAuditLog(); loadBackupList(); loadLoginLog();
+      refreshAuditLog(); loadBackupList(); loadArsipList(); loadLoginLog();
     }
 
     // ===== Uji Sistem & Notifikasi Pemilik =====
@@ -5542,6 +5550,33 @@
         if (low.length) { L.push('', '📦 *Stok menipis:*'); low.forEach(r => L.push(`• ${r.nama||r.sku}: ${r.stokAkhir||0} (min ${mins[r.sku]})`)); }
       } catch(e) {}
       window.open('https://wa.me/' + no + '?text=' + encodeURIComponent(L.join('\n')), '_blank');
+    }
+    async function loadArsipList() {
+      const el = document.getElementById('arsipList'); if (!el) return;
+      try {
+        const r = await gasCall('arsipRingkas', [], 0);
+        const rows = (r && r.daftar) || [];
+        if (!rows.length) { el.innerHTML = 'Belum ada data tahun lalu yang bisa diarsipkan.'; return; }
+        el.innerHTML = rows.map(x => `<div style="padding:10px 0;border-top:1px solid rgba(128,150,180,.18)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:.95rem;color:var(--text)">Tahun ${x.tahun}</b><span style="font-size:.72rem">${x.trx} transaksi · ${x.detail} baris item${x.belumLunas ? ' · ' + x.belumLunas + ' belum lunas (tetap)' : ''}</span></div>
+          <div style="font-size:.72rem;margin:4px 0 8px">${x.arsipUrl ? 'Arsip dibuat: ' + esc(x.arsipDibuat) + ' · <a href="' + esc(x.arsipUrl) + '" target="_blank" rel="noopener" style="color:#29A8FF;font-weight:700">Buka arsip</a>' : 'Arsip belum dibuat.'}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-primary" onclick="arsipSalinUI(${x.tahun})"><i class="fas fa-copy"></i> 1. Salin ke arsip</button><button class="btn btn-sm btn-outline" ${x.arsipUrl ? '' : 'disabled'} style="color:#DC2626;border-color:#DC2626" onclick="arsipHapusUI(${x.tahun}, ${x.trx}, ${x.detail})"><i class="fas fa-trash"></i> 2. Hapus dari data utama</button></div></div>`).join('');
+      } catch (e) { el.innerHTML = '<span style="color:#DC2626">Gagal memuat: ' + esc(e.message || String(e)) + '</span>'; }
+    }
+    async function arsipSalinUI(thn) {
+      const c = await Swal.fire({ icon: 'question', title: 'Salin tahun ' + thn + ' ke arsip?', html: 'Data <b>hanya disalin</b>, tidak ada yang dihapus. Boleh diulang kapan saja.', showCancelButton: true, confirmButtonText: 'Salin', cancelButtonText: 'Batal' });
+      if (!c.isConfirmed) return;
+      Swal.fire({ title: 'Menyalin ke arsip…', text: 'Bisa memakan waktu beberapa menit. Jangan tutup aplikasi.', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try { const r = await gasCall('arsipSalin', [thn], 0); await Swal.fire({ icon: 'success', title: 'Arsip ' + thn + ' siap', html: r.trx + ' transaksi dan ' + r.detail + ' baris item disalin.<br><a href="' + esc(r.url) + '" target="_blank" rel="noopener">Buka file arsip</a><br><small>Periksa isinya, lalu lanjut ke langkah 2 bila sudah yakin.</small>' }); }
+      catch (e) { Swal.fire('Gagal', esc(e.message || String(e)), 'error'); }
+      loadArsipList();
+    }
+    async function arsipHapusUI(thn, nTrx, nDet) {
+      const c = await Swal.fire({ icon: 'warning', title: 'Hapus tahun ' + thn + ' dari data utama?', html: 'Sebanyak <b>' + nTrx + ' transaksi</b> dan <b>' + nDet + ' baris item</b> akan dihapus dari sheet utama (laporan tahun itu tidak lagi tampil di aplikasi; datanya tetap ada di file arsip).<br><br>Sistem memverifikasi arsip dan membuat backup otomatis dulu.<br><br>Ketik <b>HAPUS ' + thn + '</b> untuk melanjutkan:', input: 'text', inputPlaceholder: 'HAPUS ' + thn, showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal', confirmButtonColor: '#DC2626', preConfirm: v => (String(v || '').trim().toUpperCase() === 'HAPUS ' + thn) ? true : (Swal.showValidationMessage('Ketikan harus persis: HAPUS ' + thn), false) });
+      if (!c.isConfirmed) return;
+      Swal.fire({ title: 'Memverifikasi, membackup, lalu menghapus…', text: 'Jangan tutup aplikasi.', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try { const r = await gasCall('arsipHapus', [thn], 0); await Swal.fire({ icon: 'success', title: 'Selesai', html: r.dihapusTrx + ' transaksi dan ' + r.dihapusDetail + ' baris item dipindahkan ke arsip.<br><small>Backup pengaman: ' + esc(r.backup || '-') + '</small>' }); try { await syncFromGAS(); } catch (x) {} }
+      catch (e) { Swal.fire('Dibatalkan', esc(e.message || String(e)), 'error'); }
+      loadArsipList();
     }
     async function loadBackupList() {
       const el = document.getElementById('backupList'); if (!el) return;
@@ -10233,6 +10268,8 @@
           <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="tkBoldChk" onchange="tkSetTextBold(this.checked)" style="width:auto"> Tulisan lebih tegas (lebih tebal &amp; kontras tinggi)</label></div>
           <div class="section-title">💬 Aplikasi WhatsApp (perangkat ini)</div>
           <div class="form-group"><label>Kirim nota / pesan ke pelanggan lewat</label><select id="tkWaSel" onchange="tkSetWaApp(this.value)"><option value="">Otomatis (bawaan HP)</option><option value="wa">WhatsApp biasa</option><option value="w4b">WhatsApp Business</option></select><small style="opacity:.75">Berlaku untuk HP/tablet ini saja. Kalau aplikasi yang dipilih belum terpasang, akan dibuka lewat bawaan.</small></div>
+          <div class="section-title">🗂 Riwayat Transaksi yang Dimuat</div>
+          <div class="form-group"><label>Muat transaksi dalam</label><select id="tkTrxDaysSel" onchange="tkSetTrxDays(this.value)"><option value="30">30 hari terakhir</option><option value="60">60 hari terakhir</option><option value="90">90 hari terakhir (disarankan)</option><option value="180">180 hari terakhir</option><option value="365">1 tahun terakhir</option><option value="0">Semua riwayat</option></select><small style="opacity:.75">Membuat aplikasi tetap cepat saat data makin banyak. Transaksi yang belum lunas selalu ikut dimuat. Laporan periode lebih lama memakai tombol “Muat semua riwayat”.</small></div>
           <div class="section-title">🏢 Info Toko</div>
           <div class="form-group"><label>Logo</label><div class="img-upload-box" onclick="document.getElementById('logoInput').click()"><input type="file" id="logoInput" accept="image/*" onchange="uploadLogo(event)" style="display:none"><div id="logoPrev"><div class="img-placeholder">🖼️ Klik untuk upload logo</div></div></div></div>
           <div class="form-group"><label>QRIS</label><div class="img-upload-box" onclick="document.getElementById('qrisInput').click()"><input type="file" id="qrisInput" accept="image/*" onchange="uploadQris(event)" style="display:none"><div id="qrisPrev"><div class="img-placeholder">📱 Upload gambar QRIS</div></div></div></div>
@@ -11572,3 +11609,55 @@ if ('serviceWorker' in navigator) {
     return _open(url, t, f);
   };
 })();
+
+// [v122] Muat riwayat transaksi terbatas (default 90 hari) + banner + ringkasan sistem di Dashboard
+function _trxDays() {
+  try { if (sessionStorage.getItem('tirtaTrxFull') === '1') return 0; } catch (e) {}
+  let v = '90'; try { v = localStorage.getItem('tirtaTrxDays') || '90'; } catch (e) {}
+  const n = parseInt(v, 10); return isNaN(n) ? 90 : n;
+}
+function tkSetTrxDays(v) {
+  try { localStorage.setItem('tirtaTrxDays', String(v)); sessionStorage.removeItem('tirtaTrxFull'); } catch (e) {}
+  if (typeof Swal !== 'undefined') Swal.fire({ toast: true, position: 'top', timer: 1600, showConfirmButton: false, icon: 'success', title: v === '0' ? 'Memuat semua riwayat…' : 'Memuat ' + v + ' hari terakhir…' });
+  try { syncFromGAS().then(() => { try { renderContent(); } catch (e) {} }); } catch (e) {}
+}
+async function tkLoadAllTrx() {
+  try { sessionStorage.setItem('tirtaTrxFull', '1'); } catch (e) {}
+  if (typeof Swal !== 'undefined') Swal.fire({ title: 'Memuat semua riwayat…', text: 'Mohon tunggu sebentar', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  try { await syncFromGAS(); } catch (e) {}
+  try { if (typeof Swal !== 'undefined') Swal.close(); } catch (e) {}
+  try { renderContent(); } catch (e) {}
+}
+const _TK_LIMIT_PAGES = ['transaksi', 'rekap', 'laporanbulanan', 'profit', 'grafik', 'analisacust', 'rekapharian'];
+function _tkLimitBanner() {
+  const ca = document.getElementById('contentArea'); if (!ca) return;
+  const old = document.getElementById('tkLimitBanner');
+  if (!window._tkTrxLimited || !_TK_LIMIT_PAGES.includes(currentPage)) { if (old) old.remove(); return; }
+  if (old) return;
+  const d = _trxDays();
+  ca.insertAdjacentHTML('afterbegin', `<div id="tkLimitBanner" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);font-size:.78rem;line-height:1.4;color:var(--text)"><span style="flex:1;min-width:200px"><b>Data dibatasi ${d} hari terakhir</b> (ditambah yang belum lunas). Laporan periode lebih lama bisa belum lengkap.</span><button type="button" class="btn btn-sm btn-primary" style="white-space:nowrap" onclick="tkLoadAllTrx()">Muat semua riwayat</button></div>`);
+}
+{
+  const _rc = renderContent;
+  renderContent = function () { _rc.apply(this, arguments); try { _tkLimitBanner(); setTimeout(_tkLimitBanner, 700); } catch (e) {} };
+  const _ap = window.tkApplyText;
+  window.tkApplyText = function () { if (_ap) _ap.apply(this, arguments); const e = document.getElementById('tkTrxDaysSel'); if (e) { let v = '90'; try { v = localStorage.getItem('tirtaTrxDays') || '90'; } catch (x) {} e.value = v; } };
+}
+
+// [v122] Dashboard: status sistem (backup terakhir + pembatas riwayat) - ringkas, hanya admin
+async function _dxLoadSys() {
+  const el = document.getElementById('dxSys'); if (!el || currentUser?.role !== 'admin') return;
+  const rows = [];
+  if (window._tkTrxLimited) rows.push({ ic: 'fa-database', c: '#D97706', t: 'Riwayat dimuat ' + _trxDays() + ' hari terakhir', a: '<button class="btn btn-sm btn-outline" style="white-space:nowrap" onclick="tkLoadAllTrx()">Muat semua</button>' });
+  let bk = window._dxBk;
+  if (!bk || Date.now() - bk.t > 30 * 60000) {
+    try { const l = await gasCall('listBackups', [], 0); bk = window._dxBk = { t: Date.now(), last: Array.isArray(l) && l[0] ? l[0] : null }; } catch (e) { bk = null; }
+  }
+  if (bk) {
+    let ok = false, txt = 'Belum ada backup otomatis';
+    if (bk.last) { const ms = Date.now() - new Date(String(bk.last.dibuat).replace(' ', 'T') + '+07:00').getTime(); const jam = Math.max(0, Math.round(ms / 3600000)); ok = jam <= 36; txt = 'Backup terakhir: ' + (jam < 1 ? 'baru saja' : jam < 48 ? jam + ' jam lalu' : Math.round(jam / 24) + ' hari lalu'); }
+    rows.push({ ic: ok ? 'fa-shield-halved' : 'fa-triangle-exclamation', c: ok ? '#16A34A' : '#DC2626', t: txt + (ok ? '' : ' — periksa menu Backup & Audit'), a: '<button class="btn btn-sm btn-outline" style="white-space:nowrap" onclick="navigateTo(\'auditlog\')">Buka</button>' });
+  }
+  const el2 = document.getElementById('dxSys'); if (!el2) return;
+  el2.innerHTML = rows.length ? '<div class="dx-panel" style="margin:10px 0">' + rows.map(r => `<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><i class="fas ${r.ic}" style="color:${r.c};width:18px;text-align:center"></i><span style="flex:1;font-size:.8rem;color:var(--text)">${r.t}</span>${r.a}</div>`).join('') + '</div>' : '';
+}
