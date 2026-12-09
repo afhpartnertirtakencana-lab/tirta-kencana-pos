@@ -10267,6 +10267,9 @@
           <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="tkBoldChk" onchange="tkSetTextBold(this.checked)" style="width:auto"> Tulisan lebih tegas (lebih tebal &amp; kontras tinggi)</label></div>
           <div class="section-title">💬 Aplikasi WhatsApp (perangkat ini)</div>
           <div class="form-group"><label>Kirim nota / pesan ke pelanggan lewat</label><select id="tkWaSel" onchange="tkSetWaApp(this.value)"><option value="">Otomatis (bawaan HP)</option><option value="wa">WhatsApp biasa</option><option value="w4b">WhatsApp Business</option></select><small style="opacity:.75">Berlaku untuk HP/tablet ini saja. Kalau aplikasi yang dipilih belum terpasang, akan dibuka lewat bawaan.</small></div>
+          <div class="section-title">⚡ Kecepatan Aplikasi</div>
+          <div class="form-group"><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="tkLiteChk" onchange="tkSetLite(this.checked)" style="width:22px;height:22px;flex:0 0 22px"> Mode Ringan</label><small style="opacity:.75">Mematikan efek blur, bayangan, dan animasi supaya menu terbuka lebih cepat di HP yang kurang kencang. Tampilan sedikit lebih polos.</small></div>
+          <div class="form-group"><button type="button" class="btn btn-outline btn-block" onclick="tkDiagSpeed()"><i class="fas fa-gauge-high"></i> Cek Kecepatan Aplikasi</button><small style="opacity:.75">Mengukur waktu buka menu dan ukuran data di perangkat ini.</small></div>
           <div class="section-title">🗂 Riwayat Transaksi yang Dimuat</div>
           <div class="form-group"><label>Muat transaksi dalam</label><select id="tkTrxDaysSel" onchange="tkSetTrxDays(this.value)"><option value="30">30 hari terakhir</option><option value="60">60 hari terakhir</option><option value="90">90 hari terakhir (disarankan)</option><option value="180">180 hari terakhir</option><option value="365">1 tahun terakhir</option><option value="0">Semua riwayat</option></select><small style="opacity:.75">Membuat aplikasi tetap cepat saat data makin banyak. Transaksi yang belum lunas selalu ikut dimuat. Laporan periode lebih lama memakai tombol “Muat semua riwayat”.</small></div>
           <div class="section-title">🏢 Info Toko</div>
@@ -11659,4 +11662,36 @@ async function _dxLoadSys() {
   }
   const el2 = document.getElementById('dxSys'); if (!el2) return;
   el2.innerHTML = rows.length ? '<div class="dx-panel" style="margin:10px 0">' + rows.map(r => `<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><i class="fas ${r.ic}" style="color:${r.c};width:18px;text-align:center"></i><span style="flex:1;font-size:.8rem;color:var(--text)">${r.t}</span>${r.a}</div>`).join('') + '</div>' : '';
+}
+
+// [v125] Kecepatan: Mode Ringan + alat ukur (long task, waktu buka menu, ukuran data)
+window._tkLong = [];
+try { new PerformanceObserver(l => { l.getEntries().forEach(e => { window._tkLong.push({ t: Math.round(e.startTime), d: Math.round(e.duration) }); if (window._tkLong.length > 80) window._tkLong.shift(); }); }).observe({ entryTypes: ['longtask'] }); } catch (e) {}
+function tkSetLite(on) { try { localStorage.setItem('tirtaLite', on ? '1' : '0'); } catch (e) {} document.body.classList.toggle('tk-lite', !!on); }
+(function () {
+  const apply = () => { let v = '0'; try { v = localStorage.getItem('tirtaLite') || '0'; } catch (e) {} document.body.classList.toggle('tk-lite', v === '1'); };
+  if (document.body) apply(); else document.addEventListener('DOMContentLoaded', apply);
+  const _ap = window.tkApplyText;
+  window.tkApplyText = function () { if (_ap) _ap.apply(this, arguments); apply(); const c = document.getElementById('tkLiteChk'); if (c) c.checked = document.body.classList.contains('tk-lite'); };
+})();
+async function tkDiagSpeed() {
+  const prev = currentPage, res = [];
+  try {
+    for (const pg of ['penjualan', 'transaksi', 'dashboard']) {
+      const a = performance.now(); navigateTo(pg);
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      res.push(pg + ': ' + Math.round(performance.now() - a) + ' ms');
+    }
+  } catch (e) {}
+  try { navigateTo(prev || 'dashboard'); } catch (e) {}
+  let kb = 0; try { kb = Math.round((localStorage.getItem('tirtaFullData') || '').length / 1024); } catch (e) {}
+  const t0 = performance.now(); let js = 0; try { js = JSON.stringify({ products, allTrxList, allCustomers }).length; } catch (e) {} const ser = Math.round(performance.now() - t0);
+  const L = (window._tkLong || []).slice(-30), mx = L.reduce((m, x) => Math.max(m, x.d), 0), tot = L.reduce((m, x) => m + x.d, 0);
+  const nodes = document.getElementsByTagName('*').length;
+  Swal.fire({ title: 'Cek Kecepatan', width: 380, html: `<div style="text-align:left;font-size:.85rem;line-height:1.6">
+    <b>Waktu buka menu</b><br>${res.join('<br>')}<br><br>
+    <b>Data di perangkat</b><br>Transaksi: ${allTrxList.length} · Produk: ${products.length} · Pelanggan: ${allCustomers.length}<br>Ukuran simpanan lokal: ${kb} KB<br>Waktu menyusun data: ${ser} ms<br><br>
+    <b>Gangguan (long task) 30 terakhir</b><br>${L.length} kali · terlama ${mx} ms · total ${tot} ms<br><br>
+    <b>Perangkat</b><br>Memori ${navigator.deviceMemory || '?'} GB · Inti CPU ${navigator.hardwareConcurrency || '?'} · Elemen halaman ${nodes}<br>Mode Ringan: ${document.body.classList.contains('tk-lite') ? 'aktif' : 'mati'} · Tulisan jelas: ${document.body.classList.contains('tk-clear') ? 'aktif' : 'mati'}
+    </div>`, confirmButtonText: 'Tutup' });
 }
