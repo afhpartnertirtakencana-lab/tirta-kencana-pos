@@ -2941,7 +2941,8 @@
       style.textContent = `
         .jual-two-col{display:flex;flex-direction:column;gap:14px;}
         @media (min-width:860px){
-          .jual-two-col{display:grid;grid-template-columns:360px 1fr;align-items:start;gap:18px;}
+          .jual-two-col{display:grid;grid-template-columns:360px minmax(0,1fr);align-items:start;gap:18px;}
+          .jual-two-col>*{min-width:0;}
           .jual-two-col .jual-col-left,.jual-two-col .jual-col-right{margin-top:0;}
           .jual-two-col .jual-col-left{position:sticky;top:12px;}
         }
@@ -8828,7 +8829,7 @@
           <button class="btn btn-primary btn-block" onclick="titipanAddEntry()"><i class="fas fa-plus"></i> Tambah</button>
         </div>
 
-        <div class="jual-two-col">
+        <div class="jual-two-col tit-two">
           <div class="card jual-col-left">
             <div class="card-title"><i class="fas fa-boxes"></i> Sisa Titipan per SKU</div>
             <div class="table-wrap"><table>
