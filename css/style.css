@@ -1391,7 +1391,7 @@ body.light-mode .jx .jx-idpill { background:rgba(255,255,255,0.22); }
 .tx .tx-act .btn-outline { border-color:rgba(41,168,255,0.4); color:#5CC0FF; }
 
 /* HP: baris tabel jadi kartu */
-@media (max-width:760px){
+@media (max-width:1180px){
   .tx .tw-scroll-toolbar { display:none !important; }
   .tx-table, .tx-table tbody { display:block; }
   .tx-table thead { display:none; }
@@ -1427,7 +1427,7 @@ body.light-mode .tx .tx-act .btn-outline { color:#0067B8; border-color:rgba(0,12
 }
 .tx .tx-search input { padding-left:36px !important; }
 .tx .table-wrap { padding:0 !important; margin:0 !important; }
-@media (max-width:760px){ .tx .table-wrap { overflow:visible !important; } .tx-table { width:100%; } }
+@media (max-width:1180px){ .tx .table-wrap { overflow:visible !important; } .tx-table { width:100%; } }
 body .tx .tx-card, body.light-mode .tx .tx-card { background:transparent !important; box-shadow:none !important; border:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
 
 /* ================================================================
@@ -1550,7 +1550,7 @@ body:not(.light-mode) .ri [style*="color:var(--biru)"], body:not(.light-mode) .s
 .rsp .rsp-table .btn-primary { background:linear-gradient(135deg,#0078D4,#29A8FF); border:none; color:#fff; border-radius:10px; font-weight:800; }
 .rsp .rsp-table .btn-outline { border-color:rgba(41,168,255,0.4); color:#5CC0FF; border-radius:10px; }
 
-@media (max-width:760px){
+@media all{
   .rsp .tw-scroll-toolbar { display:none !important; }
   .rsp .table-wrap { overflow:visible !important; padding:0 !important; }
   .rsp-table, .rsp-table tbody { display:block; white-space:normal !important; }
@@ -1942,7 +1942,7 @@ body.light-mode .pt .btn-outline { background:#FFF1F1 !important; }
 .tx .tx-act .tx-b-del { margin-left:14px; min-width:42px; padding:0 10px; background:transparent !important; border:1.5px solid rgba(239,68,68,.55) !important; color:#F87171 !important; box-shadow:none; }
 .tx .tx-act .tx-b-del:hover { background:rgba(239,68,68,.15) !important; }
 body.light-mode .tx .tx-act .tx-b-del { color:#DC2626 !important; border-color:rgba(220,38,38,.5) !important; }
-@media (max-width:760px) {
+@media (max-width:1180px) {
   .tx-stat { grid-column:1 / -1; }
   .tx .tx-act { grid-column:1 / -1; margin-top:12px; justify-content:stretch; display:flex !important; }
   .tx .tx-act .tx-b-print, .tx .tx-act .tx-b-edit { flex:1; }
@@ -2816,3 +2816,35 @@ body.light-mode .ri-del{color:#DC2626}
 
 /* [v125] Mode Ringan: matikan efek yang berat di HP kurang kencang */
 body.tk-lite *,body.tk-lite *::before,body.tk-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;transition:none!important}
+
+/* ===== [v127] Web/tablet lebar: tabel Transaksi muat layar tanpa geser ===== */
+@media (min-width:1181px){
+  .tx .table-wrap{overflow-x:visible!important}
+  .tx .tw-scroll-toolbar{display:none!important}
+  .tx-table{width:100%!important;table-layout:auto}
+  .tx-table tbody td,.tx-table thead th{padding-left:6px!important;padding-right:6px!important}
+  .tx .tx-act{display:grid!important;grid-template-columns:repeat(2,max-content);gap:5px!important;justify-content:end}
+  .tx .tx-act .tx-b{height:32px!important;min-width:0!important;padding:0 8px!important;font-size:.68rem!important;margin:0!important;overflow:visible!important}
+  .tx .tx-act .tx-b-edit{min-width:0!important}
+  .tx .tx-id{word-break:break-all;min-width:90px}
+  .tx .tx-tgl{white-space:normal;min-width:62px}
+  .tx .tx-sel{min-width:74px!important;padding:4px 6px!important}
+}
+@media (min-width:1181px) and (max-width:1260px){
+  .tx-table tbody td{font-size:.74rem!important}
+  .tx-table thead th{font-size:.58rem!important;letter-spacing:.2px!important}
+  .tx .tx-num,.tx .tx-nett{font-size:.72rem!important}
+}
+
+/* [v127] Rekap Setoran: di layar lebar kartu disusun beberapa kolom */
+@media (min-width:761px){
+  .rsp-table tbody{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0}
+  .rsp-table tbody tr[class]:not(.x),.rsp-table tbody tr{margin:8px!important}
+  .rsp-table tbody td[colspan]{grid-column:1 / -1}
+}
+
+/* [v127] Titipan: dua kolom hanya di layar benar-benar lebar, selain itu ditumpuk agar tabel tidak terjepit */
+@media (max-width:1180px){
+  .jual-two-col.tit-two{display:flex!important;flex-direction:column!important}
+  .jual-two-col.tit-two .jual-col-left{position:static!important}
+}
