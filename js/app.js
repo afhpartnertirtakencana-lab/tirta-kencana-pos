@@ -73,7 +73,8 @@
       getPesananByDate:     { fresh: 30000, stale: 0 },
       getRetur:             { fresh: 45000, stale: 0 },
       getDiskonPelanggan:   { fresh: 60000, stale: 0 },
-      getStockBarang:       { fresh: 20000, stale: 0 }
+      getStockBarang:       { fresh: 20000, stale: 0 },
+      getSkuDaily:          { fresh: 600000, stale: 0 }
     };
     let _RC = {}, _RCP = {}, _rcGen = 0;
     function _rcKey(fn, args) { return fn + '|' + JSON.stringify(args || []); }
@@ -7886,34 +7887,28 @@
     async function loadPesanan() {
       const today = localDateStr();
       window._pesananData = _loadPesanan(today);
-      // [FIX] Sebelumnya server HANYA ditanya kalau local entries hari ini masih kosong.
-      // Begitu satu device pernah input pesanan sendiri hari itu (entries jadi > 0), device
-      // itu tidak akan pernah lagi menarik data terbaru dari server - jadi pesanan yang
-      // diinput dari device LAIN hari yang sama tidak akan muncul. Sekarang server SELALU
-      // ditanya tiap kali menu dibuka, supaya semua device melihat data pesanan yang sama.
+      // [v126] Tampilkan halaman LANGSUNG dari data lokal, lalu ambil server paralel di latar.
+      renderPesananPage();
+      const before = JSON.stringify([window._pesananData, localStorage.getItem(PESANAN_TITIPAN_KEY), (window._titipanList||[]).length]);
+      const safe = (p) => p.catch(function(e) { console.warn('Pesanan sync gagal:', e); return null; });
+      const [fromServer, titipanFromServer, tl] = await Promise.all([
+        safe(gasCall('getPesananByDate', [today])),
+        safe(gasCall('getPesananTitipan', [])),
+        safe(gasCall('getTitipanList', []))
+      ]);
+      if (currentPage !== 'pesanan') return;
       try {
-        const fromServer = await gasCall('getPesananByDate', [today]);
         if (fromServer && Array.isArray(fromServer.entries) && fromServer.entries.length > 0) {
           window._pesananData = { entries: fromServer.entries, orderValues: fromServer.orderValues || {} };
           localStorage.setItem(_pesananKey(today), JSON.stringify(window._pesananData));
         }
-      } catch(e) { console.warn('Gagal ambil Pesanan dari server:', e); }
-      // [FIX] Sama seperti di atas - Titipan (persisten, bukan per-tanggal) sebelumnya
-      // cuma ditanyakan ke server kalau local-nya kosong total, jadi update dari device
-      // lain tidak pernah masuk begitu device ini punya data lokal sendiri. Sekarang
-      // selalu ditanyakan ke server tiap kali menu dibuka.
-      try {
-        const titipanFromServer = await gasCall('getPesananTitipan', []);
-        if (titipanFromServer && Object.keys(titipanFromServer).length > 0) {
-          localStorage.setItem(PESANAN_TITIPAN_KEY, JSON.stringify(titipanFromServer));
-        }
-      } catch(e) { console.warn('Gagal ambil Titipan dari server:', e); }
-      // [NEW] Kolom Titipan diisi otomatis dari sisa di menu Titipan (masuk - keluar).
-      try {
-        const tl = await gasCall('getTitipanList', []);
+        if (titipanFromServer && Object.keys(titipanFromServer).length > 0) localStorage.setItem(PESANAN_TITIPAN_KEY, JSON.stringify(titipanFromServer));
         if (Array.isArray(tl)) window._titipanList = tl;
-      } catch(e) { console.warn('Gagal ambil daftar Titipan:', e); }
-      renderPesananPage();
+      } catch(e) {}
+      const after = JSON.stringify([window._pesananData, localStorage.getItem(PESANAN_TITIPAN_KEY), (window._titipanList||[]).length]);
+      const ae = document.activeElement;
+      const typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+      if (after !== before && !typing) renderPesananPage();
     }
 
     function renderPesananPage() {
