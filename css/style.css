@@ -2645,7 +2645,7 @@ body.light-mode select:not(.swal2-popup select) optgroup { background:#fff !impo
 /* v114 Tulisan lebih jelas: ukuran lewat html font-size (rem), kontras & ketebalan lewat body.tk-clear */
 body.tk-clear:not(.light-mode){ --text:#FFFFFF; --text2:#C4E9FB; --text3:#A8D6EE; }
 body.tk-clear.light-mode{ --text:#06182E; --text2:#1B3A5F; --text3:#33547A; }
-body.tk-clear{ font-weight:500; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+body.tk-clear{ font-weight:500; -webkit-font-smoothing:antialiased; }
 body.tk-clear label, body.tk-clear th, body.tk-clear .section-title{ font-weight:700; }
 body.tk-clear input, body.tk-clear select, body.tk-clear textarea{ font-weight:600; }
 body.tk-clear.light-mode input::placeholder, body.tk-clear.light-mode textarea::placeholder{ color:#4A6283; opacity:1; }
@@ -2813,3 +2813,6 @@ body.light-mode .ri-del{color:#DC2626}
 #pesananPrediksiCard .pes-sr th:nth-child(3){width:12.5%}
 #pesananPrediksiCard .pes-sr th:nth-child(4){width:18%}
 #pesananPrediksiCard .pes-sr th:nth-child(5){width:15.5%}
+
+/* [v125] Mode Ringan: matikan efek yang berat di HP kurang kencang */
+body.tk-lite *,body.tk-lite *::before,body.tk-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;transition:none!important}
