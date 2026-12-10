@@ -11422,7 +11422,10 @@ if ('serviceWorker' in navigator) {
     // [v113] Lebar garis menyesuaikan perangkat PENGIRIM: HP = 38 tanda (muat di HP, tidak patah); tablet/web (layar >= 768px) = 59 tanda
     // (hasil ukur screenshot tablet: baris alamat 528 px = 59 tanda '-' 8,9 px). Dipanggil tiap kali pesan dibuat.
     function _waRefreshDivider() {
-      WA_LINE_WIDTH = (window.innerWidth >= 768) ? 59 : 38;
+      // [v128] Pakai ukuran layar fisik (tidak terpengaruh zoom/ukuran tulisan browser), bukan hanya lebar jendela:
+      // sisi terpendek layar >= 600 = tablet/laptop (59 tanda), selain itu HP (38 tanda).
+      var _sc = 0; try { _sc = Math.min(screen.width || 0, screen.height || 0); } catch (e) {}
+      WA_LINE_WIDTH = (_sc >= 600 || window.innerWidth >= 768) ? 59 : 38;
       WA_DIVIDER = '-'.repeat(WA_LINE_WIDTH);
     }
 
