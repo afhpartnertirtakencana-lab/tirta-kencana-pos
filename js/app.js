@@ -10262,7 +10262,7 @@
           <div class="form-group"><label>Ukuran Tulisan</label><select id="tkSizeSel" onchange="tkSetTextSize(this.value)"><option value="">Normal</option><option value="l">Besar</option><option value="xl">Sangat besar</option></select></div>
           <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="tkBoldChk" onchange="tkSetTextBold(this.checked)" style="width:auto"> Tulisan lebih tegas (lebih tebal &amp; kontras tinggi)</label></div>
           <div class="section-title">💬 Aplikasi WhatsApp (perangkat ini)</div>
-          <div class="form-group"><label>Kirim nota / pesan ke pelanggan lewat</label><select id="tkWaSel" onchange="tkSetWaApp(this.value)"><option value="">Otomatis (bawaan HP)</option><option value="wa">WhatsApp biasa</option><option value="w4b">WhatsApp Business</option></select><small style="opacity:.75">Berlaku untuk HP/tablet ini saja. Kalau aplikasi yang dipilih belum terpasang, akan dibuka lewat bawaan.</small></div>
+          <div class="form-group"><label>Kirim nota / pesan ke pelanggan lewat</label><select id="tkWaSel" onchange="tkSetWaApp(this.value)"><option value="">Otomatis (bawaan HP)</option><option value="wa">WhatsApp biasa</option><option value="w4b">WhatsApp Business</option></select><small style="opacity:.75">Berlaku untuk HP/tablet ini saja. Kalau aplikasi yang dipilih belum terpasang, akan dibuka lewat bawaan.</small></div><div class="form-group"><label>Panjang garis nota WA</label><select id="tkWaLineSel" onchange="tkSetWaLine(this.value)"><option value="">Otomatis</option><option value="30">30 tanda</option><option value="32">32 tanda</option><option value="34">34 tanda</option><option value="36">36 tanda</option><option value="38">38 tanda</option><option value="40">40 tanda</option><option value="42">42 tanda</option><option value="44">44 tanda</option><option value="46">46 tanda</option><option value="48">48 tanda</option><option value="50">50 tanda</option><option value="52">52 tanda</option><option value="54">54 tanda</option><option value="56">56 tanda</option><option value="58">58 tanda</option><option value="60">60 tanda</option><option value="62">62 tanda</option><option value="64">64 tanda</option></select><small style="opacity:.75">Berlaku untuk HP/tablet ini saja. Panjang yang pas tergantung font HP: kalau garis kurang sampai ujung, pilih angka lebih besar. Tekan tombol di bawah untuk kirim contoh garis ke WhatsApp dan lihat hasilnya.</small><button type="button" class="btn btn-outline" style="margin-top:8px" onclick="tkTesGaris()"><i class="fab fa-whatsapp"></i> Kirim contoh garis</button></div>
           <div class="section-title">⚡ Kecepatan Aplikasi</div>
           <div class="form-group"><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="tkLiteChk" onchange="tkSetLite(this.checked)" style="width:22px;height:22px;flex:0 0 22px"> Mode Ringan</label><small style="opacity:.75">Mematikan efek blur, bayangan, dan animasi supaya menu terbuka lebih cepat di HP yang kurang kencang. Tampilan sedikit lebih polos.</small></div>
           <div class="form-group"><button type="button" class="btn btn-outline btn-block" onclick="tkDiagSpeed()"><i class="fas fa-gauge-high"></i> Cek Kecepatan Aplikasi</button><small style="opacity:.75">Mengukur waktu buka menu dan ukuran data di perangkat ini.</small></div>
@@ -11426,6 +11426,8 @@ if ('serviceWorker' in navigator) {
       // sisi terpendek layar >= 600 = tablet/laptop (59 tanda), selain itu HP (38 tanda).
       var _sc = 0; try { _sc = Math.min(screen.width || 0, screen.height || 0); } catch (e) {}
       WA_LINE_WIDTH = (_sc >= 600 || window.innerWidth >= 768) ? 59 : 38;
+      var _ov = 0; try { _ov = parseInt(localStorage.getItem('tirtaWaLine') || '0', 10) || 0; } catch (e) {}
+      if (_ov >= 20 && _ov <= 80) WA_LINE_WIDTH = _ov;
       WA_DIVIDER = '-'.repeat(WA_LINE_WIDTH);
     }
 
@@ -11587,8 +11589,18 @@ if ('serviceWorker' in navigator) {
     try { localStorage.setItem('tirtaWaApp', v); } catch (e) {}
     if (typeof Swal !== 'undefined') Swal.fire({ toast: true, position: 'top', timer: 1400, showConfirmButton: false, icon: 'success', title: v === 'w4b' ? 'Pakai WhatsApp Business' : v === 'wa' ? 'Pakai WhatsApp biasa' : 'Pakai bawaan HP' });
   };
+  window.tkSetWaLine = function (v) {
+    try { if (v) localStorage.setItem('tirtaWaLine', v); else localStorage.removeItem('tirtaWaLine'); } catch (e) {}
+    if (typeof Swal !== 'undefined') Swal.fire({ toast: true, position: 'top', timer: 1400, showConfirmButton: false, icon: 'success', title: v ? 'Garis nota: ' + v + ' tanda' : 'Garis nota: otomatis' });
+  };
+  window.tkTesGaris = function () {
+    var n = 38; try { var ov = parseInt(localStorage.getItem('tirtaWaLine') || '0', 10); if (ov >= 20 && ov <= 80) n = ov; else { var sc = Math.min(screen.width || 0, screen.height || 0); n = (sc >= 600 || window.innerWidth >= 768) ? 59 : 38; } } catch (e) {}
+    var d = '-'.repeat(n);
+    var t = ['🧾 *CONTOH GARIS NOTA*', d, 'WTC MANGGA DUA LANTAI UG A/53', 'WA : 0882-1105-8000', d, 'Panjang: ' + n + ' tanda'].join('\n');
+    window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
+  };
   var _ap = window.tkApplyText;
-  window.tkApplyText = function () { if (_ap) _ap.apply(this, arguments); var e = document.getElementById('tkWaSel'); if (e) e.value = get(); };
+  window.tkApplyText = function () { if (_ap) _ap.apply(this, arguments); var e = document.getElementById('tkWaSel'); if (e) e.value = get(); var l = document.getElementById('tkWaLineSel'); if (l) { var v = ''; try { v = localStorage.getItem('tirtaWaLine') || ''; } catch (x) {} l.value = v; } };
   var _open = window.open.bind(window);
   window.open = function (url, t, f) {
     try {
