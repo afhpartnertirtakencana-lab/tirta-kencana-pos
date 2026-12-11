@@ -11467,6 +11467,8 @@ if ('serviceWorker' in navigator) {
       var bk = _waBankLines(trx);
       if (bk.length) { bk.slice(1).forEach(function(l) { lines.push(l); }); lines.push(WA_DIVIDER); }
       lines.push('Terima kasih atas', 'pembelian Anda 🙏');
+      // [v130] Keterangan cara cetak struk (sempat hilang sejak v111)
+      lines.push('', 'Cetak struk, silahkan klik:', 'https://bit.ly/4izrFGU', 'Nomor Transaksi: *' + trx.id + '*');
       return lines;
     }
 
