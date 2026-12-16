@@ -3394,16 +3394,28 @@
               const blob = pdf.output('blob');
               Swal.close();
               const file = new File([blob], 'Struk-' + (trx.id || 'trx') + '.pdf', { type: 'application/pdf' });
-              return (async () => {
-                try {
-                  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    await navigator.share({ files: [file], title: 'Struk ' + (trx.id || ''), text: 'Struk ' + (settings.namaToko || 'Tirta Kencana') + ' - ' + (trx.id || '') });
-                    return;
-                  }
-                } catch (e) { if (e && e.name === 'AbortError') return; }
-                const a = document.createElement('a'); a.download = file.name; a.href = URL.createObjectURL(blob); document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 3500, icon: 'info', title: 'Perangkat ini tidak bisa kirim langsung, PDF disimpan.' });
-              })();
+              const title = 'Struk ' + (trx.id || ''), text = 'Struk ' + (settings.namaToko || 'Tirta Kencana') + ' - ' + (trx.id || '');
+              const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+              const save = () => { const a = document.createElement('a'); a.download = file.name; a.href = URL.createObjectURL(blob); document.body.appendChild(a); a.click(); document.body.removeChild(a); };
+              // [v136] Dialog cadangan: share butuh "ketukan baru" dari pengguna. Di HP lambat, ketukan awal sudah kedaluwarsa
+              // saat PDF selesai dibuat -> share ditolak. Tombol di dialog ini adalah ketukan baru, jadi pasti diizinkan.
+              const fallback = (why) => {
+                window._strukPdfAct = async (k) => {
+                  if (k === 'share') { try { await navigator.share({ files: [file], title, text }); Swal.close(); } catch (e) { if (!e || e.name !== 'AbortError') Swal.showValidationMessage('Gagal membuka menu kirim: ' + ((e && e.message) || e)); } }
+                  else if (k === 'save') { save(); Swal.close(); }
+                  else if (k === 'wa') { Swal.close(); try { doStrukWA(); } catch (e) {} }
+                };
+                Swal.fire({ title: 'Struk PDF siap', showConfirmButton: false, showCloseButton: true,
+                  html: '<div style="font-size:.85rem;opacity:.85;margin-bottom:10px">' + why + '</div><div style="display:grid;gap:8px">' +
+                    (canShare ? '<button type="button" class="btn btn-primary" style="padding:12px" onclick="_strukPdfAct(\'share\')">📤 Kirim PDF (pilih WhatsApp / aplikasi lain)</button>' : '') +
+                    '<button type="button" class="btn btn-outline" style="padding:12px" onclick="_strukPdfAct(\'save\')">💾 Simpan PDF ke perangkat</button>' +
+                    '<button type="button" class="btn btn-outline" style="padding:12px" onclick="_strukPdfAct(\'wa\')">💬 Kirim sebagai teks WhatsApp</button></div>' });
+              };
+              if (!canShare) return fallback('Perangkat/browser ini belum bisa mengirim file langsung. Simpan PDF lalu kirim dari galeri/File, atau kirim sebagai teks WhatsApp.');
+              return navigator.share({ files: [file], title, text }).catch(e => {
+                if (e && e.name === 'AbortError') return;
+                fallback('Ketuk tombol di bawah untuk memilih aplikasi tujuan.');
+              });
             }).catch(err => { Swal.close(); Swal.fire('Gagal membuat PDF', (err && err.message) || 'Butuh internet untuk memuat pustaka PDF', 'error'); });
           }).catch(err => { off.innerHTML = ''; Swal.close(); Swal.fire('Error', err.message, 'error'); });
         }, 400);
