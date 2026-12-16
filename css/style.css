@@ -2848,3 +2848,53 @@ body.tk-lite *,body.tk-lite *::before,body.tk-lite *::after{backdrop-filter:none
   .jual-two-col.tit-two{display:flex!important;flex-direction:column!important}
   .jual-two-col.tit-two .jual-col-left{position:static!important}
 }
+
+/* ===== [v133] Layar sangat lebar: daftar transaksi kiri + nota kanan ===== */
+.tx-split{display:block}.tx-pane{display:none}
+@media (min-width:1500px){
+  body.side-open[data-page="transaksi"] .app-container{max-width:min(1560px,calc(100vw - 290px))!important}
+  .tx-split{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:16px;align-items:start}
+  .tx-pane{display:block;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border:1px solid var(--glass-border);border-radius:18px;background:var(--surface);padding:10px}
+  .tx-pane-empty{padding:60px 20px;text-align:center;color:var(--text2);font-size:.9rem}.tx-pane-empty i{display:block;font-size:2rem;margin-bottom:10px;opacity:.6}
+  .tx-pane-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;position:sticky;top:0;z-index:2;background:var(--surface);padding-bottom:6px}
+  #trxTbody tr.tx-row{cursor:pointer}
+  #trxTbody tr.tx-sel-row{outline:2px solid var(--biru2);outline-offset:-2px;background:rgba(0,168,232,.14)}
+}
+
+/* ===== [v133] Mode kontras tinggi (Pengaturan) ===== */
+body.tk-hc, body.tk-hc.light-mode, body.tk-hc.dark{
+  --bg:#000; --bg2:#000; --card:#000; --surface:#000; --surface2:#0a0a0a; --border:#fff; --text:#fff; --text2:#fff; --text3:#f0f0f0;
+  --glass:#000; --glass-border:#fff; --kuning:#ffe600; --biru2:#ffe600; --teal:#ffe600; --biru:#ffe600; --warn:#ffe600; --hijau:#3dff9a; --merah:#ff7b7b;
+  --shadow:none; --shadow-md:none; --glass-shadow:none; --glow:none;
+  background:#000 !important; color:#fff;
+}
+body.tk-hc::before{display:none!important}
+body.tk-hc .card, body.tk-hc .tx-card, body.tk-hc .dx-kpi, body.tk-hc .dx-panel, body.tk-hc .tx-stat-i, body.tk-hc .modal-content, body.tk-hc .tx-pane,
+body.tk-hc .menu-circle, body.tk-hc .bnav-more-item{background:#000!important;border:2px solid #fff!important;box-shadow:none!important;color:#fff!important}
+body.tk-hc .tx-hero, body.tk-hc .pt-hero, body.tk-hc .dx-hero{background:#000!important;border:2px solid #ffe600!important;color:#fff!important}
+body.tk-hc input, body.tk-hc select, body.tk-hc textarea, body.tk-hc .form-control{background:#000!important;color:#fff!important;border:2px solid #fff!important}
+body.tk-hc .btn-primary, body.tk-hc .tx-b-print{background:#ffe600!important;color:#000!important;border:2px solid #ffe600!important;font-weight:800!important}
+body.tk-hc .btn-outline, body.tk-hc .tx-b-edit{background:#000!important;color:#ffe600!important;border:2px solid #ffe600!important}
+body.tk-hc .bottom-nav-mobile{background:#000!important;border-top:2px solid #fff!important}
+body.tk-hc .bnav-item, body.tk-hc .bnav-item.active{color:#fff!important}
+body.tk-hc .bnav-item.active{color:#ffe600!important}
+body.tk-hc table th{background:#000!important;color:#ffe600!important;border-bottom:2px solid #fff!important}
+body.tk-hc table td{color:#fff!important;border-bottom:1px solid #888!important}
+body.tk-hc .swal2-popup{background:#000!important;color:#fff!important;border:2px solid #fff!important}
+body.tk-hc a{color:#ffe600}
+/* [v133] kontras tinggi: header, sidebar, tab menu */
+body.tk-hc .header, body.tk-hc .nav-bar, body.tk-hc .menu-tabs-wrap, body.tk-hc .app-container{background:#000!important;border:2px solid #fff!important;box-shadow:none!important}
+body.tk-hc .header{border-color:#ffe600!important}
+body.tk-hc .menu-tabs .tab, body.tk-hc .menu-tabs-wrap .tab{background:#000!important;color:#fff!important;border:2px solid #fff!important}
+body.tk-hc .menu-tabs .tab.active, body.tk-hc .menu-tabs-wrap .tab.active{background:#ffe600!important;color:#000!important;border-color:#ffe600!important;font-weight:800!important}
+body.tk-hc .side-brand, body.tk-hc .brand{color:#fff!important}
+body.tk-hc .side-brand span, body.tk-hc .brand span{color:#ffe600!important}
+/* [v133] Panel kanan Transaksi: tombol Cetak/Edit/Retur di daftar disembunyikan (ada di panel), supaya tabel muat */
+@media (min-width:1500px){
+  body.side-open .tx-split .tx-act .tx-b:not(.tx-b-del){display:none!important}
+  body.side-open .tx-split .tx-act{display:flex!important;justify-content:center}
+}
+body.tk-hc .header, body.tk-hc .nav-bar{background-image:none!important}
+body.tk-hc .menu-tabs{background:#000!important;border:0!important;box-shadow:none!important}
+body.tk-hc .menu-tabs > .tab, body.tk-hc .nav-bar button{background:#000!important;color:#fff!important;border:2px solid #fff!important}
+body.tk-hc .menu-tabs > .active, body.tk-hc .menu-tabs > .tab.active{background:#ffe600!important;color:#000!important}
