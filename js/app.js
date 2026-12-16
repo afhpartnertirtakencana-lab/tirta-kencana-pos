@@ -3255,7 +3255,7 @@
         _rcFoot(settings.bottomLine));
     }
 
-    function showStrukModal() { if (!_strKData) return; const html = buildStrukHTML(_strKData); document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk</h2><button class="modal-close" onclick="closeStruk()">✕</button></div>${_strKData.trx.customer && !_strKData._loading ? `<button type="button" class="btn btn-block" style="background:linear-gradient(135deg,#16A34A,#25D366);color:#fff;border:none;height:48px;font-weight:800;margin:0 0 12px;border-radius:12px" onclick="doStrukWaPelanggan()">📤 Kirim Struk ke ${esc(_strKData.trx.customer)}</button>` : ''}<div class="action-grid"><div class="action-card" onclick="cetakStruk58()"><div style="font-size:28px">🧾</div><div style="font-size:13px;font-weight:700">Cetak 58mm</div></div><div class="action-card" onclick="doStrukPrint()"><div style="font-size:28px">🖨️</div><div style="font-size:13px;font-weight:700">Print</div></div><div class="action-card" onclick="doStrukPng()"><div style="font-size:28px">📥</div><div style="font-size:13px;font-weight:700">Download PDF</div></div><div class="action-card" onclick="doStrukWA()"><div style="font-size:28px">💬</div><div style="font-size:13px;font-weight:700">WhatsApp</div></div><div class="action-card" onclick="doStrukShare()"><div style="font-size:28px">📄</div><div style="font-size:13px;font-weight:700">Kirim Struk PDF</div></div><div class="action-card" onclick="document.getElementById('fotoInputStruk').click()"><div style="font-size:28px">📸</div><div style="font-size:13px;font-weight:700">Upload Foto</div></div><div class="action-card" onclick="showFotoBukti('${_strKData?.id||''}','Struk ${_strKData?.id||''}')"><div style="font-size:28px">🖼</div><div style="font-size:13px;font-weight:700">Lihat Foto</div></div></div><input type="file" id="fotoInputStruk" accept="image/*" capture="environment" style="display:none" onchange="uploadFotoBukti('${_strKData?.id||''}','transfer',this)"><div style="border:1px solid var(--border);border-radius:14px;overflow:auto;max-height:480px;background:#e8f2f9;padding:14px"><div style="width:360px;margin:0 auto">${html}</div></div>`; document.getElementById('strukModal').classList.add('show'); }
+    function showStrukModal() { if (!_strKData) return; const html = buildStrukHTML(_strKData); document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk</h2><button class="modal-close" onclick="closeStruk()">✕</button></div>${_strKData.trx.customer && !_strKData._loading ? `<button type="button" class="btn btn-block" style="background:linear-gradient(135deg,#16A34A,#25D366);color:#fff;border:none;height:48px;font-weight:800;margin:0 0 12px;border-radius:12px" onclick="doStrukWaPelanggan()">📤 Kirim Struk ke ${esc(_strKData.trx.customer)}</button>` : ''}<div class="action-grid"><div class="action-card" onclick="cetakStruk58()"><div style="font-size:28px">🧾</div><div style="font-size:13px;font-weight:700">Cetak 58mm</div></div><div class="action-card" onclick="doStrukPrint()"><div style="font-size:28px">🖨️</div><div style="font-size:13px;font-weight:700">Print</div></div><div class="action-card" onclick="doStrukPng()"><div style="font-size:28px">📥</div><div style="font-size:13px;font-weight:700">Download PDF</div></div><div class="action-card" onclick="doStrukWA()"><div style="font-size:28px">💬</div><div style="font-size:13px;font-weight:700">WhatsApp</div></div><div class="action-card" onclick="doStrukShare()"><div style="font-size:28px">🖼️</div><div style="font-size:13px;font-weight:700">Kirim Struk</div></div><div class="action-card" onclick="document.getElementById('fotoInputStruk').click()"><div style="font-size:28px">📸</div><div style="font-size:13px;font-weight:700">Upload Foto</div></div><div class="action-card" onclick="showFotoBukti('${_strKData?.id||''}','Struk ${_strKData?.id||''}')"><div style="font-size:28px">🖼</div><div style="font-size:13px;font-weight:700">Lihat Foto</div></div></div><input type="file" id="fotoInputStruk" accept="image/*" capture="environment" style="display:none" onchange="uploadFotoBukti('${_strKData?.id||''}','transfer',this)"><div style="border:1px solid var(--border);border-radius:14px;overflow:auto;max-height:480px;background:#e8f2f9;padding:14px"><div style="width:360px;margin:0 auto">${html}</div></div>`; document.getElementById('strukModal').classList.add('show'); setTimeout(() => { try { if (!_strKData._loading) { const p = _strukPrep(); if (p && p.p) p.p.catch(() => {}); } } catch (e) {} }, 700); }
 
     // [NEW] Cek Transaksi Publik - dipanggil dari #publicCekPage (index.html), TANPA login.
     // Sama sekali tidak menyentuh currentUser/sessionToken. Cetak strukturnya pakai ULANG
@@ -3284,7 +3284,7 @@
     function showPublicStrukModal() {
       if (!_strKData) return;
       const html = buildStrukHTML(_strKData);
-      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk Transaksi</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doStrukPrint()"><div style="font-size:28px">🖨️</div><div style="font-size:13px;font-weight:700">Print</div></div><div class="action-card" onclick="doStrukPng()"><div style="font-size:28px">📥</div><div style="font-size:13px;font-weight:700">Download PDF</div></div><div class="action-card" onclick="doStrukWA()"><div style="font-size:28px">💬</div><div style="font-size:13px;font-weight:700">WhatsApp</div></div><div class="action-card" onclick="doStrukShare()"><div style="font-size:28px">📄</div><div style="font-size:13px;font-weight:700">Kirim Struk PDF</div></div></div><div style="border:1px solid var(--border);border-radius:14px;overflow:auto;max-height:480px;background:#e8f2f9;padding:14px"><div style="width:360px;margin:0 auto">${html}</div></div>`;
+      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk Transaksi</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doStrukPrint()"><div style="font-size:28px">🖨️</div><div style="font-size:13px;font-weight:700">Print</div></div><div class="action-card" onclick="doStrukPng()"><div style="font-size:28px">📥</div><div style="font-size:13px;font-weight:700">Download PDF</div></div><div class="action-card" onclick="doStrukWA()"><div style="font-size:28px">💬</div><div style="font-size:13px;font-weight:700">WhatsApp</div></div><div class="action-card" onclick="doStrukShare()"><div style="font-size:28px">🖼️</div><div style="font-size:13px;font-weight:700">Kirim Struk</div></div></div><div style="border:1px solid var(--border);border-radius:14px;overflow:auto;max-height:480px;background:#e8f2f9;padding:14px"><div style="width:360px;margin:0 auto">${html}</div></div>`;
       document.getElementById('strukModal').classList.add('show');
     }
     function closeStruk() { document.getElementById('strukModal').classList.remove('show'); }
@@ -3364,7 +3364,74 @@
     })();
     function doStrukPrint() { if (!_strKData) return; const win = window.open('','_blank','width=420,height=700'); win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><title>Struk</title></head><body style="margin:16px;background:#e8f2f9;display:flex;justify-content:center">'); win.document.write(buildStrukHTML(_strKData)); win.document.write('<script>window.onload=function(){window.print();}<\/script></body></html>'); win.document.close(); }
     function doStrukPng() { if (!_strKData) return; const off = document.getElementById('strukOffscreen'); off.style.cssText = 'position:fixed;left:-9999px;top:0;pointer-events:none;z-index:-1;background:#e8f2f9;padding:20px'; const ns = (_strKData.trx.status||'').toLowerCase(); const render = () => { off.innerHTML = buildStrukHTML(_strKData); const el = off.querySelector('#struk-root'); if (!el) return Swal.fire('Error','Gagal render','error'); setTimeout(() => { html2canvas(el, {backgroundColor:'#e8f2f9',scale:2.5,useCORS:true,allowTaint:true,logging:false}).then(canvas => { const a = document.createElement('a'); a.download = 'Struk-'+(_strKData.trx.id||'trx')+'.png'; a.href = canvas.toDataURL('image/png'); document.body.appendChild(a); a.click(); document.body.removeChild(a); off.innerHTML = ''; Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2000, icon: 'success', title: 'Struk tersimpan' }); }).catch(err => { off.innerHTML=''; Swal.fire('Error',err.message,'error'); }); }, 400); }; if (ns === 'qris' && _qrisUrl && _qrisUrl.indexOf('data:') !== 0) { _ensureQrisDataUrl(_qrisUrl).then(dataUrl => { const orig = _qrisUrl; _qrisUrl = dataUrl || ''; render(); _qrisUrl = orig; if (!dataUrl) Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 4500, icon: 'warning', title: 'Gambar QRIS gagal disertakan di PNG. Upload ulang QRIS lewat menu Pengaturan agar selalu muncul saat download.' }); }); } else { render(); } }
-    // [v135] Kirim struk sebagai PDF lewat menu bagikan HP (WhatsApp, dll). Tampilan sama di semua HP, tidak tergantung font/garis teks.
+    // [v137] Kirim struk sebagai GAMBAR (PNG) lewat menu bagikan HP -> di WhatsApp langsung tampil sebagai foto, bukan file.
+    // Gambar disiapkan di latar belakang begitu jendela Struk dibuka, sehingga saat tombol diketuk menu kirim langsung
+    // terbuka di dalam ketukan yang sama (wajib untuk Android/Chrome) -> bisa di HP cepat maupun lambat.
+    window._strukImg = { key: '', blob: null, p: null };
+    function _strukRender(trx, dataObj) {
+      return new Promise((resolve, reject) => {
+        const off = document.getElementById('strukOffscreen'); if (!off) return reject(new Error('Area render tidak ada'));
+        off.style.cssText = 'position:fixed;left:-9999px;top:0;pointer-events:none;z-index:-1;background:#e8f2f9;padding:20px';
+        const ns = (trx.status || '').toLowerCase();
+        const go = () => {
+          off.innerHTML = buildStrukHTML(dataObj);
+          const el = off.querySelector('#struk-root');
+          if (!el) return reject(new Error('Gagal render struk'));
+          setTimeout(() => {
+            html2canvas(el, { backgroundColor: '#e8f2f9', scale: 2.5, useCORS: true, allowTaint: true, logging: false }).then(canvas => {
+              off.innerHTML = '';
+              canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Gagal membuat gambar')), 'image/png');
+            }).catch(err => { off.innerHTML = ''; reject(err); });
+          }, 350);
+        };
+        if (ns === 'qris' && _qrisUrl && _qrisUrl.indexOf('data:') !== 0) { _ensureQrisDataUrl(_qrisUrl).then(d => { const o = _qrisUrl; _qrisUrl = d || ''; go(); _qrisUrl = o; }); } else { go(); }
+      });
+    }
+    function _strukPrep() {
+      if (!_strKData || !_strKData.trx) return null;
+      const trx = _strKData.trx, key = (trx.id || '') + '|' + (trx.nett || '') + '|' + (trx.status || '') + '|' + ((_strKData.items || []).length);
+      const c = window._strukImg;
+      if (c.key === key && (c.blob || c.p)) return c;
+      c.key = key; c.blob = null;
+      c.p = _strukRender(trx, _strKData).then(b => { if (c.key === key) c.blob = b; return b; }).catch(e => { if (c.key === key) { c.key = ''; c.p = null; } throw e; });
+      return c;
+    }
+    function _strukFile(blob, trx) { return new File([blob], 'Struk-' + (trx.id || 'trx') + '.png', { type: 'image/png' }); }
+    function _strukSave(blob, trx) { const a = document.createElement('a'); a.download = 'Struk-' + (trx.id || 'trx') + '.png'; a.href = URL.createObjectURL(blob); document.body.appendChild(a); a.click(); document.body.removeChild(a); }
+    function _strukShareFallback(blob, trx, why) {
+      const file = _strukFile(blob, trx);
+      const title = 'Struk ' + (trx.id || ''), text = 'Struk ' + (settings.namaToko || 'Tirta Kencana') + ' - ' + (trx.id || '');
+      const can = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+      window._strukAct = async (k) => {
+        if (k === 'share') { try { await navigator.share({ files: [file], title, text }); Swal.close(); } catch (e) { if (!e || e.name !== 'AbortError') Swal.showValidationMessage('Gagal membuka menu kirim: ' + ((e && e.message) || e)); } }
+        else if (k === 'save') { _strukSave(blob, trx); Swal.close(); }
+        else if (k === 'pdf') { Swal.close(); doStrukSharePdf(); }
+        else if (k === 'wa') { Swal.close(); try { doStrukWA(); } catch (e) {} }
+      };
+      Swal.fire({ title: 'Struk siap dikirim', showConfirmButton: false, showCloseButton: true,
+        html: '<div style="font-size:.85rem;opacity:.85;margin-bottom:10px">' + why + '</div><div style="display:grid;gap:8px">' +
+          (can ? '<button type="button" class="btn btn-primary" style="padding:12px" onclick="_strukAct(\'share\')">📤 Kirim gambar (pilih WhatsApp)</button>' : '') +
+          '<button type="button" class="btn btn-outline" style="padding:12px" onclick="_strukAct(\'save\')">💾 Simpan gambar ke perangkat</button>' +
+          '<button type="button" class="btn btn-outline" style="padding:12px" onclick="_strukAct(\'pdf\')">📄 Kirim sebagai PDF</button>' +
+          '<button type="button" class="btn btn-outline" style="padding:12px" onclick="_strukAct(\'wa\')">💬 Kirim sebagai teks WhatsApp</button></div>' });
+    }
+    function doStrukShare() {
+      if (!_strKData || !_strKData.trx) return;
+      const trx = _strKData.trx, c = _strukPrep(); if (!c) return;
+      const doShare = (blob, instant) => {
+        const file = _strukFile(blob, trx);
+        const title = 'Struk ' + (trx.id || ''), text = 'Struk ' + (settings.namaToko || 'Tirta Kencana') + ' - ' + (trx.id || '');
+        if (!(navigator.canShare && navigator.canShare({ files: [file] }))) return _strukShareFallback(blob, trx, 'Perangkat/browser ini belum bisa mengirim file langsung. Simpan gambar lalu kirim dari galeri, atau kirim sebagai teks WhatsApp.');
+        return navigator.share({ files: [file], title, text }).catch(e => {
+          if (e && e.name === 'AbortError') return;
+          _strukShareFallback(blob, trx, 'Ketuk tombol di bawah untuk memilih aplikasi tujuan.');
+        });
+      };
+      if (c.blob) return doShare(c.blob, true); // sudah siap: share langsung di dalam ketukan ini
+      Swal.fire({ title: 'Menyiapkan gambar struk…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      c.p.then(blob => { Swal.close(); doShare(blob, false); }).catch(err => { Swal.close(); Swal.fire('Gagal membuat gambar', (err && err.message) || 'Coba lagi', 'error'); });
+    }
+    // PDF tetap tersedia sebagai pilihan cadangan
     function _loadJsPdf() {
       return new Promise((res, rej) => {
         if (window.jspdf && window.jspdf.jsPDF) return res(window.jspdf.jsPDF);
@@ -3374,53 +3441,20 @@
         document.head.appendChild(sc);
       });
     }
-    function doStrukShare() {
-      if (!_strKData) return;
-      const off = document.getElementById('strukOffscreen'); if (!off) return;
-      off.style.cssText = 'position:fixed;left:-9999px;top:0;pointer-events:none;z-index:-1;background:#e8f2f9;padding:20px';
-      const trx = _strKData.trx, ns = (trx.status || '').toLowerCase();
-      Swal.fire({ title: 'Menyiapkan struk PDF…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      const render = () => {
-        off.innerHTML = buildStrukHTML(_strKData);
-        const el = off.querySelector('#struk-root');
-        if (!el) { Swal.close(); return Swal.fire('Error', 'Gagal render', 'error'); }
-        setTimeout(() => {
-          html2canvas(el, { backgroundColor: '#e8f2f9', scale: 2.5, useCORS: true, allowTaint: true, logging: false }).then(canvas => {
-            off.innerHTML = '';
-            _loadJsPdf().then(J => {
-              const wMm = 100, hMm = Math.max(40, wMm * canvas.height / canvas.width);
-              const pdf = new J({ unit: 'mm', format: [wMm, hMm], orientation: 'portrait', compress: true });
-              pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, wMm, hMm);
-              const blob = pdf.output('blob');
-              Swal.close();
-              const file = new File([blob], 'Struk-' + (trx.id || 'trx') + '.pdf', { type: 'application/pdf' });
-              const title = 'Struk ' + (trx.id || ''), text = 'Struk ' + (settings.namaToko || 'Tirta Kencana') + ' - ' + (trx.id || '');
-              const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
-              const save = () => { const a = document.createElement('a'); a.download = file.name; a.href = URL.createObjectURL(blob); document.body.appendChild(a); a.click(); document.body.removeChild(a); };
-              // [v136] Dialog cadangan: share butuh "ketukan baru" dari pengguna. Di HP lambat, ketukan awal sudah kedaluwarsa
-              // saat PDF selesai dibuat -> share ditolak. Tombol di dialog ini adalah ketukan baru, jadi pasti diizinkan.
-              const fallback = (why) => {
-                window._strukPdfAct = async (k) => {
-                  if (k === 'share') { try { await navigator.share({ files: [file], title, text }); Swal.close(); } catch (e) { if (!e || e.name !== 'AbortError') Swal.showValidationMessage('Gagal membuka menu kirim: ' + ((e && e.message) || e)); } }
-                  else if (k === 'save') { save(); Swal.close(); }
-                  else if (k === 'wa') { Swal.close(); try { doStrukWA(); } catch (e) {} }
-                };
-                Swal.fire({ title: 'Struk PDF siap', showConfirmButton: false, showCloseButton: true,
-                  html: '<div style="font-size:.85rem;opacity:.85;margin-bottom:10px">' + why + '</div><div style="display:grid;gap:8px">' +
-                    (canShare ? '<button type="button" class="btn btn-primary" style="padding:12px" onclick="_strukPdfAct(\'share\')">📤 Kirim PDF (pilih WhatsApp / aplikasi lain)</button>' : '') +
-                    '<button type="button" class="btn btn-outline" style="padding:12px" onclick="_strukPdfAct(\'save\')">💾 Simpan PDF ke perangkat</button>' +
-                    '<button type="button" class="btn btn-outline" style="padding:12px" onclick="_strukPdfAct(\'wa\')">💬 Kirim sebagai teks WhatsApp</button></div>' });
-              };
-              if (!canShare) return fallback('Perangkat/browser ini belum bisa mengirim file langsung. Simpan PDF lalu kirim dari galeri/File, atau kirim sebagai teks WhatsApp.');
-              return navigator.share({ files: [file], title, text }).catch(e => {
-                if (e && e.name === 'AbortError') return;
-                fallback('Ketuk tombol di bawah untuk memilih aplikasi tujuan.');
-              });
-            }).catch(err => { Swal.close(); Swal.fire('Gagal membuat PDF', (err && err.message) || 'Butuh internet untuk memuat pustaka PDF', 'error'); });
-          }).catch(err => { off.innerHTML = ''; Swal.close(); Swal.fire('Error', err.message, 'error'); });
-        }, 400);
-      };
-      if (ns === 'qris' && _qrisUrl && _qrisUrl.indexOf('data:') !== 0) { _ensureQrisDataUrl(_qrisUrl).then(d => { const o = _qrisUrl; _qrisUrl = d || ''; render(); _qrisUrl = o; }); } else { render(); }
+    async function doStrukSharePdf() {
+      const trx = _strKData && _strKData.trx; if (!trx) return;
+      try {
+        Swal.fire({ title: 'Menyiapkan PDF…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        const c = _strukPrep(); const blob = c.blob || await c.p; const J = await _loadJsPdf();
+        const bmp = await createImageBitmap(blob); const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0);
+        const wMm = 100, hMm = Math.max(40, wMm * cv.height / cv.width);
+        const pdf = new J({ unit: 'mm', format: [wMm, hMm], orientation: 'portrait', compress: true });
+        pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, wMm, hMm);
+        const pb = pdf.output('blob'); Swal.close();
+        const file = new File([pb], 'Struk-' + (trx.id || 'trx') + '.pdf', { type: 'application/pdf' });
+        const a = document.createElement('a'); a.download = file.name; a.href = URL.createObjectURL(pb); document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 3500, icon: 'success', title: 'PDF disimpan ke perangkat.' });
+      } catch (e) { Swal.close(); Swal.fire('Gagal membuat PDF', (e && e.message) || '', 'error'); }
     }
     // [NEW] Footer pesan struk WA - dipakai baik oleh "WhatsApp" (share generik)
     // maupun "Kirim ke Pelanggan" (langsung ke nomor), supaya isinya konsisten.
@@ -3928,8 +3962,9 @@
       }
       if (window._trxPaneId !== id) return;
       _strKData = { trx, items: trx.items || [] };
+      setTimeout(() => { try { const p = _strukPrep(); if (p && p.p) p.p.catch(() => {}); } catch (e) {} }, 500);
       const q = id.replace(/'/g, "\\'"), adm = currentUser?.role === 'admin';
-      pane.innerHTML = '<div class="tx-pane-bar"><button class="btn btn-sm btn-primary" onclick="doStrukPrint()">🖨️ Print</button><button class="btn btn-sm btn-outline" onclick="doStrukShare()">📄 Struk PDF</button><button class="btn btn-sm btn-outline" onclick="doStrukWA()">💬 WA</button><button class="btn btn-sm btn-outline" onclick="cetakStruk58()">🧾 58mm</button>' + (adm ? '<button class="btn btn-sm btn-outline" onclick="editTrx(\'' + q + '\')">✏️ Edit</button><button class="btn btn-sm btn-outline" onclick="returUI(\'' + q + '\')">↩ Retur</button>' : '') + '</div><div class="tx-pane-body">' + buildStrukHTML(_strKData) + '</div>';
+      pane.innerHTML = '<div class="tx-pane-bar"><button class="btn btn-sm btn-primary" onclick="doStrukPrint()">🖨️ Print</button><button class="btn btn-sm btn-outline" onclick="doStrukShare()">🖼️ Kirim Struk</button><button class="btn btn-sm btn-outline" onclick="doStrukWA()">💬 WA</button><button class="btn btn-sm btn-outline" onclick="cetakStruk58()">🧾 58mm</button>' + (adm ? '<button class="btn btn-sm btn-outline" onclick="editTrx(\'' + q + '\')">✏️ Edit</button><button class="btn btn-sm btn-outline" onclick="returUI(\'' + q + '\')">↩ Retur</button>' : '') + '</div><div class="tx-pane-body">' + buildStrukHTML(_strKData) + '</div>';
     }
     async function cetakUlangStruk(id) {
       let trx = allTrxList.find(t => t.id === id);
