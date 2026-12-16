@@ -2861,40 +2861,52 @@ body.tk-lite *,body.tk-lite *::before,body.tk-lite *::after{backdrop-filter:none
   #trxTbody tr.tx-sel-row{outline:2px solid var(--biru2);outline-offset:-2px;background:rgba(0,168,232,.14)}
 }
 
-/* ===== [v133] Mode kontras tinggi (Pengaturan) ===== */
+/* ===== [v134] Mode kontras tinggi (Pengaturan) - latar hitam, tulisan putih/kuning, TANPA garis putih tebal ===== */
 body.tk-hc, body.tk-hc.light-mode, body.tk-hc.dark{
-  --bg:#000; --bg2:#000; --card:#000; --surface:#000; --surface2:#0a0a0a; --border:#fff; --text:#fff; --text2:#fff; --text3:#f0f0f0;
-  --glass:#000; --glass-border:#fff; --kuning:#ffe600; --biru2:#ffe600; --teal:#ffe600; --biru:#ffe600; --warn:#ffe600; --hijau:#3dff9a; --merah:#ff7b7b;
+  --bg:#000; --bg2:#000; --card:#0b0b0b; --surface:#0b0b0b; --surface2:#141414; --border:#3a3a3a; --text:#fff; --text2:#f2f2f2; --text3:#d8d8d8;
+  --glass:#0b0b0b; --glass-border:#333; --kuning:#ffe600; --biru2:#ffe600; --teal:#ffe600; --biru:#ffe600; --warn:#ffe600; --hijau:#46ff9f; --merah:#ff8080;
   --shadow:none; --shadow-md:none; --glass-shadow:none; --glow:none;
   background:#000 !important; color:#fff;
 }
 body.tk-hc::before{display:none!important}
-body.tk-hc .card, body.tk-hc .tx-card, body.tk-hc .dx-kpi, body.tk-hc .dx-panel, body.tk-hc .tx-stat-i, body.tk-hc .modal-content, body.tk-hc .tx-pane,
-body.tk-hc .menu-circle, body.tk-hc .bnav-more-item{background:#000!important;border:2px solid #fff!important;box-shadow:none!important;color:#fff!important}
-body.tk-hc .tx-hero, body.tk-hc .pt-hero, body.tk-hc .dx-hero{background:#000!important;border:2px solid #ffe600!important;color:#fff!important}
-body.tk-hc input, body.tk-hc select, body.tk-hc textarea, body.tk-hc .form-control{background:#000!important;color:#fff!important;border:2px solid #fff!important}
-body.tk-hc .btn-primary, body.tk-hc .tx-b-print{background:#ffe600!important;color:#000!important;border:2px solid #ffe600!important;font-weight:800!important}
-body.tk-hc .btn-outline, body.tk-hc .tx-b-edit{background:#000!important;color:#ffe600!important;border:2px solid #ffe600!important}
-body.tk-hc .bottom-nav-mobile{background:#000!important;border-top:2px solid #fff!important}
-body.tk-hc .bnav-item, body.tk-hc .bnav-item.active{color:#fff!important}
-body.tk-hc .bnav-item.active{color:#ffe600!important}
-body.tk-hc table th{background:#000!important;color:#ffe600!important;border-bottom:2px solid #fff!important}
-body.tk-hc table td{color:#fff!important;border-bottom:1px solid #888!important}
-body.tk-hc .swal2-popup{background:#000!important;color:#fff!important;border:2px solid #fff!important}
-body.tk-hc a{color:#ffe600}
-/* [v133] kontras tinggi: header, sidebar, tab menu */
-body.tk-hc .header, body.tk-hc .nav-bar, body.tk-hc .menu-tabs-wrap, body.tk-hc .app-container{background:#000!important;border:2px solid #fff!important;box-shadow:none!important}
-body.tk-hc .header{border-color:#ffe600!important}
-body.tk-hc .menu-tabs .tab, body.tk-hc .menu-tabs-wrap .tab{background:#000!important;color:#fff!important;border:2px solid #fff!important}
-body.tk-hc .menu-tabs .tab.active, body.tk-hc .menu-tabs-wrap .tab.active{background:#ffe600!important;color:#000!important;border-color:#ffe600!important;font-weight:800!important}
+body.tk-hc .app-container{background:#000!important;border:0!important;box-shadow:none!important}
+/* kartu & panel: isi abu sangat gelap + garis tipis redup (bukan putih) */
+body.tk-hc .card, body.tk-hc .tx-card, body.tk-hc .dx-kpi, body.tk-hc .dx-panel, body.tk-hc .tx-stat-i, body.tk-hc .tx-pane, body.tk-hc .modal-content{
+  background:#0b0b0b!important;border:1px solid #3a3a3a!important;box-shadow:none!important;color:#fff!important}
+body.tk-hc .tx-hero, body.tk-hc .pt-hero, body.tk-hc .dx-hero{background:#0b0b0b!important;border:1px solid #ffe600!important;box-shadow:none!important;color:#fff!important}
+/* ikon & lingkaran menu: tanpa garis, ikon jelas */
+body.tk-hc .menu-circle, body.tk-hc .bnav-more-item, body.tk-hc .dx-kpi-ic, body.tk-hc .tx-stat-i i{border:0!important;box-shadow:none!important}
+body.tk-hc .menu-circle{background:#1a1a1a!important}
+body.tk-hc .menu-circle i, body.tk-hc .bnav-more-item i, body.tk-hc .dx-kpi-ic i{color:#ffe600!important}
+/* header & sidebar: hitam polos, tanpa kotak putih */
+body.tk-hc .header, body.tk-hc .nav-bar, body.tk-hc .menu-tabs-wrap{background:#000!important;background-image:none!important;border:0!important;box-shadow:none!important}
+body.tk-hc .header{border-bottom:2px solid #ffe600!important}
+body.tk-hc .menu-tabs{background:transparent!important;border:0!important;box-shadow:none!important}
+body.tk-hc .menu-tabs .tab, body.tk-hc .nav-bar button{background:#141414!important;color:#fff!important;border:0!important;box-shadow:none!important}
+body.tk-hc .menu-tabs .tab i, body.tk-hc .nav-bar button i{color:#ffe600!important}
+body.tk-hc .menu-tabs .tab.active{background:#ffe600!important;color:#000!important;font-weight:800!important}
+body.tk-hc .menu-tabs .tab.active i{color:#000!important}
 body.tk-hc .side-brand, body.tk-hc .brand{color:#fff!important}
 body.tk-hc .side-brand span, body.tk-hc .brand span{color:#ffe600!important}
+/* isian */
+body.tk-hc input, body.tk-hc select, body.tk-hc textarea, body.tk-hc .form-control{background:#000!important;color:#fff!important;border:1px solid #8a8a8a!important}
+body.tk-hc input:focus, body.tk-hc select:focus, body.tk-hc textarea:focus{border-color:#ffe600!important;outline:2px solid #ffe600!important;outline-offset:0}
+/* tombol */
+body.tk-hc .btn-primary, body.tk-hc .tx-b-print{background:#ffe600!important;color:#000!important;border:0!important;font-weight:800!important}
+body.tk-hc .btn-outline, body.tk-hc .tx-b-edit{background:#141414!important;color:#ffe600!important;border:1px solid #ffe600!important}
+/* bar bawah HP */
+body.tk-hc .bottom-nav-mobile{background:#000!important;border-top:1px solid #3a3a3a!important}
+body.tk-hc .bnav-item, body.tk-hc .bnav-item i{color:#fff!important}
+body.tk-hc .bnav-item.active, body.tk-hc .bnav-item.active i{color:#ffe600!important}
+/* tabel */
+body.tk-hc table th{background:#141414!important;color:#ffe600!important;border-bottom:1px solid #3a3a3a!important}
+body.tk-hc table td{color:#fff!important;border-bottom:1px solid #2a2a2a!important}
+body.tk-hc .swal2-popup{background:#0b0b0b!important;color:#fff!important;border:1px solid #444!important}
+body.tk-hc a{color:#ffe600}
+body.tk-hc .tx-hero *, body.tk-hc .dx-hero *{text-shadow:none!important}
+
 /* [v133] Panel kanan Transaksi: tombol Cetak/Edit/Retur di daftar disembunyikan (ada di panel), supaya tabel muat */
 @media (min-width:1500px){
   body.side-open .tx-split .tx-act .tx-b:not(.tx-b-del){display:none!important}
   body.side-open .tx-split .tx-act{display:flex!important;justify-content:center}
 }
-body.tk-hc .header, body.tk-hc .nav-bar{background-image:none!important}
-body.tk-hc .menu-tabs{background:#000!important;border:0!important;box-shadow:none!important}
-body.tk-hc .menu-tabs > .tab, body.tk-hc .nav-bar button{background:#000!important;color:#fff!important;border:2px solid #fff!important}
-body.tk-hc .menu-tabs > .active, body.tk-hc .menu-tabs > .tab.active{background:#ffe600!important;color:#000!important}
