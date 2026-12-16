@@ -206,7 +206,18 @@
         for (const [fn, a] of jobs) { try { await gasCall(fn, a, 0); } catch (e) {} await new Promise(r => setTimeout(r, 150)); }
       } finally { _warmBusy = false; }
     }
+    // [v131] Kalau server menolak karena sedang sibuk (kunci tulis dipakai proses lain, mis. tutup buku),
+    // perintah BELUM dijalankan sama sekali -> aman diulang otomatis beberapa kali tanpa memunculkan error.
     async function _gasCallRaw(fn, args = [], retry = 1) {
+      for (let i = 0; ; i++) {
+        try { return await _gasCallRaw0(fn, args, retry); }
+        catch (e) {
+          if (i < 4 && /sedang memproses transaksi lain|Server sibuk/i.test(String((e && e.message) || ''))) { await new Promise(r => setTimeout(r, 2500 + i * 1500)); continue; }
+          throw e;
+        }
+      }
+    }
+    async function _gasCallRaw0(fn, args = [], retry = 1) {
       if (_GAS_LONG[fn]) return await _gasCallPost(fn, args, _GAS_LONG[fn]);
       try {
         return await _gasCallPost(fn, args);
@@ -2092,7 +2103,7 @@
       window._dxShare = o.share || null;
       const stats = (o.stats||[]).map(x => `<div class="dxp-stat"><div class="dxp-stat-v">${x.v}</div><div class="dxp-stat-l">${x.l}</div></div>`).join('');
       const secs = (o.sections||[]).map(sec => {
-        const rows = (sec.rows||[]).map((r,i) => `<div class="dxp-row">
+        const rows = (sec.rows||[]).map((r,i) => `<div class="dxp-row"${r.oc?` onclick="${r.oc}" style="cursor:pointer" role="button"`:''}>
             <div class="dxp-no">${i+1}</div>
             <div class="dxp-main"><div class="dxp-name">${r.n}</div>${r.sub?`<div class="dxp-sub">${r.sub}</div>`:''}</div>
             <div class="dxp-val"><span class="dxp-pill">${r.q}</span>${r.v?`<span class="dxp-amt">${r.v}</span>`:''}</div>
@@ -2304,6 +2315,29 @@
           file:'RekapCustomer-'+String(name).replace(/[^\w-]+/g,'_')+'-'+today, waTitle:'REKAP CUSTOMER: '+name, waSub:'Tanggal: '+fmtDate(today) } });
     }
 
+    // [v132] Detail piutang satu customer: daftar transaksi belum bayar. fromDash=true -> dipanggil dari popup dashboard.
+    function showPiutangCustDetail(i, fromDash) {
+      const name = fromDash ? (window._ptNames || [])[i] : ((window._piutangCustRows || [])[i] || {}).customer;
+      if (name === undefined) return;
+      const today = localDateStr();
+      const list = allTrxList.filter(t => (t.customer || '—') === name && String(t.status || '').toLowerCase().replace(/\s/g, '') === 'belumtransfer')
+        .sort((a, b) => String(a.tgl || '').localeCompare(String(b.tgl || '')));
+      const aging = tgl => { const d = Math.floor((new Date(today) - new Date(String(tgl || '').substring(0, 10))) / 86400000); return d <= 0 ? 'Hari ini' : d + ' hari' + (d > 30 ? ' ⚠️' : ''); };
+      const total = list.reduce((s, t) => s + _sisa(t), 0);
+      const brutto = list.reduce((s, t) => s + (Number(t.nett) || 0), 0);
+      const rows = list.map(t => {
+        const its = (Array.isArray(t.items) ? t.items : []).slice(0, 3).map(x => esc(x.nama || x.sku || '') + ' ×' + (Number(x.qty) || 0)).join(', ');
+        const more = Array.isArray(t.items) && t.items.length > 3 ? ' +' + (t.items.length - 3) + ' lagi' : '';
+        const sisa = _sisa(t), nett = Number(t.nett) || 0;
+        return { n: esc(fmtDate(String(t.tgl || '').substring(0, 10))) + ' · ' + esc(t.id || ''), sub: (its ? its + more + '<br>' : '') + 'Sales: ' + esc(t.sales || '-') + ' · ' + aging(t.tgl) + (sisa < nett ? ' · sudah dibayar ' + fmtRp(nett - sisa) : ''), q: fmtRp(sisa) };
+      });
+      const back = fromDash ? 'showDashboardPiutangDetail()' : 'Swal.close()';
+      _dxPop({ icon: 'fa-user', tone: 'belum', title: esc(name), sub: 'Piutang belum bayar',
+        stats: [{ l: 'Sisa Piutang', v: fmtRp(total) }, { l: 'Transaksi', v: list.length }, { l: 'Terlama', v: list.length ? aging(list[0].tgl) : '-' }],
+        sections: [{ title: '<i class="fas fa-receipt"></i> Transaksi belum bayar', badge: list.length + ' transaksi', rows, total: { l: 'Total Sisa', v: fmtRp(total) } }],
+        footer: `<button type="button" class="dxp-btn" onclick="${back}"><i class="fas fa-arrow-left"></i> ${fromDash ? 'Kembali' : 'Tutup'}</button> <button type="button" class="dxp-btn" onclick="Swal.close();tagihWaByName(window._ptCurName)"><i class="fab fa-whatsapp"></i> Tagih WA</button>` });
+      window._ptCurName = name;
+    }
     function showDashboardPiutangDetail() {
       const piutang = allTrxList.filter(t=>(t.status||'')==='belumTransfer');
       const today = localDateStr();
@@ -2316,7 +2350,8 @@
       piutang.forEach(t=>{ const c=t.customer||'—'; if(!agg[c]) agg[c]={ customer:c,total:0,count:0,oldest:t.tgl||'' }; agg[c].total+=_sisa(t); agg[c].count++; if((t.tgl||'')<agg[c].oldest) agg[c].oldest=t.tgl; });
       const list = Object.values(agg).sort((a,b)=>b.total-a.total);
       const grand = piutang.reduce((a,t)=>a+_sisa(t),0);
-      const rows = list.map(r => ({ n:esc(r.customer), sub:r.count+' transaksi · tertua '+aging(r.oldest), q:fmtRp(r.total) }));
+      window._ptNames = list.map(r => r.customer);
+      const rows = list.map((r,i) => ({ n:esc(r.customer), sub:r.count+' transaksi · tertua '+aging(r.oldest)+' · ketuk untuk detail', q:fmtRp(r.total), oc:'showPiutangCustDetail('+i+',true)' }));
       _dxPop({ icon:'fa-file-invoice-dollar', tone:'belum', title:'Total Piutang', sub:'Belum bayar · semua tanggal',
         stats:[{ l:'Total', v:fmtRp(grand) }, { l:'Transaksi', v:piutang.length }, { l:'Customer', v:list.length }],
         sections:[{ title:'<i class="fas fa-users"></i> Per customer', badge:list.length+' customer', rows, total:{ l:'Total Piutang', v:fmtRp(grand) } }],
@@ -3220,7 +3255,7 @@
         _rcFoot(settings.bottomLine));
     }
 
-    function showStrukModal() { if (!_strKData) return; const html = buildStrukHTML(_strKData); document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk</h2><button class="modal-close" onclick="closeStruk()">✕</button></div>${_strKData.trx.customer && !_strKData._loading ? `<button type="button" class="btn btn-block" style="background:linear-gradient(135deg,#16A34A,#25D366);color:#fff;border:none;height:48px;font-weight:800;margin:0 0 12px;border-radius:12px" onclick="doStrukWaPelanggan()">📤 Kirim Struk ke ${esc(_strKData.trx.customer)}</button>` : ''}<div class="action-grid"><div class="action-card" onclick="cetakStruk58()"><div style="font-size:28px">🧾</div><div style="font-size:13px;font-weight:700">Cetak 58mm</div></div><div class="action-card" onclick="doStrukPrint()"><div style="font-size:28px">🖨️</div><div style="font-size:13px;font-weight:700">Print</div></div><div class="action-card" onclick="doStrukPng()"><div style="font-size:28px">📥</div><div style="font-size:13px;font-weight:700">Download PDF</div></div><div class="action-card" onclick="doStrukWA()"><div style="font-size:28px">💬</div><div style="font-size:13px;font-weight:700">WhatsApp</div></div><div class="action-card" onclick="document.getElementById('fotoInputStruk').click()"><div style="font-size:28px">📸</div><div style="font-size:13px;font-weight:700">Upload Foto</div></div><div class="action-card" onclick="showFotoBukti('${_strKData?.id||''}','Struk ${_strKData?.id||''}')"><div style="font-size:28px">🖼</div><div style="font-size:13px;font-weight:700">Lihat Foto</div></div></div><input type="file" id="fotoInputStruk" accept="image/*" capture="environment" style="display:none" onchange="uploadFotoBukti('${_strKData?.id||''}','transfer',this)"><div style="border:1px solid var(--border);border-radius:14px;overflow:auto;max-height:480px;background:#e8f2f9;padding:14px"><div style="width:360px;margin:0 auto">${html}</div></div>`; document.getElementById('strukModal').classList.add('show'); }
+    function showStrukModal() { if (!_strKData) return; const html = buildStrukHTML(_strKData); document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk</h2><button class="modal-close" onclick="closeStruk()">✕</button></div>${_strKData.trx.customer && !_strKData._loading ? `<button type="button" class="btn btn-block" style="background:linear-gradient(135deg,#16A34A,#25D366);color:#fff;border:none;height:48px;font-weight:800;margin:0 0 12px;border-radius:12px" onclick="doStrukWaPelanggan()">📤 Kirim Struk ke ${esc(_strKData.trx.customer)}</button>` : ''}<div class="action-grid"><div class="action-card" onclick="cetakStruk58()"><div style="font-size:28px">🧾</div><div style="font-size:13px;font-weight:700">Cetak 58mm</div></div><div class="action-card" onclick="doStrukPrint()"><div style="font-size:28px">🖨️</div><div style="font-size:13px;font-weight:700">Print</div></div><div class="action-card" onclick="doStrukPng()"><div style="font-size:28px">📥</div><div style="font-size:13px;font-weight:700">Download PDF</div></div><div class="action-card" onclick="doStrukWA()"><div style="font-size:28px">💬</div><div style="font-size:13px;font-weight:700">WhatsApp</div></div><div class="action-card" onclick="doStrukShare()"><div style="font-size:28px">📤</div><div style="font-size:13px;font-weight:700">Bagikan Gambar</div></div><div class="action-card" onclick="document.getElementById('fotoInputStruk').click()"><div style="font-size:28px">📸</div><div style="font-size:13px;font-weight:700">Upload Foto</div></div><div class="action-card" onclick="showFotoBukti('${_strKData?.id||''}','Struk ${_strKData?.id||''}')"><div style="font-size:28px">🖼</div><div style="font-size:13px;font-weight:700">Lihat Foto</div></div></div><input type="file" id="fotoInputStruk" accept="image/*" capture="environment" style="display:none" onchange="uploadFotoBukti('${_strKData?.id||''}','transfer',this)"><div style="border:1px solid var(--border);border-radius:14px;overflow:auto;max-height:480px;background:#e8f2f9;padding:14px"><div style="width:360px;margin:0 auto">${html}</div></div>`; document.getElementById('strukModal').classList.add('show'); }
 
     // [NEW] Cek Transaksi Publik - dipanggil dari #publicCekPage (index.html), TANPA login.
     // Sama sekali tidak menyentuh currentUser/sessionToken. Cetak strukturnya pakai ULANG
@@ -3249,7 +3284,7 @@
     function showPublicStrukModal() {
       if (!_strKData) return;
       const html = buildStrukHTML(_strKData);
-      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk Transaksi</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doStrukPrint()"><div style="font-size:28px">🖨️</div><div style="font-size:13px;font-weight:700">Print</div></div><div class="action-card" onclick="doStrukPng()"><div style="font-size:28px">📥</div><div style="font-size:13px;font-weight:700">Download PDF</div></div><div class="action-card" onclick="doStrukWA()"><div style="font-size:28px">💬</div><div style="font-size:13px;font-weight:700">WhatsApp</div></div></div><div style="border:1px solid var(--border);border-radius:14px;overflow:auto;max-height:480px;background:#e8f2f9;padding:14px"><div style="width:360px;margin:0 auto">${html}</div></div>`;
+      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk Transaksi</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doStrukPrint()"><div style="font-size:28px">🖨️</div><div style="font-size:13px;font-weight:700">Print</div></div><div class="action-card" onclick="doStrukPng()"><div style="font-size:28px">📥</div><div style="font-size:13px;font-weight:700">Download PDF</div></div><div class="action-card" onclick="doStrukWA()"><div style="font-size:28px">💬</div><div style="font-size:13px;font-weight:700">WhatsApp</div></div><div class="action-card" onclick="doStrukShare()"><div style="font-size:28px">📤</div><div style="font-size:13px;font-weight:700">Bagikan Gambar</div></div></div><div style="border:1px solid var(--border);border-radius:14px;overflow:auto;max-height:480px;background:#e8f2f9;padding:14px"><div style="width:360px;margin:0 auto">${html}</div></div>`;
       document.getElementById('strukModal').classList.add('show');
     }
     function closeStruk() { document.getElementById('strukModal').classList.remove('show'); }
@@ -3329,6 +3364,38 @@
     })();
     function doStrukPrint() { if (!_strKData) return; const win = window.open('','_blank','width=420,height=700'); win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><title>Struk</title></head><body style="margin:16px;background:#e8f2f9;display:flex;justify-content:center">'); win.document.write(buildStrukHTML(_strKData)); win.document.write('<script>window.onload=function(){window.print();}<\/script></body></html>'); win.document.close(); }
     function doStrukPng() { if (!_strKData) return; const off = document.getElementById('strukOffscreen'); off.style.cssText = 'position:fixed;left:-9999px;top:0;pointer-events:none;z-index:-1;background:#e8f2f9;padding:20px'; const ns = (_strKData.trx.status||'').toLowerCase(); const render = () => { off.innerHTML = buildStrukHTML(_strKData); const el = off.querySelector('#struk-root'); if (!el) return Swal.fire('Error','Gagal render','error'); setTimeout(() => { html2canvas(el, {backgroundColor:'#e8f2f9',scale:2.5,useCORS:true,allowTaint:true,logging:false}).then(canvas => { const a = document.createElement('a'); a.download = 'Struk-'+(_strKData.trx.id||'trx')+'.png'; a.href = canvas.toDataURL('image/png'); document.body.appendChild(a); a.click(); document.body.removeChild(a); off.innerHTML = ''; Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2000, icon: 'success', title: 'Struk tersimpan' }); }).catch(err => { off.innerHTML=''; Swal.fire('Error',err.message,'error'); }); }, 400); }; if (ns === 'qris' && _qrisUrl && _qrisUrl.indexOf('data:') !== 0) { _ensureQrisDataUrl(_qrisUrl).then(dataUrl => { const orig = _qrisUrl; _qrisUrl = dataUrl || ''; render(); _qrisUrl = orig; if (!dataUrl) Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 4500, icon: 'warning', title: 'Gambar QRIS gagal disertakan di PNG. Upload ulang QRIS lewat menu Pengaturan agar selalu muncul saat download.' }); }); } else { render(); } }
+    // [v132] Bagikan nota sebagai GAMBAR lewat menu bagikan HP (WhatsApp, dll). Tampilan sama di semua HP, tidak tergantung font/garis teks.
+    function doStrukShare() {
+      if (!_strKData) return;
+      const off = document.getElementById('strukOffscreen'); if (!off) return;
+      off.style.cssText = 'position:fixed;left:-9999px;top:0;pointer-events:none;z-index:-1;background:#e8f2f9;padding:20px';
+      const trx = _strKData.trx, ns = (trx.status || '').toLowerCase();
+      Swal.fire({ title: 'Menyiapkan gambar nota…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      const render = () => {
+        off.innerHTML = buildStrukHTML(_strKData);
+        const el = off.querySelector('#struk-root');
+        if (!el) { Swal.close(); return Swal.fire('Error', 'Gagal render', 'error'); }
+        setTimeout(() => {
+          html2canvas(el, { backgroundColor: '#e8f2f9', scale: 2.5, useCORS: true, allowTaint: true, logging: false }).then(canvas => {
+            off.innerHTML = '';
+            canvas.toBlob(async blob => {
+              Swal.close();
+              if (!blob) return Swal.fire('Error', 'Gagal membuat gambar', 'error');
+              const file = new File([blob], 'Struk-' + (trx.id || 'trx') + '.png', { type: 'image/png' });
+              try {
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                  await navigator.share({ files: [file], title: 'Struk ' + (trx.id || ''), text: 'Struk ' + (settings.namaToko || 'Tirta Kencana') + ' - ' + (trx.id || '') });
+                  return;
+                }
+              } catch (e) { if (e && e.name === 'AbortError') return; }
+              const a = document.createElement('a'); a.download = file.name; a.href = URL.createObjectURL(blob); document.body.appendChild(a); a.click(); document.body.removeChild(a);
+              Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 3500, icon: 'info', title: 'Perangkat ini tidak bisa bagikan langsung, gambar disimpan.' });
+            }, 'image/png');
+          }).catch(err => { off.innerHTML = ''; Swal.close(); Swal.fire('Error', err.message, 'error'); });
+        }, 400);
+      };
+      if (ns === 'qris' && _qrisUrl && _qrisUrl.indexOf('data:') !== 0) { _ensureQrisDataUrl(_qrisUrl).then(d => { const o = _qrisUrl; _qrisUrl = d || ''; render(); _qrisUrl = o; }); } else { render(); }
+    }
     // [NEW] Footer pesan struk WA - dipakai baik oleh "WhatsApp" (share generik)
     // maupun "Kirim ke Pelanggan" (langsung ke nomor), supaya isinya konsisten.
     // [v110] Nota WA: kalau belum dibayar (Belum Transfer / ada sisa belum bayar), sertakan nomor rekening di bagian bawah.
@@ -3770,7 +3837,7 @@
           <div class="tx-stats" id="txStats"></div>
         </div>
         <div class="tx-filter"><div class="tx-search"><i class="fas fa-magnifying-glass"></i><input id="trxSearch" class="form-control" placeholder="Cari ID / pelanggan…" oninput="filterTrx()"></div><select id="trxFilterStatus" class="form-control" onchange="filterTrx()"><option value="">Semua Status</option><option value="cod">COD</option><option value="transfer">Transfer</option><option value="qris">QRIS</option><option value="belumtransfer">Belum Transfer</option></select><select id="trxFilterSales" class="form-control" onchange="filterTrx()">${salesOpts}</select></div>
-        <div class="card tx-card" style="padding:0;overflow:hidden"><div class="tw-scroll-toolbar"><span>Geser tabel</span><button type="button" class="tw-scroll-arrow" onclick="document.getElementById('trxTableWrap').scrollBy({left:-140,behavior:'smooth'})" aria-label="Geser ke kiri"><i class="fas fa-chevron-left"></i></button><button type="button" class="tw-scroll-arrow" onclick="document.getElementById('trxTableWrap').scrollBy({left:140,behavior:'smooth'})" aria-label="Geser ke kanan"><i class="fas fa-chevron-right"></i></button></div><div class="table-wrap" id="trxTableWrap"><table class="tx-table"><thead><tr><th>ID</th><th>Tgl</th><th>Customer</th><th>Sales</th><th>Gross</th><th>Diskon</th><th>Nett</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="trxTbody"></tbody></table></div><div id="trxPaginationBar"></div></div>
+        <div class="tx-split"><div class="tx-split-l"><div class="card tx-card" style="padding:0;overflow:hidden"><div class="tw-scroll-toolbar"><span>Geser tabel</span><button type="button" class="tw-scroll-arrow" onclick="document.getElementById('trxTableWrap').scrollBy({left:-140,behavior:'smooth'})" aria-label="Geser ke kiri"><i class="fas fa-chevron-left"></i></button><button type="button" class="tw-scroll-arrow" onclick="document.getElementById('trxTableWrap').scrollBy({left:140,behavior:'smooth'})" aria-label="Geser ke kanan"><i class="fas fa-chevron-right"></i></button></div><div class="table-wrap" id="trxTableWrap"><table class="tx-table"><thead><tr><th>ID</th><th>Tgl</th><th>Customer</th><th>Sales</th><th>Gross</th><th>Diskon</th><th>Nett</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="trxTbody"></tbody></table></div><div id="trxPaginationBar"></div></div></div><aside id="trxPane" class="tx-pane"><div class="tx-pane-empty"><i class="fas fa-receipt"></i><div>Pilih transaksi di sebelah kiri untuk melihat nota di sini</div></div></aside></div>
         </div>`;
       renderTrxTable();
     }
@@ -3815,8 +3882,29 @@
     }
     function pgGoto(key, page) { _pgState[key] = page; const fn = window['_pgRerender_' + key]; if (typeof fn === 'function') fn(); }
 
-    function renderTrxTable(filtered = allTrxList, _pgKeep = false) { const tb = document.getElementById('trxTbody'); if (!tb) return; try { _txUpdateHero(filtered); } catch(e) {} if (!_pgKeep) pgReset('trx'); window._pgRerender_trx = () => renderTrxTable(filtered, true); if (!filtered.length) { tb.innerHTML = '<tr><td colspan="9" class="text-center text-sm" style="padding:32px">Tidak ada transaksi</td></tr>'; const pb0 = document.getElementById('trxPaginationBar'); if (pb0) pb0.innerHTML = ''; return; } try { _txUpdateHero(filtered); } catch(e) {} const _pg = pgSlice(filtered, 'trx', 25); const pb = document.getElementById('trxPaginationBar'); if (pb) pb.innerHTML = pgBar('trx', _pg.page, _pg.totalPages, _pg.total, _pg.pageSize); const _isAdmin = currentUser?.role === 'admin'; tb.innerHTML = _pg.items.map(t => `<tr class="tx-row st-${esc(t.status||'')}"><td data-label="ID" class="tx-id">${esc(t.id)}${_pendingChip(t.id)}</td><td data-label="Tanggal" class="tx-tgl">${fmtDate(t.tgl)}</td><td data-label="Customer" class="tx-cust">${esc(t.customer||'-')}</td><td data-label="Sales" class="tx-sales">${esc(t.sales||'-')}</td><td data-label="Gross" class="tx-num">${fmtRp(t.gross)}</td><td data-label="Diskon" class="tx-num tx-disc">${fmtRp(t.diskon)}</td><td data-label="Nett" class="tx-nett">${fmtRp(t.nett)}</td><td data-label="Status" class="tx-stat">${_payText(t) ? `<div class="spl-badge">${esc(_payText(t)).split(' + ').join('<br>')}</div>` : ''}<select class="form-control tx-sel" ${_payText(t) ? 'style="display:none"' : ''} onchange="updateTrxStatus('${esc(t.id).replace(/'/g,"\\'")}', this.value)"><option value="cod" ${t.status==='cod'?'selected':''}>COD</option><option value="transfer" ${t.status==='transfer'?'selected':''}>Transfer</option><option value="qris" ${t.status==='qris'?'selected':''}>QRIS</option><option value="belumTransfer" ${t.status==='belumTransfer'?'selected':''}>Belum</option></select></td><td data-label="" class="tx-act"><button class="btn tx-b tx-b-print btn-primary" onclick="cetakUlangStruk('${esc(t.id).replace(/'/g,"\\'")}')">🧾 Cetak</button>${_isAdmin ? `<button class="btn tx-b tx-b-edit btn-outline" onclick="editTrx('${esc(t.id).replace(/'/g,"\\'")}')">✏️ Edit</button><button class="btn tx-b tx-b-edit btn-outline" onclick="returUI('${esc(t.id).replace(/'/g,"\\'")}')">↩ Retur</button>` : ''}<button class="btn tx-b tx-b-del" title="${_trxLockInfo(t) ? 'Terkunci: setoran sudah ditutup' : 'Hapus transaksi'}" aria-label="Hapus transaksi" onclick="deleteTrx('${esc(t.id).replace(/'/g,"\\'")}')">${_trxLockInfo(t) ? '🔒' : '🗑'}</button></td></tr>`).join(''); }
+    function renderTrxTable(filtered = allTrxList, _pgKeep = false) { const tb = document.getElementById('trxTbody'); if (!tb) return; try { _txUpdateHero(filtered); } catch(e) {} if (!_pgKeep) pgReset('trx'); window._pgRerender_trx = () => renderTrxTable(filtered, true); if (!filtered.length) { tb.innerHTML = '<tr><td colspan="9" class="text-center text-sm" style="padding:32px">Tidak ada transaksi</td></tr>'; const pb0 = document.getElementById('trxPaginationBar'); if (pb0) pb0.innerHTML = ''; return; } try { _txUpdateHero(filtered); } catch(e) {} const _pg = pgSlice(filtered, 'trx', 25); const pb = document.getElementById('trxPaginationBar'); if (pb) pb.innerHTML = pgBar('trx', _pg.page, _pg.totalPages, _pg.total, _pg.pageSize); const _isAdmin = currentUser?.role === 'admin'; tb.innerHTML = _pg.items.map(t => `<tr class="tx-row st-${esc(t.status||'')}" data-id="${esc(t.id)}" onclick="trxPick(event,this)"><td data-label="ID" class="tx-id">${esc(t.id)}${_pendingChip(t.id)}</td><td data-label="Tanggal" class="tx-tgl">${fmtDate(t.tgl)}</td><td data-label="Customer" class="tx-cust">${esc(t.customer||'-')}</td><td data-label="Sales" class="tx-sales">${esc(t.sales||'-')}</td><td data-label="Gross" class="tx-num">${fmtRp(t.gross)}</td><td data-label="Diskon" class="tx-num tx-disc">${fmtRp(t.diskon)}</td><td data-label="Nett" class="tx-nett">${fmtRp(t.nett)}</td><td data-label="Status" class="tx-stat">${_payText(t) ? `<div class="spl-badge">${esc(_payText(t)).split(' + ').join('<br>')}</div>` : ''}<select class="form-control tx-sel" ${_payText(t) ? 'style="display:none"' : ''} onchange="updateTrxStatus('${esc(t.id).replace(/'/g,"\\'")}', this.value)"><option value="cod" ${t.status==='cod'?'selected':''}>COD</option><option value="transfer" ${t.status==='transfer'?'selected':''}>Transfer</option><option value="qris" ${t.status==='qris'?'selected':''}>QRIS</option><option value="belumTransfer" ${t.status==='belumTransfer'?'selected':''}>Belum</option></select></td><td data-label="" class="tx-act"><button class="btn tx-b tx-b-print btn-primary" onclick="cetakUlangStruk('${esc(t.id).replace(/'/g,"\\'")}')">🧾 Cetak</button>${_isAdmin ? `<button class="btn tx-b tx-b-edit btn-outline" onclick="editTrx('${esc(t.id).replace(/'/g,"\\'")}')">✏️ Edit</button><button class="btn tx-b tx-b-edit btn-outline" onclick="returUI('${esc(t.id).replace(/'/g,"\\'")}')">↩ Retur</button>` : ''}<button class="btn tx-b tx-b-del" title="${_trxLockInfo(t) ? 'Terkunci: setoran sudah ditutup' : 'Hapus transaksi'}" aria-label="Hapus transaksi" onclick="deleteTrx('${esc(t.id).replace(/'/g,"\\'")}')">${_trxLockInfo(t) ? '🔒' : '🗑'}</button></td></tr>`).join(''); }
 
+    // [v133] Layar sangat lebar (>=1500px): klik baris transaksi -> nota tampil di panel kanan, tanpa pindah halaman.
+    function _trxWide() { return window.innerWidth >= 1500 && document.body.classList.contains('side-open'); }
+    async function trxPick(ev, tr) {
+      if (!_trxWide()) return;
+      if (ev && ev.target && ev.target.closest && ev.target.closest('button,select,a,input')) return;
+      const id = tr.getAttribute('data-id'), pane = document.getElementById('trxPane'); if (!pane) return;
+      let trx = allTrxList.find(t => t.id === id); if (!trx) return;
+      document.querySelectorAll('#trxTbody tr.tx-sel-row').forEach(e => e.classList.remove('tx-sel-row')); tr.classList.add('tx-sel-row');
+      window._trxPaneId = id;
+      pane.innerHTML = '<div class="tx-pane-empty"><i class="fas fa-spinner fa-spin"></i><div>Memuat nota…</div></div>';
+      if (!trx.items || !trx.items.length) {
+        try {
+          const d = await gasCall('getTrxDetail', [id]);
+          if (d && Array.isArray(d.items) && d.items.length) { trx.items = d.items; const ix = allTrxList.findIndex(t => t.id === id); if (ix >= 0) allTrxList[ix] = Object.assign({}, allTrxList[ix], { items: d.items }); trx = allTrxList[ix >= 0 ? ix : 0]; saveLocalData(); }
+        } catch (e) { console.warn('Detail gagal:', e); }
+      }
+      if (window._trxPaneId !== id) return;
+      _strKData = { trx, items: trx.items || [] };
+      const q = id.replace(/'/g, "\\'"), adm = currentUser?.role === 'admin';
+      pane.innerHTML = '<div class="tx-pane-bar"><button class="btn btn-sm btn-primary" onclick="doStrukPrint()">🖨️ Print</button><button class="btn btn-sm btn-outline" onclick="doStrukShare()">📤 Bagikan</button><button class="btn btn-sm btn-outline" onclick="doStrukWA()">💬 WA</button><button class="btn btn-sm btn-outline" onclick="cetakStruk58()">🧾 58mm</button>' + (adm ? '<button class="btn btn-sm btn-outline" onclick="editTrx(\'' + q + '\')">✏️ Edit</button><button class="btn btn-sm btn-outline" onclick="returUI(\'' + q + '\')">↩ Retur</button>' : '') + '</div><div class="tx-pane-body">' + buildStrukHTML(_strKData) + '</div>';
+    }
     async function cetakUlangStruk(id) {
       let trx = allTrxList.find(t => t.id === id);
       if (!trx) return Swal.fire('Error','Transaksi tidak ditemukan','error');
@@ -4148,7 +4236,7 @@
 
         <div class="pt-sec-h"><div class="pt-sec-t"><i class="fas fa-users"></i> Rekap per Customer</div><span style="display:flex;gap:6px"><button class="btn btn-sm pt-viewbtn" onclick="togglePiutangView()" title="Ganti ukuran tampilan"><i class="fas ${_ptBig?'fa-compress':'fa-expand'}"></i> ${_ptBig?'Ringkas':'Besar'}</button><button class="btn btn-sm btn-primary" onclick="cetakPiutangCustomer()"><i class="fas fa-receipt"></i> Cetak</button></span></div>
         <div class="card tx-card" style="padding:0;overflow:hidden"><div class="table-wrap"><table class="tx-table pt-table"><thead><tr><th>Customer</th><th style="text-align:right">Jml Trx</th><th style="text-align:right">Total</th><th>Terlama</th><th>Aksi</th></tr></thead><tbody>
-          ${custRows.length ? custRows.map(r=>{const ag=agingLabel(r.oldest);const _ci=custRows.indexOf(r);return`<tr class="tx-row pt-row"><td data-label="Customer" class="pt-name">${esc(r.customer)}</td><td data-label="Jml Trx" class="pt-cnt">${r.count} transaksi</td><td data-label="Total" class="pt-total">${fmtRp(r.total)}</td><td data-label="Terlama" class="pt-age"><span style="color:${_agCol[ag.cls]||'#D97706'};font-weight:800">${ag.label}</span></td><td data-label="" class="pt-act"><button class="btn btn-sm btn-primary" onclick="tagihWaIdx(${_ci})">💬 Tagih WA</button></td></tr>`;}).join('') : '<tr><td colspan="5" class="text-center text-sm" style="padding:28px">Tidak ada piutang 🎉</td></tr>'}
+          ${custRows.length ? custRows.map(r=>{const ag=agingLabel(r.oldest);const _ci=custRows.indexOf(r);return`<tr class="tx-row pt-row" style="cursor:pointer" onclick="showPiutangCustDetail(${_ci},false)"><td data-label="Customer" class="pt-name">${esc(r.customer)} <i class="fas fa-chevron-right" style="font-size:.7em;opacity:.55"></i></td><td data-label="Jml Trx" class="pt-cnt">${r.count} transaksi</td><td data-label="Total" class="pt-total">${fmtRp(r.total)}</td><td data-label="Terlama" class="pt-age"><span style="color:${_agCol[ag.cls]||'#D97706'};font-weight:800">${ag.label}</span></td><td data-label="" class="pt-act"><button class="btn btn-sm btn-primary" onclick="event.stopPropagation();tagihWaIdx(${_ci})">💬 Tagih WA</button></td></tr>`;}).join('') : '<tr><td colspan="5" class="text-center text-sm" style="padding:28px">Tidak ada piutang 🎉</td></tr>'}
         </tbody></table></div></div>
 
         <div class="pt-sec-h"><div class="pt-sec-t"><i class="fas fa-list"></i> Detail Transaksi Belum Bayar</div><button class="btn btn-sm btn-primary" onclick="cetakPiutangDetail()"><i class="fas fa-receipt"></i> Cetak</button></div>
@@ -10260,6 +10348,7 @@
           <div class="card-title"><i class="fas fa-cog"></i> Pengaturan</div>
           <div class="section-title">🔠 Tampilan Tulisan (perangkat ini)</div>
           <div class="form-group"><label>Ukuran Tulisan</label><select id="tkSizeSel" onchange="tkSetTextSize(this.value)"><option value="">Normal</option><option value="l">Besar</option><option value="xl">Sangat besar</option></select></div>
+          <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="tkHcChk" onchange="tkSetHC(this.checked)" style="width:auto"> Mode kontras tinggi (latar hitam, tulisan putih, tombol kuning)</label><small style="opacity:.75">Berlaku untuk HP/tablet/komputer ini saja.</small></div>
           <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="tkBoldChk" onchange="tkSetTextBold(this.checked)" style="width:auto"> Tulisan lebih tegas (lebih tebal &amp; kontras tinggi)</label></div>
           <div class="section-title">💬 Aplikasi WhatsApp (perangkat ini)</div>
           <div class="form-group"><label>Kirim nota / pesan ke pelanggan lewat</label><select id="tkWaSel" onchange="tkSetWaApp(this.value)"><option value="">Otomatis (bawaan HP)</option><option value="wa">WhatsApp biasa</option><option value="w4b">WhatsApp Business</option></select><small style="opacity:.75">Berlaku untuk HP/tablet ini saja. Kalau aplikasi yang dipilih belum terpasang, akan dibuka lewat bawaan.</small></div><div class="form-group"><label>Panjang garis nota WA</label><select id="tkWaLineSel" onchange="tkSetWaLine(this.value)"><option value="">Otomatis</option><option value="30">30 tanda</option><option value="32">32 tanda</option><option value="34">34 tanda</option><option value="36">36 tanda</option><option value="38">38 tanda</option><option value="40">40 tanda</option><option value="42">42 tanda</option><option value="44">44 tanda</option><option value="46">46 tanda</option><option value="48">48 tanda</option><option value="50">50 tanda</option><option value="52">52 tanda</option><option value="54">54 tanda</option><option value="56">56 tanda</option><option value="58">58 tanda</option><option value="60">60 tanda</option><option value="62">62 tanda</option><option value="64">64 tanda</option></select><small style="opacity:.75">Berlaku untuk HP/tablet ini saja. Panjang yang pas tergantung font HP: kalau garis kurang sampai ujung, pilih angka lebih besar. Tekan tombol di bawah untuk kirim contoh garis ke WhatsApp dan lihat hasilnya.</small><button type="button" class="btn btn-outline" style="margin-top:8px" onclick="tkTesGaris()"><i class="fab fa-whatsapp"></i> Kirim contoh garis</button></div>
@@ -11572,6 +11661,9 @@ if ('serviceWorker' in navigator) {
     var b = document.getElementById('btnTxtSize'); if (b) b.title = 'Ukuran tulisan: ' + LABEL[s] + ' (ketuk untuk ganti)';
     var sel = document.getElementById('tkSizeSel'); if (sel) sel.value = s;
     var ck = document.getElementById('tkBoldChk'); if (ck) ck.checked = curBold();
+    var hc = false; try { hc = localStorage.getItem('tirtaHC') === '1'; } catch (e) {}
+    document.body.classList.toggle('tk-hc', hc);
+    var hk = document.getElementById('tkHcChk'); if (hk) hk.checked = hc;
   };
   window.tkCycleTextSize = function () {
     var order = ['', 'l', 'xl'], n = order[(order.indexOf(curSize()) + 1) % 3];
@@ -11580,6 +11672,7 @@ if ('serviceWorker' in navigator) {
   };
   window.tkSetTextSize = function (v) { set('tirtaTxtSize', v); tkApplyText(); };
   window.tkSetTextBold = function (on) { set('tirtaTxtBold', on ? '1' : '0'); tkApplyText(); };
+  window.tkSetHC = function (on) { try { localStorage.setItem('tirtaHC', on ? '1' : '0'); } catch (e) {} tkApplyText(); };
   document.documentElement.style.fontSize = (16 * SIZES[curSize()]) + 'px';
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tkApplyText); else tkApplyText();
 })();
