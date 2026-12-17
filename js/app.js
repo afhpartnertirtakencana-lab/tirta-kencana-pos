@@ -1977,6 +1977,7 @@
       // tab menu (desktop), jadi tidak perlu duplikasi di sini.
 
       document.getElementById('contentArea').innerHTML = h;
+      try { _dxAddRekBtn(); } catch(e) {}
       try { _dxLoadAlerts(); } catch(e) {}
       try { _dxLoadLowStock(); } catch(e) {}
       try { _dxLoadSys(); } catch(e) {}
@@ -3233,7 +3234,7 @@
       if (ns === 'transfer') {
         [settings.bank1, settings.bank2].forEach(bk => {
           if (!bk || !bk.nama) return;
-          payHtml += _rcCard(`<div style="font-size:8.5px;font-weight:700;color:#4A6283;text-transform:uppercase;letter-spacing:.7px">Transfer ke</div><div style="font-size:12px;font-weight:800;color:#0F2A4A;margin-top:2px">${esc(bk.nama)}</div>${bk.norek?`<div style="font-family:'JetBrains Mono',Tahoma,monospace;font-size:16px;font-weight:800;color:${t.tx};letter-spacing:.5px;margin-top:2px">${esc(bk.norek)}</div>`:''}<div style="font-size:10.5px;color:#4B6584;margin-top:2px">a.n. <b>${esc(bk.penerima||'-')}</b></div>`);
+          payHtml += _rcCard(`<div style="font-size:8.5px;font-weight:700;color:#4A6283;text-transform:uppercase;letter-spacing:.7px">Transfer ke</div>${bk.logo?`<img src="${bk.logo}" alt="" style="height:26px;max-width:100px;object-fit:contain;display:block;margin-top:3px">`:''}<div style="font-size:12px;font-weight:800;color:#0F2A4A;margin-top:2px">${esc(bk.nama)}</div>${bk.norek?`<div style="font-family:'JetBrains Mono',Tahoma,monospace;font-size:16px;font-weight:800;color:${t.tx};letter-spacing:.5px;margin-top:2px">${esc(bk.norek)}</div>`:''}<div style="font-size:10.5px;color:#4B6584;margin-top:2px">a.n. <b>${esc(bk.penerima||'-')}</b></div>`);
         });
       }
       if (ns === 'qris' && _qrisUrl) {
@@ -3252,7 +3253,7 @@
           if (b.transfer > 0 && ns !== 'transfer') {
             [settings.bank1, settings.bank2].forEach(bk => {
               if (!bk || !bk.nama) return;
-              payHtml += _rcCard(`<div style="font-size:8.5px;font-weight:700;color:#4A6283;text-transform:uppercase;letter-spacing:.7px">Transfer ke</div><div style="font-size:12px;font-weight:800;color:#0F2A4A;margin-top:2px">${esc(bk.nama)}</div>${bk.norek?`<div style="font-family:'JetBrains Mono',Tahoma,monospace;font-size:16px;font-weight:800;color:#0067B8;margin-top:2px">${esc(bk.norek)}</div>`:''}${bk.penerima?`<div style="font-size:11px;color:#4A6283">a.n. ${esc(bk.penerima)}</div>`:''}`);
+              payHtml += _rcCard(`<div style="font-size:8.5px;font-weight:700;color:#4A6283;text-transform:uppercase;letter-spacing:.7px">Transfer ke</div>${bk.logo?`<img src="${bk.logo}" alt="" style="height:26px;max-width:100px;object-fit:contain;display:block;margin-top:3px">`:''}<div style="font-size:12px;font-weight:800;color:#0F2A4A;margin-top:2px">${esc(bk.nama)}</div>${bk.norek?`<div style="font-family:'JetBrains Mono',Tahoma,monospace;font-size:16px;font-weight:800;color:#0067B8;margin-top:2px">${esc(bk.norek)}</div>`:''}${bk.penerima?`<div style="font-size:11px;color:#4A6283">a.n. ${esc(bk.penerima)}</div>`:''}`);
             });
           }
         }
@@ -3272,7 +3273,7 @@
         _rcFoot(settings.bottomLine));
     }
 
-    function showStrukModal() { if (!_strKData) return; const html = buildStrukHTML(_strKData); document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk</h2><button class="modal-close" onclick="closeStruk()">✕</button></div>${_strKData.trx.customer && !_strKData._loading ? `<button type="button" class="btn btn-block" style="background:linear-gradient(135deg,#16A34A,#25D366);color:#fff;border:none;height:48px;font-weight:800;margin:0 0 12px;border-radius:12px" onclick="doStrukWaPelanggan()">📤 Kirim Struk ke ${esc(_strKData.trx.customer)}</button>` : ''}<div class="action-grid"><div class="action-card" onclick="cetakStruk58()"><div style="font-size:28px">🧾</div><div style="font-size:13px;font-weight:700">Cetak 58mm</div></div><div class="action-card" onclick="doStrukPrint()"><div style="font-size:28px">🖨️</div><div style="font-size:13px;font-weight:700">Print</div></div><div class="action-card" onclick="doStrukPng()"><div style="font-size:28px">📥</div><div style="font-size:13px;font-weight:700">Download PDF</div></div><div class="action-card" onclick="doStrukWA()"><div style="font-size:28px">💬</div><div style="font-size:13px;font-weight:700">WhatsApp</div></div><div class="action-card" onclick="doStrukShare()"><div style="font-size:28px">🖼️</div><div style="font-size:13px;font-weight:700">Kirim Struk</div></div><div class="action-card" onclick="document.getElementById('fotoInputStruk').click()"><div style="font-size:28px">📸</div><div style="font-size:13px;font-weight:700">Upload Foto</div></div><div class="action-card" onclick="showFotoBukti('${_strKData?.id||''}','Struk ${_strKData?.id||''}')"><div style="font-size:28px">🖼</div><div style="font-size:13px;font-weight:700">Lihat Foto</div></div></div><input type="file" id="fotoInputStruk" accept="image/*" capture="environment" style="display:none" onchange="uploadFotoBukti('${_strKData?.id||''}','transfer',this)"><div style="border:1px solid var(--border);border-radius:14px;overflow:auto;max-height:480px;background:#e8f2f9;padding:14px"><div style="width:360px;margin:0 auto">${html}</div></div>`; document.getElementById('strukModal').classList.add('show'); setTimeout(() => { try { if (!_strKData._loading) { const p = _strukPrep(); if (p && p.p) p.p.catch(() => {}); } } catch (e) {} }, 700); }
+    function showStrukModal() { if (!_strKData) return; const html = buildStrukHTML(_strKData); document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk</h2><button class="modal-close" onclick="closeStruk()">✕</button></div>${_strKData.trx.customer && !_strKData._loading ? `<button type="button" class="btn btn-block" style="background:linear-gradient(135deg,#16A34A,#25D366);color:#fff;border:none;height:48px;font-weight:800;margin:0 0 12px;border-radius:12px" onclick="doStrukWaPelanggan()">📤 Kirim Struk ke ${esc(_strKData.trx.customer)}</button>` : ''}<div class="action-grid"><div class="action-card" onclick="cetakStruk58()"><div style="font-size:28px">🧾</div><div style="font-size:13px;font-weight:700">Cetak 58mm</div></div><div class="action-card" onclick="doStrukPrint()"><div style="font-size:28px">🖨️</div><div style="font-size:13px;font-weight:700">Print</div></div><div class="action-card tk-png-src" data-png="doStrukPng" style="display:none"></div><div class="action-card" onclick="doStrukWA()"><div style="font-size:28px">💬</div><div style="font-size:13px;font-weight:700">WhatsApp</div></div><div class="action-card" onclick="doStrukShare()"><div style="font-size:28px">🖼️</div><div style="font-size:13px;font-weight:700">Kirim Struk</div></div><div class="action-card" onclick="document.getElementById('fotoInputStruk').click()"><div style="font-size:28px">📸</div><div style="font-size:13px;font-weight:700">Upload Foto</div></div><div class="action-card" onclick="showFotoBukti('${_strKData?.id||''}','Struk ${_strKData?.id||''}')"><div style="font-size:28px">🖼</div><div style="font-size:13px;font-weight:700">Lihat Foto</div></div></div><input type="file" id="fotoInputStruk" accept="image/*" capture="environment" style="display:none" onchange="uploadFotoBukti('${_strKData?.id||''}','transfer',this)"><div style="border:1px solid var(--border);border-radius:14px;overflow:auto;max-height:480px;background:#e8f2f9;padding:14px"><div style="width:360px;margin:0 auto">${html}</div></div>`; document.getElementById('strukModal').classList.add('show'); setTimeout(() => { try { if (!_strKData._loading) { const p = _strukPrep(); if (p && p.p) p.p.catch(() => {}); } } catch (e) {} }, 700); }
 
     // [NEW] Cek Transaksi Publik - dipanggil dari #publicCekPage (index.html), TANPA login.
     // Sama sekali tidak menyentuh currentUser/sessionToken. Cetak strukturnya pakai ULANG
@@ -3301,7 +3302,7 @@
     function showPublicStrukModal() {
       if (!_strKData) return;
       const html = buildStrukHTML(_strKData);
-      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk Transaksi</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doStrukPrint()"><div style="font-size:28px">🖨️</div><div style="font-size:13px;font-weight:700">Print</div></div><div class="action-card" onclick="doStrukPng()"><div style="font-size:28px">📥</div><div style="font-size:13px;font-weight:700">Download PDF</div></div><div class="action-card" onclick="doStrukWA()"><div style="font-size:28px">💬</div><div style="font-size:13px;font-weight:700">WhatsApp</div></div><div class="action-card" onclick="doStrukShare()"><div style="font-size:28px">🖼️</div><div style="font-size:13px;font-weight:700">Kirim Struk</div></div></div><div style="border:1px solid var(--border);border-radius:14px;overflow:auto;max-height:480px;background:#e8f2f9;padding:14px"><div style="width:360px;margin:0 auto">${html}</div></div>`;
+      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk Transaksi</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doStrukPrint()"><div style="font-size:28px">🖨️</div><div style="font-size:13px;font-weight:700">Print</div></div><div class="action-card tk-png-src" data-png="doStrukPng" style="display:none"></div><div class="action-card" onclick="doStrukWA()"><div style="font-size:28px">💬</div><div style="font-size:13px;font-weight:700">WhatsApp</div></div><div class="action-card" onclick="doStrukShare()"><div style="font-size:28px">🖼️</div><div style="font-size:13px;font-weight:700">Kirim Struk</div></div></div><div style="border:1px solid var(--border);border-radius:14px;overflow:auto;max-height:480px;background:#e8f2f9;padding:14px"><div style="width:360px;margin:0 auto">${html}</div></div>`;
       document.getElementById('strukModal').classList.add('show');
     }
     function closeStruk() { document.getElementById('strukModal').classList.remove('show'); }
@@ -3381,6 +3382,73 @@
     })();
     function doStrukPrint() { if (!_strKData) return; const win = window.open('','_blank','width=420,height=700'); win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><title>Struk</title></head><body style="margin:16px;background:#e8f2f9;display:flex;justify-content:center">'); win.document.write(buildStrukHTML(_strKData)); win.document.write('<script>window.onload=function(){window.print();}<\/script></body></html>'); win.document.close(); }
     function doStrukPng() { if (!_strKData) return; const off = document.getElementById('strukOffscreen'); off.style.cssText = 'position:fixed;left:-9999px;top:0;pointer-events:none;z-index:-1;background:#e8f2f9;padding:20px'; const ns = (_strKData.trx.status||'').toLowerCase(); const render = () => { off.innerHTML = buildStrukHTML(_strKData); const el = off.querySelector('#struk-root'); if (!el) return Swal.fire('Error','Gagal render','error'); setTimeout(() => { html2canvas(el, {backgroundColor:'#e8f2f9',scale:2.5,useCORS:true,allowTaint:true,logging:false}).then(canvas => { const a = document.createElement('a'); a.download = 'Struk-'+(_strKData.trx.id||'trx')+'.png'; a.href = canvas.toDataURL('image/png'); document.body.appendChild(a); a.click(); document.body.removeChild(a); off.innerHTML = ''; Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2000, icon: 'success', title: 'Struk tersimpan' }); }).catch(err => { off.innerHTML=''; Swal.fire('Error',err.message,'error'); }); }, 400); }; if (ns === 'qris' && _qrisUrl && _qrisUrl.indexOf('data:') !== 0) { _ensureQrisDataUrl(_qrisUrl).then(dataUrl => { const orig = _qrisUrl; _qrisUrl = dataUrl || ''; render(); _qrisUrl = orig; if (!dataUrl) Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 4500, icon: 'warning', title: 'Gambar QRIS gagal disertakan di PNG. Upload ulang QRIS lewat menu Pengaturan agar selalu muncul saat download.' }); }); } else { render(); } }
+    // ================= [v139] DETAIL REKENING (dashboard: admin & sales) =================
+    function _bkList() { return [settings.bank1, settings.bank2].filter(b => b && b.nama && b.norek); }
+    function _bkLogoPrev() {
+      [1, 2].forEach(n => { const im = document.getElementById('setB' + n + 'LogoPrev'); if (!im) return; const v = (window._bkLogo || {})[n]; if (v) { im.src = v; im.style.display = ''; } else { im.removeAttribute('src'); im.style.display = 'none'; } });
+    }
+    // Unggah logo bank: dikecilkan otomatis (maks 220x80 px) supaya ringan disimpan & dikirim
+    function tkBankLogo(n, inp) {
+      window._bkLogo = window._bkLogo || { 1: (settings.bank1 && settings.bank1.logo) || '', 2: (settings.bank2 && settings.bank2.logo) || '' };
+      if (!inp) { window._bkLogo[n] = ''; _bkLogoPrev(); const f = document.getElementById('setB' + n + 'LogoFile'); if (f) f.value = ''; return; }
+      const file = inp.files && inp.files[0]; if (!file) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const sc = Math.min(1, 220 / img.width, 80 / img.height), w = Math.max(1, Math.round(img.width * sc)), h = Math.max(1, Math.round(img.height * sc));
+          const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          let d = cv.toDataURL('image/png'); if (d.length > 40000) d = cv.toDataURL('image/jpeg', 0.85);
+          window._bkLogo[n] = d; _bkLogoPrev();
+          Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500, icon: 'success', title: 'Logo dipilih. Tekan Simpan Pengaturan.' });
+        };
+        img.onerror = () => Swal.fire('Error', 'File gambar tidak bisa dibaca', 'error');
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    }
+    function _bkBadge(bk) {
+      if (bk.logo) return `<img src="${bk.logo}" alt="" style="height:30px;max-width:110px;object-fit:contain;display:block;margin-bottom:4px">`;
+      return `<div style="display:inline-block;background:#E6F3FF;color:#0067B8;border:1px solid #BBD9F5;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:800;margin-bottom:4px">${esc(bk.nama)}</div>`;
+    }
+    function buildRekeningHTML() {
+      const cards = _bkList().map(bk => _rcCard(`${_bkBadge(bk)}<div style="font-size:9px;font-weight:700;color:#4A6283;text-transform:uppercase;letter-spacing:.7px">${bk.logo ? esc(bk.nama) : 'Nomor Rekening'}</div><div style="font-family:'JetBrains Mono',Tahoma,monospace;font-size:20px;font-weight:800;color:#0067B8;margin-top:3px;letter-spacing:.5px">${esc(bk.norek)}</div>${bk.penerima ? `<div style="font-size:12px;color:#0F2A4A;margin-top:3px">a.n. <b>${esc(bk.penerima)}</b></div>` : ''}`)).join('');
+      return _rcRoot('rek-root', 360,
+        _rcHead({ tone: 'blue', icon: 'fa-building-columns', title: 'Detail Rekening', sub: esc(settings.namaToko || 'Tirta Kencana') }) +
+        _rcBody(cards || '<div style="padding:20px;text-align:center;color:#4A6283">Rekening belum diisi di Pengaturan</div>') +
+        _rcFoot('Mohon kirim bukti transfer setelah pembayaran. Terima kasih 🙏'));
+    }
+    function rekeningTeks() {
+      const L = ['🏦 *DETAIL REKENING*', '*' + (settings.namaToko || 'Tirta Kencana') + '*', ''];
+      _bkList().forEach(bk => { L.push('*' + bk.nama + '*', 'No. Rek : ' + bk.norek); if (bk.penerima) L.push('a.n. ' + bk.penerima); L.push(''); });
+      L.push('Mohon kirim bukti transfer setelah pembayaran. Terima kasih 🙏');
+      return L.join('\n');
+    }
+    function showKirimRekening() {
+      const n = _bkList().length;
+      if (!n) return Swal.fire('Rekening belum ada', 'Isi nama bank, nomor rekening, dan penerima di Pengaturan (hanya admin).', 'info');
+      const prev = '<div style="max-height:36vh;overflow:auto;border-radius:14px;margin-bottom:12px">' + buildRekeningHTML().replace('id="rek-root"', '') + '</div>';
+      Swal.fire({ title: 'Kirim Detail Rekening', html: prev + '<div style="display:grid;gap:8px"><button type="button" class="btn btn-primary" style="padding:13px;font-weight:800" onclick="kirimRekening(\'img\')">🖼️ Kirim Gambar</button><button type="button" class="btn btn-outline" style="padding:13px;font-weight:800" onclick="kirimRekening(\'txt\')">💬 Kirim Teks</button></div>', showConfirmButton: false, showCloseButton: true, width: 420 });
+    }
+    async function kirimRekening(kind) {
+      if (kind === 'txt') { Swal.close(); window.open('https://wa.me/?text=' + encodeURIComponent(rekeningTeks()), '_blank'); return; }
+      Swal.close();
+      Swal.fire({ title: 'Menyiapkan gambar…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const off = document.getElementById('strukOffscreen'); off.style.cssText = 'position:fixed;left:-9999px;top:0;pointer-events:none;z-index:-1;background:#e8f2f9;padding:20px';
+        off.innerHTML = buildRekeningHTML();
+        const el = off.querySelector('#rek-root'); await new Promise(r => setTimeout(r, 350));
+        const cv = await html2canvas(el, { backgroundColor: '#e8f2f9', scale: 2.5, useCORS: true, allowTaint: true, logging: false }); off.innerHTML = '';
+        const blob = await new Promise(r => cv.toBlob(r, 'image/png')); Swal.close();
+        tkShareFile(blob, 'Detail-Rekening.png', 'Detail Rekening ' + (settings.namaToko || 'Tirta Kencana'));
+      } catch (e) { Swal.close(); Swal.fire('Gagal membuat gambar', (e && e.message) || '', 'error'); }
+    }
+    function _dxAddRekBtn() {
+      if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'sales')) return;
+      const hero = document.querySelector('#contentArea .dx-hero'); if (!hero || document.getElementById('dxRekBtn')) return;
+      hero.insertAdjacentHTML('afterend', '<button type="button" id="dxRekBtn" class="dx-rek-btn" onclick="showKirimRekening()"><span class="dx-rek-ic"><i class="fas fa-building-columns"></i></span><span class="dx-rek-tx"><b>Kirim Detail Rekening</b><small>Rekening pembayaran · kirim gambar atau teks</small></span><i class="fas fa-paper-plane"></i></button>');
+    }
+
     // [v137] Kirim struk sebagai GAMBAR (PNG) lewat menu bagikan HP -> di WhatsApp langsung tampil sebagai foto, bukan file.
     // Gambar disiapkan di latar belakang begitu jendela Struk dibuka, sehingga saat tombol diketuk menu kirim langsung
     // terbuka di dalam ketukan yang sama (wajib untuk Android/Chrome) -> bisa di HP cepat maupun lambat.
@@ -3429,7 +3497,6 @@
         html: '<div style="font-size:.85rem;opacity:.85;margin-bottom:10px">' + why + '</div><div style="display:grid;gap:8px">' +
           (can ? '<button type="button" class="btn btn-primary" style="padding:12px" onclick="_strukAct(\'share\')">📤 Kirim gambar (pilih WhatsApp)</button>' : '') +
           '<button type="button" class="btn btn-outline" style="padding:12px" onclick="_strukAct(\'save\')">💾 Simpan gambar ke perangkat</button>' +
-          '<button type="button" class="btn btn-outline" style="padding:12px" onclick="_strukAct(\'pdf\')">📄 Kirim sebagai PDF</button>' +
           '<button type="button" class="btn btn-outline" style="padding:12px" onclick="_strukAct(\'wa\')">💬 Kirim sebagai teks WhatsApp</button></div>' });
     }
     function doStrukShare() {
@@ -3526,11 +3593,11 @@
           if (g.querySelector('.tk-sc')) return;
           const cards = [...g.querySelectorAll('.action-card')];
           const mk = (ic, lb, on) => { const d = document.createElement('div'); d.className = 'action-card tk-sc'; d.setAttribute('onclick', on); d.innerHTML = '<div style="font-size:28px">' + ic + '</div><div style="font-size:13px;font-weight:700">' + lb + '</div>'; return d; };
-          if (cards.some(c => /doStrukShare\(/.test(c.getAttribute('onclick') || ''))) { g.appendChild(mk('📄', 'Kirim PDF', 'doStrukSharePdf()')); return; }
-          const m = cards.map(c => (c.getAttribute('onclick') || '').match(/(do\w+Png)\(\)/)).find(x => x);
+          if (cards.some(c => /doStrukShare\(/.test(c.getAttribute('onclick') || ''))) return;
+          const all = [...g.children];
+          const m = all.map(c => c.getAttribute('data-png') || ((c.getAttribute('onclick') || '').match(/(do\w+Png)\(\)/) || [])[1]).find(x => x);
           if (!m) return;
-          g.appendChild(mk('🖼️', 'Kirim Gambar', "tkShareModal('" + m[1] + "','png')"));
-          g.appendChild(mk('📄', 'Kirim PDF', "tkShareModal('" + m[1] + "','pdf')"));
+          g.appendChild(mk('🖼️', 'Kirim Gambar', "tkShareModal('" + m + "','png')"));
         });
       }
       function boot() { const root = document.getElementById('strukContent'); if (!root) return setTimeout(boot, 800); new MutationObserver(addCards).observe(root, { childList: true }); addCards(); }
@@ -3564,28 +3631,33 @@
     // [NEW] Sama persis isi pesannya dengan doStrukWA() di atas, bedanya dikirim
     // LANGSUNG ke nomor WA pelanggan yang bersangkutan (tersimpan/diminta sekali),
     // bukan share generik yang masih harus cari kontak manual.
-    // [v138] Kirim struk ke pelanggan sebagai GAMBAR (bukan teks). WhatsApp tidak mengizinkan lampiran lewat tautan,
-    // jadi nomor pelanggan disalin otomatis dan Anda tinggal memilih WhatsApp di menu kirim lalu mencari kontaknya.
+    // [v139] Kirim struk ke pelanggan sebagai GAMBAR. WhatsApp tidak mengizinkan lampiran lewat tautan, jadi:
+    // nomor pelanggan disalin otomatis, menu kirim langsung terbuka (pilih WhatsApp), lalu tempel/cari nomornya.
     async function doStrukWaPelanggan() {
       if (!_strKData || !_strKData.trx) return;
       const trx = _strKData.trx;
       if (!trx.customer) return Swal.fire('Info', 'Transaksi ini tidak punya nama pelanggan.', 'info');
       const phone = await ensureCustomerPhone(trx.customer); if (!phone) return;
       const wa = _normalizeWaNumber(phone), c = _strukPrep();
-      try { if (navigator.clipboard) navigator.clipboard.writeText(String(phone)); } catch (e) {}
-      const r = await Swal.fire({ title: 'Kirim struk ke ' + esc(trx.customer), showCancelButton: true, showDenyButton: true, confirmButtonText: '📤 Kirim gambar', denyButtonText: '💾 Simpan & buka chat', cancelButtonText: 'Batal',
-        html: '<div style="font-size:.9rem;line-height:1.5">Nomor WA: <b>' + esc(String(phone)) + '</b><br><span style="opacity:.8">(sudah disalin)</span><br><br>Di menu kirim pilih <b>WhatsApp</b>, lalu cari/tempel nomor atau nama pelanggan.</div>',
-        preConfirm: () => {
-          const blob = c && c.blob; if (!blob) { Swal.showValidationMessage('Gambar masih disiapkan, tunggu 2 detik lalu ketuk lagi'); return false; }
-          const file = _strukFile(blob, trx);
-          if (!(navigator.canShare && navigator.canShare({ files: [file] }))) { Swal.showValidationMessage('Perangkat ini belum bisa kirim file langsung. Pakai tombol "Simpan & buka chat".'); return false; }
-          return navigator.share({ files: [file], title: 'Struk ' + trx.id, text: 'Struk ' + (settings.namaToko || 'Tirta Kencana') + ' - ' + trx.id }).then(() => true).catch(e => { if (e && e.name === 'AbortError') return false; Swal.showValidationMessage('Gagal membuka menu kirim: ' + ((e && e.message) || e)); return false; });
-        } });
-      if (r.isDenied) {
-        try { const blob = (c && c.blob) || await c.p; _strukSave(blob, trx); } catch (e) {}
-        window.open('https://wa.me/' + wa, '_blank');
-        Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 5000, icon: 'info', title: 'Gambar tersimpan. Lampirkan dari galeri di chat WhatsApp.' });
+      try { if (navigator.clipboard) navigator.clipboard.writeText(String(phone)).catch(function(){}); } catch (e) {}
+      const toast = (t) => Swal.fire({ toast: true, position: 'top', showConfirmButton: false, timer: 6000, timerProgressBar: true, icon: 'info', title: t });
+      const fallback = async (why) => {
+        const r = await Swal.fire({ title: 'Kirim struk ke ' + esc(trx.customer), icon: 'info', showDenyButton: true, showCancelButton: true, confirmButtonText: '💾 Simpan & buka chat', denyButtonText: '📤 Coba kirim lagi', cancelButtonText: 'Batal',
+          html: '<div style="font-size:.9rem;line-height:1.5">' + why + '<br><br>Nomor WA: <b>' + esc(String(phone)) + '</b> (sudah disalin)</div>' });
+        if (r.isConfirmed) { try { _strukSave((c && c.blob) || await c.p, trx); } catch (e) {} window.open('https://wa.me/' + wa, '_blank'); toast('Gambar tersimpan. Lampirkan dari galeri di chat WhatsApp.'); }
+        else if (r.isDenied) doStrukWaPelanggan();
+      };
+      const blob = c && (c.blob || null);
+      if (!blob) {
+        Swal.fire({ title: 'Menyiapkan gambar struk…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        try { await c.p; } catch (e) { Swal.close(); return Swal.fire('Gagal membuat gambar', (e && e.message) || '', 'error'); }
+        Swal.close(); return fallback('Gambar sudah siap. Ketuk tombol di bawah untuk membuka menu kirim.');
       }
+      const file = _strukFile(blob, trx);
+      if (!(navigator.canShare && navigator.canShare({ files: [file] }))) return fallback('Perangkat ini belum bisa kirim file langsung.');
+      toast('Nomor ' + phone + ' disalin. Pilih WhatsApp lalu tempel nomornya.');
+      try { await navigator.share({ files: [file], title: 'Struk ' + trx.id, text: 'Struk ' + (settings.namaToko || 'Tirta Kencana') + ' - ' + trx.id }); }
+      catch (e) { if (!e || e.name !== 'AbortError') fallback('Menu kirim ditolak oleh perangkat.'); }
     }
 
     // ========== SETORAN (sama seperti sebelumnya) ==========
@@ -3710,7 +3782,7 @@
         _rcFoot(settings.bottomLine));
     }
 
-    function showSetoranStrukModal(payload) { const html = buildSetoranStrukHTML(payload); const setoranKey = (payload.sales||'')+'_'+(payload.tgl||''); document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk Setoran</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doSetoranPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card" onclick="doSetoranPng()"><div>📥</div><div>Download PDF</div></div><div class="action-card" onclick="doSetoranWA()"><div>💬</div><div>WhatsApp</div></div><div class="action-card" onclick="document.getElementById('fotoInputSetoran').click()"><div>📸</div><div>Upload Foto</div></div><div class="action-card" onclick="showFotoBukti('${setoranKey}','Setoran ${setoranKey}')"><div>🖼</div><div>Lihat Foto</div></div></div><input type="file" id="fotoInputSetoran" accept="image/*" capture="environment" style="display:none" onchange="uploadFotoBukti('${setoranKey}','setoran',this)"><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px"><img src="" id="setoranStrukImg" style="max-width:100%;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.1)" alt="Struk Setoran"></div>`; document.getElementById('strukModal').classList.add('show');
+    function showSetoranStrukModal(payload) { const html = buildSetoranStrukHTML(payload); const setoranKey = (payload.sales||'')+'_'+(payload.tgl||''); document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk Setoran</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doSetoranPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card tk-png-src" data-png="doSetoranPng" style="display:none"></div><div class="action-card" onclick="doSetoranWA()"><div>💬</div><div>WhatsApp</div></div><div class="action-card" onclick="document.getElementById('fotoInputSetoran').click()"><div>📸</div><div>Upload Foto</div></div><div class="action-card" onclick="showFotoBukti('${setoranKey}','Setoran ${setoranKey}')"><div>🖼</div><div>Lihat Foto</div></div></div><input type="file" id="fotoInputSetoran" accept="image/*" capture="environment" style="display:none" onchange="uploadFotoBukti('${setoranKey}','setoran',this)"><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px"><img src="" id="setoranStrukImg" style="max-width:100%;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.1)" alt="Struk Setoran"></div>`; document.getElementById('strukModal').classList.add('show');
       setTimeout(() => {
         _ensureLogoDataUrl(_logoUrl).then(logoData => {
           const off = document.getElementById('strukOffscreen'); off.innerHTML = buildSetoranStrukHTML(payload, logoData); const el = off.querySelector('#setoran-root');
@@ -4420,7 +4492,7 @@
     }
     function showPiutangCustomerStrukModal(payload) {
       const html = buildPiutangCustomerStrukHTML(payload);
-      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Rekap Piutang per Customer</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doPiutangCustomerPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card" onclick="doPiutangCustomerPng()"><div>📥</div><div>Download PDF</div></div><div class="action-card" onclick="doPiutangCustomerWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
+      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Rekap Piutang per Customer</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doPiutangCustomerPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card tk-png-src" data-png="doPiutangCustomerPng" style="display:none"></div><div class="action-card" onclick="doPiutangCustomerWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
       document.getElementById('strukModal').classList.add('show');
     }
     function doPiutangCustomerPrint() {
@@ -4486,7 +4558,7 @@
     }
     function showPiutangDetailStrukModal(payload) {
       const html = buildPiutangDetailStrukHTML(payload);
-      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Detail Transaksi Belum Bayar</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doPiutangDetailPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card" onclick="doPiutangDetailPng()"><div>📥</div><div>Download PDF</div></div><div class="action-card" onclick="doPiutangDetailWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
+      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Detail Transaksi Belum Bayar</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doPiutangDetailPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card tk-png-src" data-png="doPiutangDetailPng" style="display:none"></div><div class="action-card" onclick="doPiutangDetailWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
       document.getElementById('strukModal').classList.add('show');
     }
     function doPiutangDetailPrint() {
@@ -5008,7 +5080,7 @@
       window._dxShare = _cicStrukPayload(entry, t, sisaBaru, lunas);
       window._cicLast = { entry, t, sisaBaru, lunas };
       const html = buildDxShareHTML(window._dxShare);
-      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>${lunas ? '✅ Lunas' : '💸 Cicilan Tercatat'}</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="dxShareDo('print')"><div>🖨️</div><div>Print</div></div><div class="action-card" onclick="dxShareDo('png')"><div>📥</div><div>Download PDF</div></div><div class="action-card" onclick="dxShareDo('wa')"><div>💬</div><div>WhatsApp</div></div><div class="action-card" onclick="cicilWaPelanggan()"><div>📤</div><div>Kirim ke Pelanggan</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px"><div style="zoom:${Math.min(1, (window.innerWidth - 76) / 390).toFixed(3)}">${html}</div></div>`;
+      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>${lunas ? '✅ Lunas' : '💸 Cicilan Tercatat'}</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="dxShareDo('print')"><div>🖨️</div><div>Print</div></div><div class="action-card tk-sc" onclick="window._tkShare={kind:'png',t:Date.now()};dxShareDo('png')"><div>🖼️</div><div>Kirim Gambar</div></div><div class="action-card" onclick="dxShareDo('wa')"><div>💬</div><div>WhatsApp</div></div><div class="action-card" onclick="cicilWaPelanggan()"><div>📤</div><div>Kirim ke Pelanggan</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px"><div style="zoom:${Math.min(1, (window.innerWidth - 76) / 390).toFixed(3)}">${html}</div></div>`;
       document.getElementById('strukModal').classList.add('show');
     }
     function cicilWaPelanggan() {
@@ -6899,7 +6971,7 @@
       const filterLabel = fmtDate(tgl) + ' · ' + salesLabel;
       _lastRekapPayload = { jenisLabel, filterLabel, tgl, salesLabel, tableHtml: content.innerHTML };
       const html = buildRekapStrukShell(jenisLabel, filterLabel, _lastRekapPayload.tableHtml);
-      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 ${esc(jenisLabel)}</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doRekapPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card" onclick="doRekapPng()"><div>📥</div><div>Download PDF</div></div><div class="action-card" onclick="doRekapWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
+      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 ${esc(jenisLabel)}</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doRekapPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card tk-png-src" data-png="doRekapPng" style="display:none"></div><div class="action-card" onclick="doRekapWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
       document.getElementById('strukModal').classList.add('show');
     }
     function doRekapPrint() {
@@ -7076,7 +7148,7 @@
       if (!s) return Swal.fire('Error','Data input barang tidak ditemukan','error');
       _lastInputBarangStruk = s;
       const html = buildStrukInputBarangHTML(s);
-      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk Input Barang</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doInputBarangPrint()"><div style="font-size:28px">🖨️</div><div style="font-size:13px;font-weight:700">Print</div></div><div class="action-card" onclick="doInputBarangPng()"><div style="font-size:28px">📥</div><div style="font-size:13px;font-weight:700">Download PDF</div></div><div class="action-card" onclick="doInputBarangWA()"><div style="font-size:28px">💬</div><div style="font-size:13px;font-weight:700">WhatsApp</div></div><div class="action-card" onclick="document.getElementById('fotoInputBarangStruk').click()"><div style="font-size:28px">📸</div><div style="font-size:13px;font-weight:700">Upload Foto</div></div><div class="action-card" onclick="showFotoBukti('${esc(s.id).replace(/'/g,"\\'")}','Input Barang ${esc(s.id).replace(/'/g,"\\'")}')"><div style="font-size:28px">🖼</div><div style="font-size:13px;font-weight:700">Lihat Foto</div></div></div><input type="file" id="fotoInputBarangStruk" accept="image/*" capture="environment" style="display:none" onchange="uploadFotoBukti('${esc(s.id).replace(/'/g,"\\'")}','inputbarang',this)"><div style="border:1px solid var(--border);border-radius:14px;overflow:auto;max-height:480px;background:#e8f2f9;padding:14px"><div style="width:360px;margin:0 auto">${html}</div></div>`;
+      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk Input Barang</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doInputBarangPrint()"><div style="font-size:28px">🖨️</div><div style="font-size:13px;font-weight:700">Print</div></div><div class="action-card tk-png-src" data-png="doInputBarangPng" style="display:none"></div><div class="action-card" onclick="doInputBarangWA()"><div style="font-size:28px">💬</div><div style="font-size:13px;font-weight:700">WhatsApp</div></div><div class="action-card" onclick="document.getElementById('fotoInputBarangStruk').click()"><div style="font-size:28px">📸</div><div style="font-size:13px;font-weight:700">Upload Foto</div></div><div class="action-card" onclick="showFotoBukti('${esc(s.id).replace(/'/g,"\\'")}','Input Barang ${esc(s.id).replace(/'/g,"\\'")}')"><div style="font-size:28px">🖼</div><div style="font-size:13px;font-weight:700">Lihat Foto</div></div></div><input type="file" id="fotoInputBarangStruk" accept="image/*" capture="environment" style="display:none" onchange="uploadFotoBukti('${esc(s.id).replace(/'/g,"\\'")}','inputbarang',this)"><div style="border:1px solid var(--border);border-radius:14px;overflow:auto;max-height:480px;background:#e8f2f9;padding:14px"><div style="width:360px;margin:0 auto">${html}</div></div>`;
       document.getElementById('strukModal').classList.add('show');
     }
     function doInputBarangPrint() { if (!_lastInputBarangStruk) return; const win = window.open('','_blank','width=420,height=700'); win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><title>Struk Input Barang</title></head><body style="margin:16px;background:#e8f2f9;display:flex;justify-content:center">'); win.document.write(buildStrukInputBarangHTML(_lastInputBarangStruk)); win.document.write('<script>window.onload=function(){window.print();}<\/script></body></html>'); win.document.close(); }
@@ -7680,7 +7752,7 @@
     }
     function showCekStockStrukModal(payload) {
       const html = buildCekStockStrukHTML(payload);
-      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk Cek Stock</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doCekStockPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card" onclick="doCekStockPng()"><div>📥</div><div>Download PDF</div></div><div class="action-card" onclick="doCekStockWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
+      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk Cek Stock</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doCekStockPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card tk-png-src" data-png="doCekStockPng" style="display:none"></div><div class="action-card" onclick="doCekStockWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
       document.getElementById('strukModal').classList.add('show');
     }
     function doCekStockPrint() {
@@ -8053,7 +8125,7 @@
     }
     function showCekKosonganStrukModal(payload) {
       const html = buildCekKosonganStrukHTML(payload);
-      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk Cek Kosongan</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doCekKosonganPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card" onclick="doCekKosonganPng()"><div>📥</div><div>Download PDF</div></div><div class="action-card" onclick="doCekKosonganWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
+      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Struk Cek Kosongan</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doCekKosonganPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card tk-png-src" data-png="doCekKosonganPng" style="display:none"></div><div class="action-card" onclick="doCekKosonganWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
       document.getElementById('strukModal').classList.add('show');
     }
     function doCekKosonganPrint() {
@@ -8794,7 +8866,7 @@
     }
     function showPesananSalesStrukModal(payload) {
       const html = buildPesananSalesStrukHTML(payload);
-      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Rekap Pesanan per Sales</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doPesananSalesPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card" onclick="doPesananSalesPng()"><div>📥</div><div>Download PDF</div></div><div class="action-card" onclick="doPesananSalesWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
+      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Rekap Pesanan per Sales</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doPesananSalesPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card tk-png-src" data-png="doPesananSalesPng" style="display:none"></div><div class="action-card" onclick="doPesananSalesWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
       document.getElementById('strukModal').classList.add('show');
     }
     function doPesananSalesPrint() {
@@ -8922,7 +8994,7 @@
     }
     function showPesananStrukModal(payload) {
       const html = buildPesananStrukHTML(payload);
-      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Laporan Order</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doPesananPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card" onclick="doPesananPng()"><div>📥</div><div>Download PDF</div></div><div class="action-card" onclick="doPesananWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
+      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Laporan Order</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doPesananPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card tk-png-src" data-png="doPesananPng" style="display:none"></div><div class="action-card" onclick="doPesananWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
       document.getElementById('strukModal').classList.add('show');
     }
     function doPesananPrint() {
@@ -9231,7 +9303,7 @@
     }
     function showTitipanStrukModal(payload) {
       const html = buildTitipanStrukHTML(payload);
-      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Sisa Titipan</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doTitipanPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card" onclick="doTitipanPng()"><div>📥</div><div>Download PDF</div></div><div class="action-card" onclick="doTitipanWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
+      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Sisa Titipan</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doTitipanPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card tk-png-src" data-png="doTitipanPng" style="display:none"></div><div class="action-card" onclick="doTitipanWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
       document.getElementById('strukModal').classList.add('show');
     }
     function doTitipanPrint() {
@@ -9316,7 +9388,7 @@
     }
     function showTitipanPelangganStrukModal(payload) {
       const html = buildTitipanPelangganStrukHTML(payload);
-      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Rekap Titipan per Pelanggan</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doTitipanPelangganPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card" onclick="doTitipanPelangganPng()"><div>📥</div><div>Download PDF</div></div><div class="action-card" onclick="doTitipanPelangganWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
+      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Rekap Titipan per Pelanggan</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doTitipanPelangganPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card tk-png-src" data-png="doTitipanPelangganPng" style="display:none"></div><div class="action-card" onclick="doTitipanPelangganWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
       document.getElementById('strukModal').classList.add('show');
     }
     function doTitipanPelangganPrint() {
@@ -9875,7 +9947,7 @@
     }
     function showProdukStrukModal(payload) {
       const html = '<div style="text-align:left">' + buildProdukStrukHTML(payload) + '</div>';
-      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Daftar Produk</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doProdukPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card" onclick="doProdukPng()"><div>📥</div><div>Download PDF</div></div><div class="action-card" onclick="doProdukWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
+      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Daftar Produk</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doProdukPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card tk-png-src" data-png="doProdukPng" style="display:none"></div><div class="action-card" onclick="doProdukWA()"><div>💬</div><div>WhatsApp</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
       document.getElementById('strukModal').classList.add('show');
     }
     function doProdukPrint() {
@@ -10387,7 +10459,7 @@
     }
     function showPelangganStrukModal(payload) {
       const html = buildPelangganStrukHTML(payload);
-      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Riwayat ${esc(payload.name)}</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doPelangganStrukPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card" onclick="doPelangganStrukPng()"><div>📥</div><div>Download PDF</div></div><div class="action-card" onclick="doPelangganStrukWA()"><div>💬</div><div>WhatsApp</div></div><div class="action-card" onclick="doPelangganStrukWaPelanggan()"><div>📤</div><div>Kirim ke Pelanggan</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
+      document.getElementById('strukContent').innerHTML = `<div class="modal-header"><h2>🧾 Riwayat ${esc(payload.name)}</h2><button class="modal-close" onclick="closeStruk()">✕</button></div><div class="action-grid"><div class="action-card" onclick="doPelangganStrukPrint()"><div>🖨️</div><div>Print</div></div><div class="action-card tk-png-src" data-png="doPelangganStrukPng" style="display:none"></div><div class="action-card" onclick="doPelangganStrukWA()"><div>💬</div><div>WhatsApp</div></div><div class="action-card" onclick="doPelangganStrukWaPelanggan()"><div>📤</div><div>Kirim ke Pelanggan</div></div></div><div style="text-align:center;max-height:70vh;overflow:auto;background:#e8f2f9;border-radius:14px;padding:10px">${html}</div>`;
       document.getElementById('strukModal').classList.add('show');
     }
     function doPelangganStrukPrint() {
@@ -10511,8 +10583,8 @@
           <div class="form-group"><label>Alamat</label><textarea id="setAlamat"></textarea></div>
           <div class="form-group"><label>Telepon</label><input id="setTelepon"></div>
           <div class="form-group"><label>Footer Struk</label><input id="setFooter"></div>
-          <div class="section-title">🏦 Bank 1</div><div class="form-group"><label>Nama Bank</label><input id="setB1Nama"></div><div class="form-group"><label>No Rekening</label><input id="setB1Norek"></div><div class="form-group"><label>Penerima</label><input id="setB1Penerima"></div>
-          <div class="section-title">🏦 Bank 2</div><div class="form-group"><label>Nama Bank</label><input id="setB2Nama"></div><div class="form-group"><label>No Rekening</label><input id="setB2Norek"></div><div class="form-group"><label>Penerima</label><input id="setB2Penerima"></div>
+          <div class="section-title">🏦 Bank 1</div><div class="form-group"><label>Nama Bank</label><input id="setB1Nama"></div><div class="form-group"><label>No Rekening</label><input id="setB1Norek"></div><div class="form-group"><label>Penerima</label><input id="setB1Penerima"></div><div class="form-group"><label>Logo bank (opsional, tampil di struk &amp; detail rekening)</label><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="setB1LogoPrev" alt="" style="height:36px;max-width:120px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;display:none"><input type="file" id="setB1LogoFile" accept="image/*" style="max-width:220px" onchange="tkBankLogo(1,this)"><button type="button" class="btn btn-sm btn-outline" onclick="tkBankLogo(1,null)">Hapus logo</button></div></div>
+          <div class="section-title">🏦 Bank 2</div><div class="form-group"><label>Nama Bank</label><input id="setB2Nama"></div><div class="form-group"><label>No Rekening</label><input id="setB2Norek"></div><div class="form-group"><label>Penerima</label><input id="setB2Penerima"></div><div class="form-group"><label>Logo bank (opsional, tampil di struk &amp; detail rekening)</label><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="setB2LogoPrev" alt="" style="height:36px;max-width:120px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;display:none"><input type="file" id="setB2LogoFile" accept="image/*" style="max-width:220px" onchange="tkBankLogo(2,this)"><button type="button" class="btn btn-sm btn-outline" onclick="tkBankLogo(2,null)">Hapus logo</button></div></div>
           <div class="section-title">👔 Sales</div><div class="tag-list" id="salesTagList"></div><div class="flex-row mt-2"><input id="newSalesName" placeholder="Nama sales baru" style="flex:1"><button class="btn btn-primary btn-sm" onclick="addSalesName()">+ Tambah</button></div>
           <div class="section-title">🚚 Driver</div><div class="tag-list" id="driverTagList"></div><div class="flex-row mt-2"><input id="newDriverName" placeholder="Nama driver baru" style="flex:1"><button class="btn btn-primary btn-sm" onclick="addDriverName()">+ Tambah</button></div>
           <div class="section-title">👥 Users</div><div id="userList" class="mb-2"></div><div class="flex-row"><input id="newUserName" placeholder="Nama" style="flex:1"><select id="newUserRole" style="width:100px"><option value="admin">Admin</option><option value="sales">Sales</option><option value="driver">Driver</option></select><input id="newUserPass" placeholder="Password" style="flex:1"><button class="btn btn-primary btn-sm" onclick="addUser()">+ Tambah</button></div>
@@ -10553,7 +10625,7 @@
             </select>
           </div>
         </div>`;
-      document.getElementById('setNamaToko').value=settings.namaToko||''; document.getElementById('setTagline').value=settings.tagline||''; document.getElementById('setAlamat').value=settings.alamat||''; document.getElementById('setTelepon').value=settings.telepon||''; document.getElementById('setFooter').value=settings.bottomLine||''; document.getElementById('setB1Nama').value=settings.bank1?.nama||''; document.getElementById('setB1Norek').value=settings.bank1?.norek||''; document.getElementById('setB1Penerima').value=settings.bank1?.penerima||''; document.getElementById('setB2Nama').value=settings.bank2?.nama||''; document.getElementById('setB2Norek').value=settings.bank2?.norek||''; document.getElementById('setB2Penerima').value=settings.bank2?.penerima||''; 
+      document.getElementById('setNamaToko').value=settings.namaToko||''; document.getElementById('setTagline').value=settings.tagline||''; document.getElementById('setAlamat').value=settings.alamat||''; document.getElementById('setTelepon').value=settings.telepon||''; document.getElementById('setFooter').value=settings.bottomLine||''; document.getElementById('setB1Nama').value=settings.bank1?.nama||''; document.getElementById('setB1Norek').value=settings.bank1?.norek||''; document.getElementById('setB1Penerima').value=settings.bank1?.penerima||''; window._bkLogo = { 1: (settings.bank1 && settings.bank1.logo) || '', 2: (settings.bank2 && settings.bank2.logo) || '' }; try { _bkLogoPrev(); } catch (e) {} document.getElementById('setB2Nama').value=settings.bank2?.nama||''; document.getElementById('setB2Norek').value=settings.bank2?.norek||''; document.getElementById('setB2Penerima').value=settings.bank2?.penerima||''; 
       if (_logoUrl) document.getElementById('logoPrev').innerHTML = `<img src="${_logoUrl}" style="max-height:80px;max-width:100%;border-radius:8px"><div style="font-size:11px;color:var(--text3);margin-top:6px">Klik untuk ganti</div>`; 
       if (_qrisUrl) document.getElementById('qrisPrev').innerHTML = `<img src="${_qrisUrl}" style="max-height:130px;max-width:100%;border-radius:8px"><div style="font-size:11px;color:var(--text3);margin-top:6px">Klik untuk ganti</div>`; 
       renderSalesTags(); renderDriverTags(); renderUserList();
@@ -10632,7 +10704,7 @@
     function renderUserList() { const el = document.getElementById('userList'); if (!el) return; el.innerHTML = allUsers.length ? allUsers.map((u,i) => `<div class="flex-between mb-1" style="padding:4px 0;border-bottom:1px solid var(--border)"><span><b>${esc(u.name)}</b> (${u.role})</span><button class="btn btn-sm btn-danger" onclick="deleteUser(${i})">🗑</button></div>`).join('') : '<p class="text-sm text-center">Belum ada user</p>'; }
     function addUser() { const name = document.getElementById('newUserName').value.trim(), role = document.getElementById('newUserRole').value, pass = document.getElementById('newUserPass').value.trim(); if (!name || !pass) return Swal.fire('Error','Nama dan password wajib diisi','error'); if (allUsers.find(u => u.name === name)) return Swal.fire('Error','Nama sudah ada','error'); allUsers.push({ name, role }); saveLocalData(); enqueueSync('saveUser', [{ name, role, password: pass }], 'User ' + name); document.getElementById('newUserName').value = ''; document.getElementById('newUserPass').value = ''; renderUserList(); Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1500, icon: 'success', title: 'User ditambahkan' }); }
     function deleteUser(i) { Swal.fire(_delOpts('Hapus user?', '<b>'+esc(allUsers[i].name)+'</b>')).then(r => { if (r.isConfirmed) { const deletedUser = {...allUsers[i]}; allUsers.splice(i,1); saveLocalData(); renderUserList(); enqueueSync('deleteUser', [deletedUser.name], 'Hapus user ' + deletedUser.name); logEditAction('user', deletedUser.name, deletedUser.name, deletedUser, null); Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1500, icon: 'success', title: 'User dihapus' }); } }); }
-    function savePengaturan() { settings.namaToko = document.getElementById('setNamaToko').value.trim(); settings.tagline = document.getElementById('setTagline').value.trim(); settings.alamat = document.getElementById('setAlamat').value.trim(); settings.telepon = document.getElementById('setTelepon').value.trim(); settings.bottomLine = document.getElementById('setFooter').value.trim(); settings.bank1 = { nama: document.getElementById('setB1Nama').value.trim(), norek: document.getElementById('setB1Norek').value.trim(), penerima: document.getElementById('setB1Penerima').value.trim() }; settings.bank2 = { nama: document.getElementById('setB2Nama').value.trim(), norek: document.getElementById('setB2Norek').value.trim(), penerima: document.getElementById('setB2Penerima').value.trim() }; document.getElementById('headerAlamat').textContent = settings.alamat; saveLocalData(); enqueueSync('saveSettings', [{ storeName: settings.namaToko||settings.storeName, tagline: settings.tagline, address: settings.alamat||settings.address, phone: settings.telepon||settings.phone, footer: settings.bottomLine||settings.footer, salesList: settings.salesList||[], bank1: settings.bank1, bank2: settings.bank2, qris: settings.qris||_qrisUrl }], 'Pengaturan Toko'); Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1500, icon: 'success', title: 'Pengaturan disimpan' }); }
+    function savePengaturan() { settings.namaToko = document.getElementById('setNamaToko').value.trim(); settings.tagline = document.getElementById('setTagline').value.trim(); settings.alamat = document.getElementById('setAlamat').value.trim(); settings.telepon = document.getElementById('setTelepon').value.trim(); settings.bottomLine = document.getElementById('setFooter').value.trim(); settings.bank1 = { nama: document.getElementById('setB1Nama').value.trim(), norek: document.getElementById('setB1Norek').value.trim(), penerima: document.getElementById('setB1Penerima').value.trim(), logo: (window._bkLogo ? window._bkLogo[1] : ((settings.bank1 && settings.bank1.logo) || '')) || '' }; settings.bank2 = { nama: document.getElementById('setB2Nama').value.trim(), norek: document.getElementById('setB2Norek').value.trim(), penerima: document.getElementById('setB2Penerima').value.trim(), logo: (window._bkLogo ? window._bkLogo[2] : ((settings.bank2 && settings.bank2.logo) || '')) || '' }; document.getElementById('headerAlamat').textContent = settings.alamat; saveLocalData(); enqueueSync('saveSettings', [{ storeName: settings.namaToko||settings.storeName, tagline: settings.tagline, address: settings.alamat||settings.address, phone: settings.telepon||settings.phone, footer: settings.bottomLine||settings.footer, salesList: settings.salesList||[], bank1: settings.bank1, bank2: settings.bank2, qris: settings.qris||_qrisUrl }], 'Pengaturan Toko'); Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1500, icon: 'success', title: 'Pengaturan disimpan' }); }
     function backupData() { saveLocalData(); const blob = new Blob([localStorage.getItem('tirtaFullData')], {type:'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'tirta-backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); }
     function restoreData() { Swal.fire({ title:'Restore Data', text:'Pilih file backup JSON', icon:'warning', showCancelButton:true }).then(r => { if (r.isConfirmed) { const input = document.createElement('input'); input.type='file'; input.accept='.json'; input.onchange = e => { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = ev => { try { const data = JSON.parse(ev.target.result); localStorage.setItem('tirtaFullData', JSON.stringify(data)); loadLocalData(); Swal.fire('Sukses','Data direstore! Refresh halaman.','success'); } catch(err) { Swal.fire('Error','File tidak valid','error'); } }; reader.readAsText(file); }; input.click(); } }); }
 
@@ -11714,15 +11786,6 @@ if ('serviceWorker' in navigator) {
         window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
       };
     }
-    if (typeof doStrukWaPelanggan === 'function') {
-      doStrukWaPelanggan = function() {
-        if (!_strKData) return;
-        var trx = _strKData.trx;
-        if (!trx.customer) return Swal.fire('Info', 'Transaksi ini tidak punya nama pelanggan.', 'info');
-        kirimWaKeNomorPelanggan(trx.customer, _buildStrukWaLines(trx, _strKData.items || []).join('\n'));
-      };
-    }
-
     if (typeof doSetoranWA === 'function') {
       doSetoranWA = function() {
         _waRefreshDivider();
