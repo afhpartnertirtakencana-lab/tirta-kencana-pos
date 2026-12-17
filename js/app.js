@@ -3234,7 +3234,7 @@
       if (ns === 'transfer') {
         [settings.bank1, settings.bank2].forEach(bk => {
           if (!bk || !bk.nama) return;
-          payHtml += _rcCard(`<div style="font-size:8.5px;font-weight:700;color:#4A6283;text-transform:uppercase;letter-spacing:.7px">Transfer ke</div>${bk.logo?`<img src="${bk.logo}" alt="" style="height:44px;max-width:120px;object-fit:contain;display:block;margin-top:3px;background:#fff">`:''}<div style="font-size:12px;font-weight:800;color:#0F2A4A;margin-top:2px">${esc(bk.nama)}</div>${bk.norek?`<div style="font-family:'JetBrains Mono',Tahoma,monospace;font-size:16px;font-weight:800;color:${t.tx};letter-spacing:.5px;margin-top:2px">${esc(bk.norek)}</div>`:''}<div style="font-size:10.5px;color:#4B6584;margin-top:2px">a.n. <b>${esc(bk.penerima||'-')}</b></div>`);
+          payHtml += _rcCard(`<div style="font-size:8.5px;font-weight:700;color:#4A6283;text-transform:uppercase;letter-spacing:.7px">Transfer ke</div><div style="font-size:12px;font-weight:800;color:#0F2A4A;margin-top:2px">${esc(bk.nama)}</div>${bk.norek?`<div style="font-family:'JetBrains Mono',Tahoma,monospace;font-size:16px;font-weight:800;color:${t.tx};letter-spacing:.5px;margin-top:2px">${esc(bk.norek)}</div>`:''}<div style="font-size:10.5px;color:#4B6584;margin-top:2px">a.n. <b>${esc(bk.penerima||'-')}</b></div>`);
         });
       }
       if (ns === 'qris' && _qrisUrl) {
@@ -3253,7 +3253,7 @@
           if (b.transfer > 0 && ns !== 'transfer') {
             [settings.bank1, settings.bank2].forEach(bk => {
               if (!bk || !bk.nama) return;
-              payHtml += _rcCard(`<div style="font-size:8.5px;font-weight:700;color:#4A6283;text-transform:uppercase;letter-spacing:.7px">Transfer ke</div>${bk.logo?`<img src="${bk.logo}" alt="" style="height:44px;max-width:120px;object-fit:contain;display:block;margin-top:3px;background:#fff">`:''}<div style="font-size:12px;font-weight:800;color:#0F2A4A;margin-top:2px">${esc(bk.nama)}</div>${bk.norek?`<div style="font-family:'JetBrains Mono',Tahoma,monospace;font-size:16px;font-weight:800;color:#0067B8;margin-top:2px">${esc(bk.norek)}</div>`:''}${bk.penerima?`<div style="font-size:11px;color:#4A6283">a.n. ${esc(bk.penerima)}</div>`:''}`);
+              payHtml += _rcCard(`<div style="font-size:8.5px;font-weight:700;color:#4A6283;text-transform:uppercase;letter-spacing:.7px">Transfer ke</div><div style="font-size:12px;font-weight:800;color:#0F2A4A;margin-top:2px">${esc(bk.nama)}</div>${bk.norek?`<div style="font-family:'JetBrains Mono',Tahoma,monospace;font-size:16px;font-weight:800;color:#0067B8;margin-top:2px">${esc(bk.norek)}</div>`:''}${bk.penerima?`<div style="font-size:11px;color:#4A6283">a.n. ${esc(bk.penerima)}</div>`:''}`);
             });
           }
         }
@@ -3384,80 +3384,21 @@
     function doStrukPng() { if (!_strKData) return; const off = document.getElementById('strukOffscreen'); off.style.cssText = 'position:fixed;left:-9999px;top:0;pointer-events:none;z-index:-1;background:#e8f2f9;padding:20px'; const ns = (_strKData.trx.status||'').toLowerCase(); const render = () => { off.innerHTML = buildStrukHTML(_strKData); const el = off.querySelector('#struk-root'); if (!el) return Swal.fire('Error','Gagal render','error'); setTimeout(() => { html2canvas(el, {backgroundColor:'#e8f2f9',scale:2.5,useCORS:true,allowTaint:true,logging:false}).then(canvas => { const a = document.createElement('a'); a.download = 'Struk-'+(_strKData.trx.id||'trx')+'.png'; a.href = canvas.toDataURL('image/png'); document.body.appendChild(a); a.click(); document.body.removeChild(a); off.innerHTML = ''; Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2000, icon: 'success', title: 'Struk tersimpan' }); }).catch(err => { off.innerHTML=''; Swal.fire('Error',err.message,'error'); }); }, 400); }; if (ns === 'qris' && _qrisUrl && _qrisUrl.indexOf('data:') !== 0) { _ensureQrisDataUrl(_qrisUrl).then(dataUrl => { const orig = _qrisUrl; _qrisUrl = dataUrl || ''; render(); _qrisUrl = orig; if (!dataUrl) Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 4500, icon: 'warning', title: 'Gambar QRIS gagal disertakan di PNG. Upload ulang QRIS lewat menu Pengaturan agar selalu muncul saat download.' }); }); } else { render(); } }
     // ================= [v139] DETAIL REKENING (dashboard: admin & sales) =================
     function _bkList() { return [settings.bank1, settings.bank2].filter(b => b && b.nama && b.norek); }
-    function _bkLogoPrev() {
-      [1, 2].forEach(n => { const im = document.getElementById('setB' + n + 'LogoPrev'); if (!im) return; const v = (window._bkLogo || {})[n]; if (v) { im.src = v; im.style.display = ''; } else { im.removeAttribute('src'); im.style.display = 'none'; } });
-    }
-    // Unggah logo bank: dikecilkan otomatis (dipotong rapi, latar putih, maks 260 px) supaya ringan disimpan & dikirim
-    function tkBankLogo(n, inp) {
-      window._bkLogo = window._bkLogo || { 1: (settings.bank1 && settings.bank1.logo) || '', 2: (settings.bank2 && settings.bank2.logo) || '' };
-      if (!inp) { window._bkLogo[n] = ''; _bkLogoPrev(); const f = document.getElementById('setB' + n + 'LogoFile'); if (f) f.value = ''; return; }
-      const file = inp.files && inp.files[0]; if (!file) return;
-      const fr = new FileReader();
-      fr.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          // 1) baca piksel, potong tepi transparan  2) taruh di latar PUTIH  3) perkecil maks 260px (tajam, ringan)
-          const W0 = img.naturalWidth || img.width, H0 = img.naturalHeight || img.height, s0 = Math.min(1, 900 / Math.max(W0, H0));
-          const c0 = document.createElement('canvas'); c0.width = Math.max(1, Math.round(W0 * s0)); c0.height = Math.max(1, Math.round(H0 * s0));
-          const x0 = c0.getContext('2d'); x0.drawImage(img, 0, 0, c0.width, c0.height);
-          let bx = 0, by = 0, bw = c0.width, bh = c0.height;
-          try {
-            const px = x0.getImageData(0, 0, c0.width, c0.height).data; let x1 = c0.width, y1 = c0.height, x2 = -1, y2 = -1;
-            for (let y = 0; y < c0.height; y++) for (let x = 0; x < c0.width; x++) { if (px[(y * c0.width + x) * 4 + 3] > 20) { if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; if (y > y2) y2 = y; } }
-            if (x2 >= x1 && y2 >= y1) { bx = x1; by = y1; bw = x2 - x1 + 1; bh = y2 - y1 + 1; }
-          } catch (e) {}
-          const sc = Math.min(1, 260 / bw, 260 / bh), w = Math.max(1, Math.round(bw * sc)), h = Math.max(1, Math.round(bh * sc));
-          const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d');
-          cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.imageSmoothingQuality = 'high'; cx.drawImage(c0, bx, by, bw, bh, 0, 0, w, h);
-          let d = cv.toDataURL('image/jpeg', 0.92); if (d.length > 40000) d = cv.toDataURL('image/jpeg', 0.8);
-          window._bkLogo[n] = d; _bkLogoPrev();
-          Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500, icon: 'success', title: 'Logo dipilih. Tekan Simpan Pengaturan.' });
-        };
-        img.onerror = () => Swal.fire('Error', 'File gambar tidak bisa dibaca', 'error');
-        img.src = fr.result;
-      };
-      fr.readAsDataURL(file);
-    }
-    function _bkBadge(bk) {
-      if (bk.logo) return `<img src="${bk.logo}" alt="" style="height:64px;max-width:150px;object-fit:contain;display:block;margin:0 auto 6px;background:#fff">`;
-      return `<div style="display:inline-block;background:#E6F3FF;color:#0067B8;border:1px solid #BBD9F5;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:800;margin-bottom:4px">${esc(bk.nama)}</div>`;
-    }
-    function buildRekeningHTML() {
-      const cards = _bkList().map(bk => _rcCard(`${_bkBadge(bk)}<div style="font-size:9px;font-weight:700;color:#4A6283;text-transform:uppercase;letter-spacing:.7px">${bk.logo ? esc(bk.nama) : 'Nomor Rekening'}</div><div style="font-family:'JetBrains Mono',Tahoma,monospace;font-size:20px;font-weight:800;color:#0067B8;margin-top:3px;letter-spacing:.5px">${esc(bk.norek)}</div>${bk.penerima ? `<div style="font-size:12px;color:#0F2A4A;margin-top:3px">a.n. <b>${esc(bk.penerima)}</b></div>` : ''}`)).join('');
-      return _rcRoot('rek-root', 360,
-        _rcHead({ tone: 'blue', icon: 'fa-building-columns', title: 'Detail Rekening', sub: esc(settings.namaToko || 'Tirta Kencana') }) +
-        _rcBody(cards || '<div style="padding:20px;text-align:center;color:#4A6283">Rekening belum diisi di Pengaturan</div>') +
-        _rcFoot('Mohon kirim bukti transfer setelah pembayaran. Terima kasih 🙏'));
-    }
     function rekeningTeks() {
       const L = ['🏦 *DETAIL REKENING*', '*' + (settings.namaToko || 'Tirta Kencana') + '*', ''];
       _bkList().forEach(bk => { L.push('*' + bk.nama + '*', 'No. Rek : ' + bk.norek); if (bk.penerima) L.push('a.n. ' + bk.penerima); L.push(''); });
       L.push('Mohon kirim bukti transfer setelah pembayaran. Terima kasih 🙏');
       return L.join('\n');
     }
+    // [v141] Detail rekening: kirim TEKS saja (langsung buka WhatsApp)
     function showKirimRekening() {
-      const n = _bkList().length;
-      if (!n) return Swal.fire('Rekening belum ada', 'Isi nama bank, nomor rekening, dan penerima di Pengaturan (hanya admin).', 'info');
-      const prev = '<div style="max-height:36vh;overflow:auto;border-radius:14px;margin-bottom:12px">' + buildRekeningHTML().replace('id="rek-root"', '') + '</div>';
-      Swal.fire({ title: 'Kirim Detail Rekening', html: prev + '<div style="display:grid;gap:8px"><button type="button" class="btn btn-primary" style="padding:13px;font-weight:800" onclick="kirimRekening(\'img\')">🖼️ Kirim Gambar</button><button type="button" class="btn btn-outline" style="padding:13px;font-weight:800" onclick="kirimRekening(\'txt\')">💬 Kirim Teks</button></div>', showConfirmButton: false, showCloseButton: true, width: 420 });
-    }
-    async function kirimRekening(kind) {
-      if (kind === 'txt') { Swal.close(); window.open('https://wa.me/?text=' + encodeURIComponent(rekeningTeks()), '_blank'); return; }
-      Swal.close();
-      Swal.fire({ title: 'Menyiapkan gambar…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try {
-        const off = document.getElementById('strukOffscreen'); off.style.cssText = 'position:fixed;left:-9999px;top:0;pointer-events:none;z-index:-1;background:#e8f2f9;padding:20px';
-        off.innerHTML = buildRekeningHTML();
-        const el = off.querySelector('#rek-root'); await new Promise(r => setTimeout(r, 350));
-        const cv = await html2canvas(el, { backgroundColor: '#e8f2f9', scale: 2.5, useCORS: true, allowTaint: true, logging: false }); off.innerHTML = '';
-        const blob = await new Promise(r => cv.toBlob(r, 'image/png')); Swal.close();
-        tkShareFile(blob, 'Detail-Rekening.png', 'Detail Rekening ' + (settings.namaToko || 'Tirta Kencana'));
-      } catch (e) { Swal.close(); Swal.fire('Gagal membuat gambar', (e && e.message) || '', 'error'); }
+      if (!_bkList().length) return Swal.fire('Rekening belum ada', 'Isi nama bank, nomor rekening, dan penerima di Pengaturan (hanya admin).', 'info');
+      window.open('https://wa.me/?text=' + encodeURIComponent(rekeningTeks()), '_blank');
     }
     function _dxAddRekBtn() {
       if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'sales')) return;
       const hero = document.querySelector('#contentArea .dx-hero'); if (!hero || document.getElementById('dxRekBtn')) return;
-      hero.insertAdjacentHTML('afterend', '<button type="button" id="dxRekBtn" class="dx-rek-btn" onclick="showKirimRekening()"><span class="dx-rek-ic"><i class="fas fa-building-columns"></i></span><span class="dx-rek-tx"><b>Kirim Detail Rekening</b><small>Rekening pembayaran · kirim gambar atau teks</small></span><i class="fas fa-paper-plane"></i></button>');
+      hero.insertAdjacentHTML('afterend', '<button type="button" id="dxRekBtn" class="dx-rek-btn" onclick="showKirimRekening()"><span class="dx-rek-ic"><i class="fas fa-building-columns"></i></span><span class="dx-rek-tx"><b>Kirim Detail Rekening</b><small>Rekening pembayaran · kirim lewat WhatsApp</small></span><i class="fas fa-paper-plane"></i></button>');
     }
 
     // [v137] Kirim struk sebagai GAMBAR (PNG) lewat menu bagikan HP -> di WhatsApp langsung tampil sebagai foto, bukan file.
@@ -10573,8 +10514,8 @@
           <div class="form-group"><label>Alamat</label><textarea id="setAlamat"></textarea></div>
           <div class="form-group"><label>Telepon</label><input id="setTelepon"></div>
           <div class="form-group"><label>Footer Struk</label><input id="setFooter"></div>
-          <div class="section-title">🏦 Bank 1</div><div class="form-group"><label>Nama Bank</label><input id="setB1Nama"></div><div class="form-group"><label>No Rekening</label><input id="setB1Norek"></div><div class="form-group"><label>Penerima</label><input id="setB1Penerima"></div><div class="form-group"><label>Logo bank (opsional, tampil di struk &amp; detail rekening)</label><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="setB1LogoPrev" alt="" style="height:64px;max-width:160px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;display:none"><input type="file" id="setB1LogoFile" accept="image/*" style="max-width:220px" onchange="tkBankLogo(1,this)"><button type="button" class="btn btn-sm btn-outline" onclick="tkBankLogo(1,null)">Hapus logo</button></div></div>
-          <div class="section-title">🏦 Bank 2</div><div class="form-group"><label>Nama Bank</label><input id="setB2Nama"></div><div class="form-group"><label>No Rekening</label><input id="setB2Norek"></div><div class="form-group"><label>Penerima</label><input id="setB2Penerima"></div><div class="form-group"><label>Logo bank (opsional, tampil di struk &amp; detail rekening)</label><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="setB2LogoPrev" alt="" style="height:64px;max-width:160px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;display:none"><input type="file" id="setB2LogoFile" accept="image/*" style="max-width:220px" onchange="tkBankLogo(2,this)"><button type="button" class="btn btn-sm btn-outline" onclick="tkBankLogo(2,null)">Hapus logo</button></div></div>
+          <div class="section-title">🏦 Bank 1</div><div class="form-group"><label>Nama Bank</label><input id="setB1Nama"></div><div class="form-group"><label>No Rekening</label><input id="setB1Norek"></div><div class="form-group"><label>Penerima</label><input id="setB1Penerima"></div>
+          <div class="section-title">🏦 Bank 2</div><div class="form-group"><label>Nama Bank</label><input id="setB2Nama"></div><div class="form-group"><label>No Rekening</label><input id="setB2Norek"></div><div class="form-group"><label>Penerima</label><input id="setB2Penerima"></div>
           <div class="section-title">👔 Sales</div><div class="tag-list" id="salesTagList"></div><div class="flex-row mt-2"><input id="newSalesName" placeholder="Nama sales baru" style="flex:1"><button class="btn btn-primary btn-sm" onclick="addSalesName()">+ Tambah</button></div>
           <div class="section-title">🚚 Driver</div><div class="tag-list" id="driverTagList"></div><div class="flex-row mt-2"><input id="newDriverName" placeholder="Nama driver baru" style="flex:1"><button class="btn btn-primary btn-sm" onclick="addDriverName()">+ Tambah</button></div>
           <div class="section-title">👥 Users</div><div id="userList" class="mb-2"></div><div class="flex-row"><input id="newUserName" placeholder="Nama" style="flex:1"><select id="newUserRole" style="width:100px"><option value="admin">Admin</option><option value="sales">Sales</option><option value="driver">Driver</option></select><input id="newUserPass" placeholder="Password" style="flex:1"><button class="btn btn-primary btn-sm" onclick="addUser()">+ Tambah</button></div>
@@ -10615,7 +10556,7 @@
             </select>
           </div>
         </div>`;
-      document.getElementById('setNamaToko').value=settings.namaToko||''; document.getElementById('setTagline').value=settings.tagline||''; document.getElementById('setAlamat').value=settings.alamat||''; document.getElementById('setTelepon').value=settings.telepon||''; document.getElementById('setFooter').value=settings.bottomLine||''; document.getElementById('setB1Nama').value=settings.bank1?.nama||''; document.getElementById('setB1Norek').value=settings.bank1?.norek||''; document.getElementById('setB1Penerima').value=settings.bank1?.penerima||''; window._bkLogo = { 1: (settings.bank1 && settings.bank1.logo) || '', 2: (settings.bank2 && settings.bank2.logo) || '' }; try { _bkLogoPrev(); } catch (e) {} document.getElementById('setB2Nama').value=settings.bank2?.nama||''; document.getElementById('setB2Norek').value=settings.bank2?.norek||''; document.getElementById('setB2Penerima').value=settings.bank2?.penerima||''; 
+      document.getElementById('setNamaToko').value=settings.namaToko||''; document.getElementById('setTagline').value=settings.tagline||''; document.getElementById('setAlamat').value=settings.alamat||''; document.getElementById('setTelepon').value=settings.telepon||''; document.getElementById('setFooter').value=settings.bottomLine||''; document.getElementById('setB1Nama').value=settings.bank1?.nama||''; document.getElementById('setB1Norek').value=settings.bank1?.norek||''; document.getElementById('setB1Penerima').value=settings.bank1?.penerima||''; document.getElementById('setB2Nama').value=settings.bank2?.nama||''; document.getElementById('setB2Norek').value=settings.bank2?.norek||''; document.getElementById('setB2Penerima').value=settings.bank2?.penerima||''; 
       if (_logoUrl) document.getElementById('logoPrev').innerHTML = `<img src="${_logoUrl}" style="max-height:80px;max-width:100%;border-radius:8px"><div style="font-size:11px;color:var(--text3);margin-top:6px">Klik untuk ganti</div>`; 
       if (_qrisUrl) document.getElementById('qrisPrev').innerHTML = `<img src="${_qrisUrl}" style="max-height:130px;max-width:100%;border-radius:8px"><div style="font-size:11px;color:var(--text3);margin-top:6px">Klik untuk ganti</div>`; 
       renderSalesTags(); renderDriverTags(); renderUserList();
@@ -10694,7 +10635,7 @@
     function renderUserList() { const el = document.getElementById('userList'); if (!el) return; el.innerHTML = allUsers.length ? allUsers.map((u,i) => `<div class="flex-between mb-1" style="padding:4px 0;border-bottom:1px solid var(--border)"><span><b>${esc(u.name)}</b> (${u.role})</span><button class="btn btn-sm btn-danger" onclick="deleteUser(${i})">🗑</button></div>`).join('') : '<p class="text-sm text-center">Belum ada user</p>'; }
     function addUser() { const name = document.getElementById('newUserName').value.trim(), role = document.getElementById('newUserRole').value, pass = document.getElementById('newUserPass').value.trim(); if (!name || !pass) return Swal.fire('Error','Nama dan password wajib diisi','error'); if (allUsers.find(u => u.name === name)) return Swal.fire('Error','Nama sudah ada','error'); allUsers.push({ name, role }); saveLocalData(); enqueueSync('saveUser', [{ name, role, password: pass }], 'User ' + name); document.getElementById('newUserName').value = ''; document.getElementById('newUserPass').value = ''; renderUserList(); Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1500, icon: 'success', title: 'User ditambahkan' }); }
     function deleteUser(i) { Swal.fire(_delOpts('Hapus user?', '<b>'+esc(allUsers[i].name)+'</b>')).then(r => { if (r.isConfirmed) { const deletedUser = {...allUsers[i]}; allUsers.splice(i,1); saveLocalData(); renderUserList(); enqueueSync('deleteUser', [deletedUser.name], 'Hapus user ' + deletedUser.name); logEditAction('user', deletedUser.name, deletedUser.name, deletedUser, null); Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1500, icon: 'success', title: 'User dihapus' }); } }); }
-    function savePengaturan() { settings.namaToko = document.getElementById('setNamaToko').value.trim(); settings.tagline = document.getElementById('setTagline').value.trim(); settings.alamat = document.getElementById('setAlamat').value.trim(); settings.telepon = document.getElementById('setTelepon').value.trim(); settings.bottomLine = document.getElementById('setFooter').value.trim(); settings.bank1 = { nama: document.getElementById('setB1Nama').value.trim(), norek: document.getElementById('setB1Norek').value.trim(), penerima: document.getElementById('setB1Penerima').value.trim(), logo: (window._bkLogo ? window._bkLogo[1] : ((settings.bank1 && settings.bank1.logo) || '')) || '' }; settings.bank2 = { nama: document.getElementById('setB2Nama').value.trim(), norek: document.getElementById('setB2Norek').value.trim(), penerima: document.getElementById('setB2Penerima').value.trim(), logo: (window._bkLogo ? window._bkLogo[2] : ((settings.bank2 && settings.bank2.logo) || '')) || '' }; document.getElementById('headerAlamat').textContent = settings.alamat; saveLocalData(); enqueueSync('saveSettings', [{ storeName: settings.namaToko||settings.storeName, tagline: settings.tagline, address: settings.alamat||settings.address, phone: settings.telepon||settings.phone, footer: settings.bottomLine||settings.footer, salesList: settings.salesList||[], bank1: settings.bank1, bank2: settings.bank2, qris: settings.qris||_qrisUrl }], 'Pengaturan Toko'); Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1500, icon: 'success', title: 'Pengaturan disimpan' }); }
+    function savePengaturan() { settings.namaToko = document.getElementById('setNamaToko').value.trim(); settings.tagline = document.getElementById('setTagline').value.trim(); settings.alamat = document.getElementById('setAlamat').value.trim(); settings.telepon = document.getElementById('setTelepon').value.trim(); settings.bottomLine = document.getElementById('setFooter').value.trim(); settings.bank1 = { nama: document.getElementById('setB1Nama').value.trim(), norek: document.getElementById('setB1Norek').value.trim(), penerima: document.getElementById('setB1Penerima').value.trim() }; settings.bank2 = { nama: document.getElementById('setB2Nama').value.trim(), norek: document.getElementById('setB2Norek').value.trim(), penerima: document.getElementById('setB2Penerima').value.trim() }; document.getElementById('headerAlamat').textContent = settings.alamat; saveLocalData(); enqueueSync('saveSettings', [{ storeName: settings.namaToko||settings.storeName, tagline: settings.tagline, address: settings.alamat||settings.address, phone: settings.telepon||settings.phone, footer: settings.bottomLine||settings.footer, salesList: settings.salesList||[], bank1: settings.bank1, bank2: settings.bank2, qris: settings.qris||_qrisUrl }], 'Pengaturan Toko'); Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1500, icon: 'success', title: 'Pengaturan disimpan' }); }
     function backupData() { saveLocalData(); const blob = new Blob([localStorage.getItem('tirtaFullData')], {type:'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'tirta-backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); }
     function restoreData() { Swal.fire({ title:'Restore Data', text:'Pilih file backup JSON', icon:'warning', showCancelButton:true }).then(r => { if (r.isConfirmed) { const input = document.createElement('input'); input.type='file'; input.accept='.json'; input.onchange = e => { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = ev => { try { const data = JSON.parse(ev.target.result); localStorage.setItem('tirtaFullData', JSON.stringify(data)); loadLocalData(); Swal.fire('Sukses','Data direstore! Refresh halaman.','success'); } catch(err) { Swal.fire('Error','File tidak valid','error'); } }; reader.readAsText(file); }; input.click(); } }); }
 
@@ -11774,6 +11715,14 @@ if ('serviceWorker' in navigator) {
         if (!_strKData) return;
         var lines = _buildStrukWaLines(_strKData.trx, _strKData.items || []);
         window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+      };
+    }
+    if (typeof doStrukWaPelanggan === 'function') {
+      doStrukWaPelanggan = function() {
+        if (!_strKData) return;
+        var trx = _strKData.trx;
+        if (!trx.customer) return Swal.fire('Info', 'Transaksi ini tidak punya nama pelanggan.', 'info');
+        kirimWaKeNomorPelanggan(trx.customer, _buildStrukWaLines(trx, _strKData.items || []).join('\n'));
       };
     }
     if (typeof doSetoranWA === 'function') {
