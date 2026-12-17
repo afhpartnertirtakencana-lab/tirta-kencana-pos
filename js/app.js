@@ -3234,7 +3234,7 @@
       if (ns === 'transfer') {
         [settings.bank1, settings.bank2].forEach(bk => {
           if (!bk || !bk.nama) return;
-          payHtml += _rcCard(`<div style="font-size:8.5px;font-weight:700;color:#4A6283;text-transform:uppercase;letter-spacing:.7px">Transfer ke</div>${bk.logo?`<img src="${bk.logo}" alt="" style="height:26px;max-width:100px;object-fit:contain;display:block;margin-top:3px">`:''}<div style="font-size:12px;font-weight:800;color:#0F2A4A;margin-top:2px">${esc(bk.nama)}</div>${bk.norek?`<div style="font-family:'JetBrains Mono',Tahoma,monospace;font-size:16px;font-weight:800;color:${t.tx};letter-spacing:.5px;margin-top:2px">${esc(bk.norek)}</div>`:''}<div style="font-size:10.5px;color:#4B6584;margin-top:2px">a.n. <b>${esc(bk.penerima||'-')}</b></div>`);
+          payHtml += _rcCard(`<div style="font-size:8.5px;font-weight:700;color:#4A6283;text-transform:uppercase;letter-spacing:.7px">Transfer ke</div>${bk.logo?`<img src="${bk.logo}" alt="" style="height:44px;max-width:120px;object-fit:contain;display:block;margin-top:3px;background:#fff">`:''}<div style="font-size:12px;font-weight:800;color:#0F2A4A;margin-top:2px">${esc(bk.nama)}</div>${bk.norek?`<div style="font-family:'JetBrains Mono',Tahoma,monospace;font-size:16px;font-weight:800;color:${t.tx};letter-spacing:.5px;margin-top:2px">${esc(bk.norek)}</div>`:''}<div style="font-size:10.5px;color:#4B6584;margin-top:2px">a.n. <b>${esc(bk.penerima||'-')}</b></div>`);
         });
       }
       if (ns === 'qris' && _qrisUrl) {
@@ -3253,7 +3253,7 @@
           if (b.transfer > 0 && ns !== 'transfer') {
             [settings.bank1, settings.bank2].forEach(bk => {
               if (!bk || !bk.nama) return;
-              payHtml += _rcCard(`<div style="font-size:8.5px;font-weight:700;color:#4A6283;text-transform:uppercase;letter-spacing:.7px">Transfer ke</div>${bk.logo?`<img src="${bk.logo}" alt="" style="height:26px;max-width:100px;object-fit:contain;display:block;margin-top:3px">`:''}<div style="font-size:12px;font-weight:800;color:#0F2A4A;margin-top:2px">${esc(bk.nama)}</div>${bk.norek?`<div style="font-family:'JetBrains Mono',Tahoma,monospace;font-size:16px;font-weight:800;color:#0067B8;margin-top:2px">${esc(bk.norek)}</div>`:''}${bk.penerima?`<div style="font-size:11px;color:#4A6283">a.n. ${esc(bk.penerima)}</div>`:''}`);
+              payHtml += _rcCard(`<div style="font-size:8.5px;font-weight:700;color:#4A6283;text-transform:uppercase;letter-spacing:.7px">Transfer ke</div>${bk.logo?`<img src="${bk.logo}" alt="" style="height:44px;max-width:120px;object-fit:contain;display:block;margin-top:3px;background:#fff">`:''}<div style="font-size:12px;font-weight:800;color:#0F2A4A;margin-top:2px">${esc(bk.nama)}</div>${bk.norek?`<div style="font-family:'JetBrains Mono',Tahoma,monospace;font-size:16px;font-weight:800;color:#0067B8;margin-top:2px">${esc(bk.norek)}</div>`:''}${bk.penerima?`<div style="font-size:11px;color:#4A6283">a.n. ${esc(bk.penerima)}</div>`:''}`);
             });
           }
         }
@@ -3387,7 +3387,7 @@
     function _bkLogoPrev() {
       [1, 2].forEach(n => { const im = document.getElementById('setB' + n + 'LogoPrev'); if (!im) return; const v = (window._bkLogo || {})[n]; if (v) { im.src = v; im.style.display = ''; } else { im.removeAttribute('src'); im.style.display = 'none'; } });
     }
-    // Unggah logo bank: dikecilkan otomatis (maks 220x80 px) supaya ringan disimpan & dikirim
+    // Unggah logo bank: dikecilkan otomatis (dipotong rapi, latar putih, maks 260 px) supaya ringan disimpan & dikirim
     function tkBankLogo(n, inp) {
       window._bkLogo = window._bkLogo || { 1: (settings.bank1 && settings.bank1.logo) || '', 2: (settings.bank2 && settings.bank2.logo) || '' };
       if (!inp) { window._bkLogo[n] = ''; _bkLogoPrev(); const f = document.getElementById('setB' + n + 'LogoFile'); if (f) f.value = ''; return; }
@@ -3396,9 +3396,20 @@
       fr.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const sc = Math.min(1, 220 / img.width, 80 / img.height), w = Math.max(1, Math.round(img.width * sc)), h = Math.max(1, Math.round(img.height * sc));
-          const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h);
-          let d = cv.toDataURL('image/png'); if (d.length > 40000) d = cv.toDataURL('image/jpeg', 0.85);
+          // 1) baca piksel, potong tepi transparan  2) taruh di latar PUTIH  3) perkecil maks 260px (tajam, ringan)
+          const W0 = img.naturalWidth || img.width, H0 = img.naturalHeight || img.height, s0 = Math.min(1, 900 / Math.max(W0, H0));
+          const c0 = document.createElement('canvas'); c0.width = Math.max(1, Math.round(W0 * s0)); c0.height = Math.max(1, Math.round(H0 * s0));
+          const x0 = c0.getContext('2d'); x0.drawImage(img, 0, 0, c0.width, c0.height);
+          let bx = 0, by = 0, bw = c0.width, bh = c0.height;
+          try {
+            const px = x0.getImageData(0, 0, c0.width, c0.height).data; let x1 = c0.width, y1 = c0.height, x2 = -1, y2 = -1;
+            for (let y = 0; y < c0.height; y++) for (let x = 0; x < c0.width; x++) { if (px[(y * c0.width + x) * 4 + 3] > 20) { if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; if (y > y2) y2 = y; } }
+            if (x2 >= x1 && y2 >= y1) { bx = x1; by = y1; bw = x2 - x1 + 1; bh = y2 - y1 + 1; }
+          } catch (e) {}
+          const sc = Math.min(1, 260 / bw, 260 / bh), w = Math.max(1, Math.round(bw * sc)), h = Math.max(1, Math.round(bh * sc));
+          const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d');
+          cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.imageSmoothingQuality = 'high'; cx.drawImage(c0, bx, by, bw, bh, 0, 0, w, h);
+          let d = cv.toDataURL('image/jpeg', 0.92); if (d.length > 40000) d = cv.toDataURL('image/jpeg', 0.8);
           window._bkLogo[n] = d; _bkLogoPrev();
           Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500, icon: 'success', title: 'Logo dipilih. Tekan Simpan Pengaturan.' });
         };
@@ -3408,7 +3419,7 @@
       fr.readAsDataURL(file);
     }
     function _bkBadge(bk) {
-      if (bk.logo) return `<img src="${bk.logo}" alt="" style="height:30px;max-width:110px;object-fit:contain;display:block;margin-bottom:4px">`;
+      if (bk.logo) return `<img src="${bk.logo}" alt="" style="height:64px;max-width:150px;object-fit:contain;display:block;margin:0 auto 6px;background:#fff">`;
       return `<div style="display:inline-block;background:#E6F3FF;color:#0067B8;border:1px solid #BBD9F5;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:800;margin-bottom:4px">${esc(bk.nama)}</div>`;
     }
     function buildRekeningHTML() {
@@ -3631,33 +3642,12 @@
     // [NEW] Sama persis isi pesannya dengan doStrukWA() di atas, bedanya dikirim
     // LANGSUNG ke nomor WA pelanggan yang bersangkutan (tersimpan/diminta sekali),
     // bukan share generik yang masih harus cari kontak manual.
-    // [v139] Kirim struk ke pelanggan sebagai GAMBAR. WhatsApp tidak mengizinkan lampiran lewat tautan, jadi:
-    // nomor pelanggan disalin otomatis, menu kirim langsung terbuka (pilih WhatsApp), lalu tempel/cari nomornya.
-    async function doStrukWaPelanggan() {
+    // [v141] Kirim struk ke pelanggan = TEKS langsung ke nomor WA pelanggan terdaftar (kembali seperti semula)
+    function doStrukWaPelanggan() {
       if (!_strKData || !_strKData.trx) return;
       const trx = _strKData.trx;
       if (!trx.customer) return Swal.fire('Info', 'Transaksi ini tidak punya nama pelanggan.', 'info');
-      const phone = await ensureCustomerPhone(trx.customer); if (!phone) return;
-      const wa = _normalizeWaNumber(phone), c = _strukPrep();
-      try { if (navigator.clipboard) navigator.clipboard.writeText(String(phone)).catch(function(){}); } catch (e) {}
-      const toast = (t) => Swal.fire({ toast: true, position: 'top', showConfirmButton: false, timer: 6000, timerProgressBar: true, icon: 'info', title: t });
-      const fallback = async (why) => {
-        const r = await Swal.fire({ title: 'Kirim struk ke ' + esc(trx.customer), icon: 'info', showDenyButton: true, showCancelButton: true, confirmButtonText: '💾 Simpan & buka chat', denyButtonText: '📤 Coba kirim lagi', cancelButtonText: 'Batal',
-          html: '<div style="font-size:.9rem;line-height:1.5">' + why + '<br><br>Nomor WA: <b>' + esc(String(phone)) + '</b> (sudah disalin)</div>' });
-        if (r.isConfirmed) { try { _strukSave((c && c.blob) || await c.p, trx); } catch (e) {} window.open('https://wa.me/' + wa, '_blank'); toast('Gambar tersimpan. Lampirkan dari galeri di chat WhatsApp.'); }
-        else if (r.isDenied) doStrukWaPelanggan();
-      };
-      const blob = c && (c.blob || null);
-      if (!blob) {
-        Swal.fire({ title: 'Menyiapkan gambar struk…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-        try { await c.p; } catch (e) { Swal.close(); return Swal.fire('Gagal membuat gambar', (e && e.message) || '', 'error'); }
-        Swal.close(); return fallback('Gambar sudah siap. Ketuk tombol di bawah untuk membuka menu kirim.');
-      }
-      const file = _strukFile(blob, trx);
-      if (!(navigator.canShare && navigator.canShare({ files: [file] }))) return fallback('Perangkat ini belum bisa kirim file langsung.');
-      toast('Nomor ' + phone + ' disalin. Pilih WhatsApp lalu tempel nomornya.');
-      try { await navigator.share({ files: [file], title: 'Struk ' + trx.id, text: 'Struk ' + (settings.namaToko || 'Tirta Kencana') + ' - ' + trx.id }); }
-      catch (e) { if (!e || e.name !== 'AbortError') fallback('Menu kirim ditolak oleh perangkat.'); }
+      kirimWaKeNomorPelanggan(trx.customer, _buildStrukWaLines(trx, _strKData.items || []).join('\n'));
     }
 
     // ========== SETORAN (sama seperti sebelumnya) ==========
@@ -10583,8 +10573,8 @@
           <div class="form-group"><label>Alamat</label><textarea id="setAlamat"></textarea></div>
           <div class="form-group"><label>Telepon</label><input id="setTelepon"></div>
           <div class="form-group"><label>Footer Struk</label><input id="setFooter"></div>
-          <div class="section-title">🏦 Bank 1</div><div class="form-group"><label>Nama Bank</label><input id="setB1Nama"></div><div class="form-group"><label>No Rekening</label><input id="setB1Norek"></div><div class="form-group"><label>Penerima</label><input id="setB1Penerima"></div><div class="form-group"><label>Logo bank (opsional, tampil di struk &amp; detail rekening)</label><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="setB1LogoPrev" alt="" style="height:36px;max-width:120px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;display:none"><input type="file" id="setB1LogoFile" accept="image/*" style="max-width:220px" onchange="tkBankLogo(1,this)"><button type="button" class="btn btn-sm btn-outline" onclick="tkBankLogo(1,null)">Hapus logo</button></div></div>
-          <div class="section-title">🏦 Bank 2</div><div class="form-group"><label>Nama Bank</label><input id="setB2Nama"></div><div class="form-group"><label>No Rekening</label><input id="setB2Norek"></div><div class="form-group"><label>Penerima</label><input id="setB2Penerima"></div><div class="form-group"><label>Logo bank (opsional, tampil di struk &amp; detail rekening)</label><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="setB2LogoPrev" alt="" style="height:36px;max-width:120px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;display:none"><input type="file" id="setB2LogoFile" accept="image/*" style="max-width:220px" onchange="tkBankLogo(2,this)"><button type="button" class="btn btn-sm btn-outline" onclick="tkBankLogo(2,null)">Hapus logo</button></div></div>
+          <div class="section-title">🏦 Bank 1</div><div class="form-group"><label>Nama Bank</label><input id="setB1Nama"></div><div class="form-group"><label>No Rekening</label><input id="setB1Norek"></div><div class="form-group"><label>Penerima</label><input id="setB1Penerima"></div><div class="form-group"><label>Logo bank (opsional, tampil di struk &amp; detail rekening)</label><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="setB1LogoPrev" alt="" style="height:64px;max-width:160px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;display:none"><input type="file" id="setB1LogoFile" accept="image/*" style="max-width:220px" onchange="tkBankLogo(1,this)"><button type="button" class="btn btn-sm btn-outline" onclick="tkBankLogo(1,null)">Hapus logo</button></div></div>
+          <div class="section-title">🏦 Bank 2</div><div class="form-group"><label>Nama Bank</label><input id="setB2Nama"></div><div class="form-group"><label>No Rekening</label><input id="setB2Norek"></div><div class="form-group"><label>Penerima</label><input id="setB2Penerima"></div><div class="form-group"><label>Logo bank (opsional, tampil di struk &amp; detail rekening)</label><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="setB2LogoPrev" alt="" style="height:64px;max-width:160px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;display:none"><input type="file" id="setB2LogoFile" accept="image/*" style="max-width:220px" onchange="tkBankLogo(2,this)"><button type="button" class="btn btn-sm btn-outline" onclick="tkBankLogo(2,null)">Hapus logo</button></div></div>
           <div class="section-title">👔 Sales</div><div class="tag-list" id="salesTagList"></div><div class="flex-row mt-2"><input id="newSalesName" placeholder="Nama sales baru" style="flex:1"><button class="btn btn-primary btn-sm" onclick="addSalesName()">+ Tambah</button></div>
           <div class="section-title">🚚 Driver</div><div class="tag-list" id="driverTagList"></div><div class="flex-row mt-2"><input id="newDriverName" placeholder="Nama driver baru" style="flex:1"><button class="btn btn-primary btn-sm" onclick="addDriverName()">+ Tambah</button></div>
           <div class="section-title">👥 Users</div><div id="userList" class="mb-2"></div><div class="flex-row"><input id="newUserName" placeholder="Nama" style="flex:1"><select id="newUserRole" style="width:100px"><option value="admin">Admin</option><option value="sales">Sales</option><option value="driver">Driver</option></select><input id="newUserPass" placeholder="Password" style="flex:1"><button class="btn btn-primary btn-sm" onclick="addUser()">+ Tambah</button></div>
