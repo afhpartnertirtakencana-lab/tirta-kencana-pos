@@ -3240,13 +3240,30 @@
         payHtml += _rcCard(`<div style="text-align:center"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#4A6283;margin-bottom:8px">Scan QRIS</div><img src="${_qrisUrl}" style="width:170px;height:170px;object-fit:contain;border-radius:12px;border:1.5px solid ${t.chip};background:#fff;padding:8px"></div>`);
       }
 
+      // [v138] Pembayaran lebih dari 1 metode -> tampilkan rincian per metode di struk
+      let _multiPay = false;
+      try {
+        if (_payText(trx)) {
+          _multiPay = true;
+          const b = _payBreak(trx), L = [['cod', 'COD', '#B45309'], ['transfer', 'Transfer', '#0067B8'], ['qris', 'QRIS', '#4F46E5']];
+          let rowsP = L.filter(x => b[x[0]] > 0).map(x => `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed #D5E6F7"><span style="font-size:12px;font-weight:700;color:${x[2]}">${x[1]}</span><span style="font-family:'JetBrains Mono',Tahoma,monospace;font-size:13px;font-weight:800;color:#0F2A4A">${_rcRp(b[x[0]])}</span></div>`).join('');
+          if (b.belum > 0) rowsP += `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0"><span style="font-size:12px;font-weight:700;color:#DC2626">Belum dibayar</span><span style="font-family:'JetBrains Mono',Tahoma,monospace;font-size:13px;font-weight:800;color:#DC2626">${_rcRp(b.belum)}</span></div>`;
+          payHtml = _rcCard(`<div style="font-size:8.5px;font-weight:700;color:#4A6283;text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">Rincian Pembayaran</div>${rowsP}`) + payHtml;
+          if (b.transfer > 0 && ns !== 'transfer') {
+            [settings.bank1, settings.bank2].forEach(bk => {
+              if (!bk || !bk.nama) return;
+              payHtml += _rcCard(`<div style="font-size:8.5px;font-weight:700;color:#4A6283;text-transform:uppercase;letter-spacing:.7px">Transfer ke</div><div style="font-size:12px;font-weight:800;color:#0F2A4A;margin-top:2px">${esc(bk.nama)}</div>${bk.norek?`<div style="font-family:'JetBrains Mono',Tahoma,monospace;font-size:16px;font-weight:800;color:#0067B8;margin-top:2px">${esc(bk.norek)}</div>`:''}${bk.penerima?`<div style="font-size:11px;color:#4A6283">a.n. ${esc(bk.penerima)}</div>`:''}`);
+            });
+          }
+        }
+      } catch (e) {}
       const lines = [{ l:'Gross', v:_rcRp(trx.gross||0) }];
       if (trx.diskon) lines.push({ l:'Diskon', v:'-'+_rcRp(trx.diskon), c:t.tx });
       if (trx.biayaJml && trx.biayaJml > 0) lines.push({ l:esc(trx.biayaKet||'Biaya Tambahan'), v:'+'+_rcRp(trx.biayaJml), c:'#16A34A' });
 
       return _rcRoot('struk-root', 360,
         _rcHead({ tone, icon:'fa-receipt', title:'Struk Penjualan', sub:`<span style="font-family:'JetBrains Mono',Tahoma,monospace">${esc(trx.id)}</span> · ${esc(fmtDate(trx.tgl))} · ${timeStr}` }) +
-        _rcStats([{ l:'Total', v:_rcRp(trx.nett||0) }, { l:'Qty', v: totalQty ? totalQty+' pcs' : '-' }, { l:'Status', v:stLabel }], tone) +
+        _rcStats([{ l:'Total', v:_rcRp(trx.nett||0) }, { l:'Qty', v: totalQty ? totalQty+' pcs' : '-' }, { l:'Status', v:_multiPay ? 'Campuran' : stLabel }], tone) +
         _rcBody(
           _rcInfo([{ l:'Pelanggan', v:esc(trx.customer||'-') }, { l:'Sales', v:esc(trx.sales||'—'), c:t.tx, right:true }], tone) +
           _rcSec({ tone, title:'<i class="fas fa-basket-shopping" style="color:'+t.a1+';margin-right:5px"></i>Item Pembelian', badge: items.length ? items.length+' item' : '', rows }) +
@@ -3441,21 +3458,84 @@
         document.head.appendChild(sc);
       });
     }
+    // [v138] Pembantu umum kirim file (gambar/PDF) lewat menu bagikan HP, dengan dialog cadangan bila ditolak.
+    async function _tkPngToPdfBlob(pngBlob) {
+      const J = await _loadJsPdf();
+      const bmp = await createImageBitmap(pngBlob); const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height;
+      const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bmp, 0, 0);
+      const wMm = 100, hMm = Math.max(40, wMm * cv.height / cv.width);
+      const pdf = new J({ unit: 'mm', format: [wMm, hMm], orientation: 'portrait', compress: true });
+      pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, wMm, hMm);
+      return pdf.output('blob');
+    }
+    function tkShareFile(blob, fname, title, why) {
+      const type = /\.pdf$/i.test(fname) ? 'application/pdf' : 'image/png';
+      const file = new File([blob], fname, { type });
+      const text = title || fname, can = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+      const save = () => { const a = document.createElement('a'); a.download = fname; a.href = URL.createObjectURL(blob); document.body.appendChild(a); a.click(); document.body.removeChild(a); };
+      const fallback = (msg) => {
+        window._tkShAct = async (k) => {
+          if (k === 'share') { try { await navigator.share({ files: [file], title: text, text }); Swal.close(); } catch (e) { if (!e || e.name !== 'AbortError') Swal.showValidationMessage('Gagal membuka menu kirim: ' + ((e && e.message) || e)); } }
+          else { save(); Swal.close(); }
+        };
+        Swal.fire({ title: type === 'application/pdf' ? 'PDF siap dikirim' : 'Gambar siap dikirim', showConfirmButton: false, showCloseButton: true,
+          html: '<div style="font-size:.85rem;opacity:.85;margin-bottom:10px">' + msg + '</div><div style="display:grid;gap:8px">' +
+            (can ? '<button type="button" class="btn btn-primary" style="padding:12px" onclick="_tkShAct(\'share\')">📤 Kirim (pilih WhatsApp)</button>' : '') +
+            '<button type="button" class="btn btn-outline" style="padding:12px" onclick="_tkShAct(\'save\')">💾 Simpan ke perangkat</button></div>' });
+      };
+      if (!can) return fallback('Perangkat/browser ini belum bisa mengirim file langsung. Simpan lalu kirim dari galeri/File.');
+      return navigator.share({ files: [file], title: text, text }).catch(e => { if (e && e.name === 'AbortError') return; fallback('Ketuk tombol di bawah untuk memilih aplikasi tujuan.'); });
+    }
     async function doStrukSharePdf() {
       const trx = _strKData && _strKData.trx; if (!trx) return;
       try {
         Swal.fire({ title: 'Menyiapkan PDF…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-        const c = _strukPrep(); const blob = c.blob || await c.p; const J = await _loadJsPdf();
-        const bmp = await createImageBitmap(blob); const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0);
-        const wMm = 100, hMm = Math.max(40, wMm * cv.height / cv.width);
-        const pdf = new J({ unit: 'mm', format: [wMm, hMm], orientation: 'portrait', compress: true });
-        pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, wMm, hMm);
-        const pb = pdf.output('blob'); Swal.close();
-        const file = new File([pb], 'Struk-' + (trx.id || 'trx') + '.pdf', { type: 'application/pdf' });
-        const a = document.createElement('a'); a.download = file.name; a.href = URL.createObjectURL(pb); document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 3500, icon: 'success', title: 'PDF disimpan ke perangkat.' });
+        const c = _strukPrep(); const blob = c.blob || await c.p; const pb = await _tkPngToPdfBlob(blob); Swal.close();
+        tkShareFile(pb, 'Struk-' + (trx.id || 'trx') + '.pdf', 'Struk ' + (trx.id || ''));
       } catch (e) { Swal.close(); Swal.fire('Gagal membuat PDF', (e && e.message) || '', 'error'); }
     }
+    // Kirim dari modal cetak mana pun: jalankan fungsi "do...Png" yang sudah ada, lalu alihkan hasil gambarnya ke menu kirim.
+    function tkShareModal(fn, kind) {
+      if (typeof window[fn] !== 'function') return;
+      const tok = { kind, t: Date.now() }; window._tkShare = tok;
+      setTimeout(() => { if (window._tkShare === tok) { window._tkShare = null; try { if (Swal.isLoading()) Swal.close(); } catch (e) {} } }, 25000);
+      Swal.fire({ title: 'Menyiapkan…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      window[fn]();
+    }
+    (function () {
+      const oc = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () {
+        const tok = window._tkShare;
+        if (tok && this.download && /\.png$/i.test(this.download) && /^data:image\/png/.test(this.href)) {
+          window._tkShare = null; const name = this.download, href = this.href;
+          const f = Swal.fire; Swal.fire = function (o) { if (o && o.toast) { Swal.fire = f; return; } Swal.fire = f; return f.apply(this, arguments); }; setTimeout(() => { Swal.fire = f; }, 80);
+          setTimeout(() => { try { Swal.close(); } catch (e) {} }, 100);
+          fetch(href).then(r => r.blob()).then(async b => {
+            const base = name.replace(/\.png$/i, '');
+            if (tok.kind === 'pdf') { try { b = await _tkPngToPdfBlob(b); } catch (e) { return Swal.fire('Gagal membuat PDF', (e && e.message) || 'Butuh internet untuk memuat pustaka PDF', 'error'); } tkShareFile(b, base + '.pdf', base); }
+            else tkShareFile(b, name, base);
+          });
+          return;
+        }
+        return oc.apply(this, arguments);
+      };
+      // Tambahkan kartu "Kirim Gambar" & "Kirim PDF" ke SEMUA jendela cetak (yang punya tombol Download PNG)
+      function addCards() {
+        const root = document.getElementById('strukContent'); if (!root) return;
+        root.querySelectorAll('.action-grid').forEach(g => {
+          if (g.querySelector('.tk-sc')) return;
+          const cards = [...g.querySelectorAll('.action-card')];
+          const mk = (ic, lb, on) => { const d = document.createElement('div'); d.className = 'action-card tk-sc'; d.setAttribute('onclick', on); d.innerHTML = '<div style="font-size:28px">' + ic + '</div><div style="font-size:13px;font-weight:700">' + lb + '</div>'; return d; };
+          if (cards.some(c => /doStrukShare\(/.test(c.getAttribute('onclick') || ''))) { g.appendChild(mk('📄', 'Kirim PDF', 'doStrukSharePdf()')); return; }
+          const m = cards.map(c => (c.getAttribute('onclick') || '').match(/(do\w+Png)\(\)/)).find(x => x);
+          if (!m) return;
+          g.appendChild(mk('🖼️', 'Kirim Gambar', "tkShareModal('" + m[1] + "','png')"));
+          g.appendChild(mk('📄', 'Kirim PDF', "tkShareModal('" + m[1] + "','pdf')"));
+        });
+      }
+      function boot() { const root = document.getElementById('strukContent'); if (!root) return setTimeout(boot, 800); new MutationObserver(addCards).observe(root, { childList: true }); addCards(); }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    })();
     // [NEW] Footer pesan struk WA - dipakai baik oleh "WhatsApp" (share generik)
     // maupun "Kirim ke Pelanggan" (langsung ke nomor), supaya isinya konsisten.
     // [v110] Nota WA: kalau belum dibayar (Belum Transfer / ada sisa belum bayar), sertakan nomor rekening di bagian bawah.
@@ -3484,23 +3564,28 @@
     // [NEW] Sama persis isi pesannya dengan doStrukWA() di atas, bedanya dikirim
     // LANGSUNG ke nomor WA pelanggan yang bersangkutan (tersimpan/diminta sekali),
     // bukan share generik yang masih harus cari kontak manual.
-    function doStrukWaPelanggan() {
-      if (!_strKData) return;
-      const trx = _strKData.trx, items = _strKData.items || [];
+    // [v138] Kirim struk ke pelanggan sebagai GAMBAR (bukan teks). WhatsApp tidak mengizinkan lampiran lewat tautan,
+    // jadi nomor pelanggan disalin otomatis dan Anda tinggal memilih WhatsApp di menu kirim lalu mencari kontaknya.
+    async function doStrukWaPelanggan() {
+      if (!_strKData || !_strKData.trx) return;
+      const trx = _strKData.trx;
       if (!trx.customer) return Swal.fire('Info', 'Transaksi ini tidak punya nama pelanggan.', 'info');
-      let lines = ['🧾 *STRUK TRANSAKSI*','*'+(settings.namaToko||'Tirta Kencana')+'*','━━━━━━━━━━━━━━━━━━━━━━'];
-      lines.push('No: *'+trx.id+'*'); lines.push('Tgl: '+fmtDate(trx.tgl)); lines.push('Pelanggan: *'+(trx.customer||'-')+'*');
-      if (trx.sales) lines.push('Sales: '+trx.sales);
-      lines.push('Status: *'+(_payText(trx) || (trx.status==='cod'?'COD':trx.status==='transfer'?'Transfer':trx.status==='qris'?'QRIS':'Belum Transfer'))+'*');
-      lines.push('━━━━━━━━━━━━━━━━━━━━━━');
-      items.forEach(it => { const nettPer = it.nettPer !== undefined ? it.nettPer : (it.harga||0) - (it.discRpPer||0); const sub = nettPer * (it.qty||1); lines.push('- '+it.nama+' ('+it.qty+'x Rp '+Number(it.harga).toLocaleString('id-ID')+')'); if (it.discRpPer) lines.push('  Disc: -Rp '+Number(it.discRpPer).toLocaleString('id-ID')); lines.push('  = Rp '+Number(sub).toLocaleString('id-ID')); });
-      lines.push('━━━━━━━━━━━━━━━━━━━━━━'); lines.push('Gross : Rp '+Number(trx.gross).toLocaleString('id-ID'));
-      if (trx.diskon) lines.push('Diskon: -Rp '+Number(trx.diskon).toLocaleString('id-ID'));
-      if (trx.biayaJml&&trx.biayaJml>0) lines.push((trx.biayaKet||'Biaya Tambahan')+': +Rp '+Number(trx.biayaJml).toLocaleString('id-ID'));
-      lines.push('*TOTAL : Rp '+Number(trx.nett).toLocaleString('id-ID')+'*');
-      lines = lines.concat(_waBankLines(trx));
-      lines = lines.concat(_strukWaFooterLines(trx.id));
-      kirimWaKeNomorPelanggan(trx.customer, lines.join('\n'));
+      const phone = await ensureCustomerPhone(trx.customer); if (!phone) return;
+      const wa = _normalizeWaNumber(phone), c = _strukPrep();
+      try { if (navigator.clipboard) navigator.clipboard.writeText(String(phone)); } catch (e) {}
+      const r = await Swal.fire({ title: 'Kirim struk ke ' + esc(trx.customer), showCancelButton: true, showDenyButton: true, confirmButtonText: '📤 Kirim gambar', denyButtonText: '💾 Simpan & buka chat', cancelButtonText: 'Batal',
+        html: '<div style="font-size:.9rem;line-height:1.5">Nomor WA: <b>' + esc(String(phone)) + '</b><br><span style="opacity:.8">(sudah disalin)</span><br><br>Di menu kirim pilih <b>WhatsApp</b>, lalu cari/tempel nomor atau nama pelanggan.</div>',
+        preConfirm: () => {
+          const blob = c && c.blob; if (!blob) { Swal.showValidationMessage('Gambar masih disiapkan, tunggu 2 detik lalu ketuk lagi'); return false; }
+          const file = _strukFile(blob, trx);
+          if (!(navigator.canShare && navigator.canShare({ files: [file] }))) { Swal.showValidationMessage('Perangkat ini belum bisa kirim file langsung. Pakai tombol "Simpan & buka chat".'); return false; }
+          return navigator.share({ files: [file], title: 'Struk ' + trx.id, text: 'Struk ' + (settings.namaToko || 'Tirta Kencana') + ' - ' + trx.id }).then(() => true).catch(e => { if (e && e.name === 'AbortError') return false; Swal.showValidationMessage('Gagal membuka menu kirim: ' + ((e && e.message) || e)); return false; });
+        } });
+      if (r.isDenied) {
+        try { const blob = (c && c.blob) || await c.p; _strukSave(blob, trx); } catch (e) {}
+        window.open('https://wa.me/' + wa, '_blank');
+        Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 5000, icon: 'info', title: 'Gambar tersimpan. Lampirkan dari galeri di chat WhatsApp.' });
+      }
     }
 
     // ========== SETORAN (sama seperti sebelumnya) ==========
