@@ -11949,3 +11949,25 @@ async function tkDiagSpeed() {
     <b>Perangkat</b><br>Memori ${navigator.deviceMemory || '?'} GB · Inti CPU ${navigator.hardwareConcurrency || '?'} · Elemen halaman ${nodes}<br>Mode Ringan: ${document.body.classList.contains('tk-lite') ? 'aktif' : 'mati'} · Tulisan jelas: ${document.body.classList.contains('tk-clear') ? 'aktif' : 'mati'}
     </div>`, confirmButtonText: 'Tutup' });
 }
+
+// [v142] Kontras tinggi + Mode Ringan tampil di Pengaturan SEMUA user (sales/driver/dll), bukan hanya admin
+(function () {
+  const blok = '<div class="section-title">🔠 Tampilan &amp; Kecepatan (perangkat ini)</div>'
+    + '<div class="form-group"><label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" id="tkHcChk" onchange="tkSetHC(this.checked)" style="width:22px;height:22px;flex:0 0 22px"> Mode kontras tinggi (latar hitam, tulisan putih, tombol kuning)</label><small style="opacity:.75">Berlaku untuk HP/tablet/komputer ini saja.</small></div>'
+    + '<div class="form-group"><label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" id="tkLiteChk" onchange="tkSetLite(this.checked)" style="width:22px;height:22px;flex:0 0 22px"> Mode Ringan</label><small style="opacity:.75">Mematikan efek blur, bayangan, dan animasi supaya menu lebih cepat di HP yang kurang kencang.</small></div>';
+  const orig = window.loadPengaturanUser || (typeof loadPengaturanUser === 'function' ? loadPengaturanUser : null);
+  if (!orig) return;
+  const wrapped = function () {
+    const r = orig.apply(this, arguments);
+    try {
+      if (!document.getElementById('tkHcChk')) {
+        const t = document.querySelector('#contentArea .card .card-title');
+        if (t) t.insertAdjacentHTML('afterend', blok);
+      }
+      if (window.tkApplyText) tkApplyText();
+    } catch (e) {}
+    return r;
+  };
+  try { loadPengaturanUser = wrapped; } catch (e) {}
+  window.loadPengaturanUser = wrapped;
+})();
