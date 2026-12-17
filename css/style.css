@@ -2917,3 +2917,11 @@ body.tk-hc .tx-hero *, body.tk-hc .dx-hero *{text-shadow:none!important}
   .tx-table tbody tr{margin-bottom:0!important}
   .tx-table tbody td[colspan]{grid-column:1 / -1}
 }
+
+/* [v139] Tombol Kirim Detail Rekening di dashboard */
+.dx-rek-btn{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border:0;border-radius:18px;cursor:pointer;font:inherit;text-align:left;color:#fff;
+  background:linear-gradient(135deg,#16A34A,#25D366);box-shadow:0 8px 20px rgba(22,163,74,.28)}
+.dx-rek-btn:active{transform:scale(.985)}
+.dx-rek-ic{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex:none}
+.dx-rek-tx{flex:1;min-width:0;display:flex;flex-direction:column}.dx-rek-tx b{font-size:1rem;font-weight:800}.dx-rek-tx small{font-size:.74rem;opacity:.92}
+.dx-rek-btn > i.fa-paper-plane{font-size:1.1rem;opacity:.9}
