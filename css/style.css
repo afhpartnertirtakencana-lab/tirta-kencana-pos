@@ -1391,7 +1391,7 @@ body.light-mode .jx .jx-idpill { background:rgba(255,255,255,0.22); }
 .tx .tx-act .btn-outline { border-color:rgba(41,168,255,0.4); color:#5CC0FF; }
 
 /* HP: baris tabel jadi kartu */
-@media (max-width:1180px){
+@media (max-width:1499px){
   .tx .tw-scroll-toolbar { display:none !important; }
   .tx-table, .tx-table tbody { display:block; }
   .tx-table thead { display:none; }
@@ -1427,7 +1427,7 @@ body.light-mode .tx .tx-act .btn-outline { color:#0067B8; border-color:rgba(0,12
 }
 .tx .tx-search input { padding-left:36px !important; }
 .tx .table-wrap { padding:0 !important; margin:0 !important; }
-@media (max-width:1180px){ .tx .table-wrap { overflow:visible !important; } .tx-table { width:100%; } }
+@media (max-width:1499px){ .tx .table-wrap { overflow:visible !important; } .tx-table { width:100%; } }
 body .tx .tx-card, body.light-mode .tx .tx-card { background:transparent !important; box-shadow:none !important; border:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
 
 /* ================================================================
@@ -1942,7 +1942,7 @@ body.light-mode .pt .btn-outline { background:#FFF1F1 !important; }
 .tx .tx-act .tx-b-del { margin-left:14px; min-width:42px; padding:0 10px; background:transparent !important; border:1.5px solid rgba(239,68,68,.55) !important; color:#F87171 !important; box-shadow:none; }
 .tx .tx-act .tx-b-del:hover { background:rgba(239,68,68,.15) !important; }
 body.light-mode .tx .tx-act .tx-b-del { color:#DC2626 !important; border-color:rgba(220,38,38,.5) !important; }
-@media (max-width:1180px) {
+@media (max-width:1499px) {
   .tx-stat { grid-column:1 / -1; }
   .tx .tx-act { grid-column:1 / -1; margin-top:12px; justify-content:stretch; display:flex !important; }
   .tx .tx-act .tx-b-print, .tx .tx-act .tx-b-edit { flex:1; }
@@ -2818,7 +2818,7 @@ body.light-mode .ri-del{color:#DC2626}
 body.tk-lite *,body.tk-lite *::before,body.tk-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;transition:none!important}
 
 /* ===== [v127] Web/tablet lebar: tabel Transaksi muat layar tanpa geser ===== */
-@media (min-width:1181px){
+@media (min-width:1500px){
   .tx .table-wrap{overflow-x:visible!important}
   .tx .tw-scroll-toolbar{display:none!important}
   .tx-table{width:100%!important;table-layout:auto}
@@ -2830,7 +2830,7 @@ body.tk-lite *,body.tk-lite *::before,body.tk-lite *::after{backdrop-filter:none
   .tx .tx-tgl{white-space:normal;min-width:62px}
   .tx .tx-sel{min-width:74px!important;padding:4px 6px!important}
 }
-@media (min-width:1181px) and (max-width:1260px){
+@media (min-width:1500px) and (max-width:1560px){
   .tx-table tbody td{font-size:.74rem!important}
   .tx-table thead th{font-size:.58rem!important;letter-spacing:.2px!important}
   .tx .tx-num,.tx .tx-nett{font-size:.72rem!important}
@@ -2909,4 +2909,11 @@ body.tk-hc .tx-hero *, body.tk-hc .dx-hero *{text-shadow:none!important}
 @media (min-width:1500px){
   body.side-open .tx-split .tx-act .tx-b:not(.tx-b-del){display:none!important}
   body.side-open .tx-split .tx-act{display:flex!important;justify-content:center}
+}
+
+/* [v138] Tablet/web (761-1499px): kartu transaksi disusun beberapa kolom, tidak ada yang terpotong/digeser */
+@media (min-width:761px) and (max-width:1499px){
+  .tx-table tbody{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;align-items:start}
+  .tx-table tbody tr{margin-bottom:0!important}
+  .tx-table tbody td[colspan]{grid-column:1 / -1}
 }
