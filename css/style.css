@@ -2925,3 +2925,38 @@ body.tk-hc .tx-hero *, body.tk-hc .dx-hero *{text-shadow:none!important}
 .dx-rek-ic{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex:none}
 .dx-rek-tx{flex:1;min-width:0;display:flex;flex-direction:column}.dx-rek-tx b{font-size:1rem;font-weight:800}.dx-rek-tx small{font-size:.74rem;opacity:.92}
 .dx-rek-btn > i.fa-paper-plane{font-size:1.1rem;opacity:.9}
+
+/* ===== [v144] Kontras tinggi - versi TERANG (light-mode): latar putih, tulisan hitam pekat, aksen biru tua ===== */
+body.tk-hc.light-mode{
+  --bg:#fff; --bg2:#fff; --card:#fff; --surface:#fff; --surface2:#eef2f7; --border:#222; --text:#000; --text2:#111; --text3:#222;
+  --glass:#fff; --glass-border:#222; --kuning:#0a3d91; --biru2:#0a3d91; --teal:#0a3d91; --biru:#0a3d91; --warn:#8a4b00; --hijau:#006b2d; --merah:#b00020;
+  background:#fff !important; color:#000;
+}
+body.tk-hc.light-mode .app-container{background:#fff!important}
+body.tk-hc.light-mode .card, body.tk-hc.light-mode .tx-card, body.tk-hc.light-mode .dx-kpi, body.tk-hc.light-mode .dx-panel, body.tk-hc.light-mode .tx-stat-i, body.tk-hc.light-mode .tx-pane, body.tk-hc.light-mode .modal-content{
+  background:#fff!important;border:1.5px solid #333!important;box-shadow:none!important;color:#000!important}
+body.tk-hc.light-mode .tx-hero, body.tk-hc.light-mode .pt-hero, body.tk-hc.light-mode .dx-hero{background:#eaf1ff!important;border:2px solid #0a3d91!important;box-shadow:none!important;color:#000!important}
+body.tk-hc.light-mode .tx-hero *, body.tk-hc.light-mode .pt-hero *, body.tk-hc.light-mode .dx-hero *{color:#000!important;text-shadow:none!important}
+body.tk-hc.light-mode .menu-circle{background:#eaf1ff!important}
+body.tk-hc.light-mode .menu-circle i, body.tk-hc.light-mode .bnav-more-item i, body.tk-hc.light-mode .dx-kpi-ic i{color:#0a3d91!important}
+body.tk-hc.light-mode .header, body.tk-hc.light-mode .nav-bar, body.tk-hc.light-mode .menu-tabs-wrap{background:#fff!important;background-image:none!important}
+body.tk-hc.light-mode .header{border-bottom:2px solid #0a3d91!important}
+body.tk-hc.light-mode .header *, body.tk-hc.light-mode .nav-bar *{color:#000}
+body.tk-hc.light-mode .menu-tabs .tab, body.tk-hc.light-mode .nav-bar button{background:#eef2f7!important;color:#000!important;border:1px solid #555!important}
+body.tk-hc.light-mode .menu-tabs .tab i, body.tk-hc.light-mode .nav-bar button i{color:#0a3d91!important}
+body.tk-hc.light-mode .menu-tabs .tab.active{background:#0a3d91!important;color:#fff!important;border-color:#0a3d91!important}
+body.tk-hc.light-mode .menu-tabs .tab.active i{color:#fff!important}
+body.tk-hc.light-mode .side-brand, body.tk-hc.light-mode .brand{color:#000!important}
+body.tk-hc.light-mode .side-brand span, body.tk-hc.light-mode .brand span{color:#0a3d91!important}
+body.tk-hc.light-mode input, body.tk-hc.light-mode select, body.tk-hc.light-mode textarea, body.tk-hc.light-mode .form-control{background:#fff!important;color:#000!important;border:1.5px solid #333!important}
+body.tk-hc.light-mode input:focus, body.tk-hc.light-mode select:focus, body.tk-hc.light-mode textarea:focus{border-color:#0a3d91!important;outline:2px solid #0a3d91!important}
+body.tk-hc.light-mode .btn-primary, body.tk-hc.light-mode .tx-b-print{background:#0a3d91!important;color:#fff!important;border:0!important;font-weight:800!important}
+body.tk-hc.light-mode .btn-outline, body.tk-hc.light-mode .tx-b-edit{background:#fff!important;color:#0a3d91!important;border:1.5px solid #0a3d91!important}
+body.tk-hc.light-mode .bottom-nav-mobile{background:#fff!important;border-top:2px solid #0a3d91!important}
+body.tk-hc.light-mode .bnav-item, body.tk-hc.light-mode .bnav-item i{color:#000!important}
+body.tk-hc.light-mode .bnav-item.active, body.tk-hc.light-mode .bnav-item.active i{color:#0a3d91!important}
+body.tk-hc.light-mode table th{background:#e3ebf7!important;color:#000!important;border-bottom:2px solid #333!important}
+body.tk-hc.light-mode table td{color:#000!important;border-bottom:1px solid #999!important}
+body.tk-hc.light-mode .swal2-popup{background:#fff!important;color:#000!important;border:2px solid #333!important}
+body.tk-hc.light-mode .swal2-title, body.tk-hc.light-mode .swal2-html-container{color:#000!important}
+body.tk-hc.light-mode a{color:#0a3d91}
