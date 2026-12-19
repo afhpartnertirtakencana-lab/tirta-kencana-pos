@@ -1300,10 +1300,7 @@
     }
 
     let _syncCountdown = 0;
-    function updateSyncCountdown() {
-      const el = document.getElementById('syncStatus');
-      if (el) el.textContent = '🔄 Manual';
-    }
+    /* [v145] updateSyncCountdown dihapus (tidak terpakai) */
 
     // [FIX] syncFromGAS dengan error handling lebih baik
     async function syncFromGAS() {
@@ -2370,14 +2367,7 @@
       var r = parseInt(h.slice(1,3),16), g = parseInt(h.slice(3,5),16), b = parseInt(h.slice(5,7),16);
       return ' style="--ic:' + h + ';--icbg:rgba(' + r + ',' + g + ',' + b + ',0.16);--icbd:rgba(' + r + ',' + g + ',' + b + ',0.38)"';
     }
-    function menuItem(page, label, icon) {
-      return `
-        <div class="menu-circle-item"${_tkIcStyle(page)} onclick="navigateTo('${page}')">
-          <div class="menu-circle"><i class="fas ${icon}"></i></div>
-          <div class="menu-circle-label">${label}</div>
-        </div>
-      `;
-    }
+    /* [v145] menuItem dihapus (tidak terpakai) */
 
     // ========== [NEW] PERINTAH SUARA - Menu Jual ==========
     // PENTING (transparansi ke pengguna, bukan cuma komentar kode): ini BUKAN
@@ -3020,7 +3010,7 @@
       recalcTotals();
     }
 
-    function fillRowBySku(row, sku) { const p = products.find(x => String(x.sku).toLowerCase() === sku.toLowerCase()); if (!p) return; row.querySelector('[data-field="sku"]').value = p.sku; row.querySelector('[data-field="harga"]').value = p.jual || p.harga || 0; const namaInput = row.querySelector('[data-field="nama"]'); if (namaInput) namaInput.value = p.nama; try { _dpApplyRow(row); } catch(e) {} recalcTotals(); }
+    /* [v145] fillRowBySku dihapus (tidak terpakai) */
     function getItems() { const rows = document.querySelectorAll('#itemsContainer .cart-item-row'); const items = []; rows.forEach(row => { const sku = row.querySelector('[data-field="sku"]')?.value.trim() || ''; const qty = parseInt(row.querySelector('[data-field="qty"]')?.value) || 1; const harga = parseFloat(row.querySelector('[data-field="harga"]')?.value) || 0; const disc = parseFloat(row.querySelector('[data-field="disc"]')?.value) || 0; const p = products.find(x => x.sku === sku); const modal = p ? (p.modal || 0) : 0; const nettPer = harga - disc; if (sku || p) items.push({ sku, nama: p?.nama || sku, qty, harga, discRpPer: disc, modal, nettPer, subtotal: nettPer * qty }); }); return items; }
     function setBiayaTambahan(ket, jml) { const elKet = document.getElementById('biayaKet'); const elJml = document.getElementById('biayaJml'); if (elKet) elKet.value = ket; if (elJml) elJml.value = jml; recalcTotals(); }
     function _jxUpdateSubs() { document.querySelectorAll('#itemsContainer .cart-item-row').forEach(r => { const q = parseInt(r.querySelector('[data-field="qty"]')?.value) || 0, h = parseFloat(r.querySelector('[data-field="harga"]')?.value) || 0, d = parseFloat(r.querySelector('[data-field="disc"]')?.value) || 0; const el = r.querySelector('.jx-sub'); if (el) el.textContent = fmtRp(Math.max(0,(h - d) * q)); }); }
@@ -3816,6 +3806,16 @@
     // Menampilkan SEMUA data setoran (sync dari Google Sheets) dalam satu tabel.
     // Semua kolom bisa diedit langsung kecuali Grand Total COD, Total, dan Selisih (readonly/auto-hitung).
     async function loadRekapSetoran() {
+      // [v145] Ada data lokal -> tampil langsung, lalu sinkron di belakang layar & gambar ulang hanya kalau berubah
+      if (Array.isArray(setoranHistory) && setoranHistory.length > 0) {
+        renderRekapSetoranTable();
+        const _snap = JSON.stringify(setoranHistory);
+        try { await syncSetoranHistoryFromGAS(); } catch(e) {}
+        if (currentPage !== 'rekapsetoran') return;
+        const _a = document.activeElement;
+        if (JSON.stringify(setoranHistory) !== _snap && !(_a && /^(INPUT|TEXTAREA|SELECT)$/.test(_a.tagName) && _a.closest && _a.closest('#contentArea'))) renderRekapSetoranTable(true);
+        return;
+      }
       document.getElementById('contentArea').innerHTML = '<div class="text-center text-sm" style="padding:40px">Mengambil data setoran dari Google Sheets...</div>';
       try { await syncSetoranHistoryFromGAS(); } catch(e) {}
       renderRekapSetoranTable();
@@ -4111,7 +4111,7 @@
       return t ? '<b>' + esc(t.customer||'-') + '</b><br><span style="font-family:monospace;font-size:.78rem">' + esc(id) + '</span> · ' + esc(fmtDate(t.tgl)) + '<br>Total <b>' + fmtRp(t.nett||0) + '</b>' : 'Transaksi <b>' + esc(id) + '</b>';
     }
     async function deleteTrx(id) { const _lk = _trxLockInfo(allTrxList.find(t => t.id === id)); if (_lk) { Swal.fire({ icon:'info', title:'🔒 Tanggal Terkunci', text:_lk, confirmButtonText:'Mengerti' }); return; } const confirm = await Swal.fire(_delOpts('Hapus transaksi?', _delTrxDetail(id))); if (confirm.isConfirmed) { const trx = allTrxList.find(t => t.id === id); allTrxList = allTrxList.filter(t => t.id !== id); saveLocalData(); enqueueSync('deleteTrx', [id], 'Hapus transaksi ' + id); if (trx) logEditAction('transaksi', id, trx.customer || id, trx, null); filterTrx(); Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1500, icon: 'success', title: 'Transaksi dihapus' }); } }
-    function openStrukById(id) { const trx = allTrxList.find(t => t.id === id); if (!trx) return Swal.fire('Error','Transaksi tidak ditemukan','error'); _strKData = { trx, items: trx.items || [] }; showStrukModal(); }
+    /* [v145] openStrukById dihapus (tidak terpakai) */
 
     // ========== SCANNER ==========
     function openScanner(mode) { _scannerMode = mode; _scanResult = ''; document.getElementById('scannerResult').innerHTML = 'Memulai kamera...'; document.getElementById('btnScannerUse').disabled = true; document.getElementById('scannerModal').classList.add('show'); setTimeout(startScanner, 300); }
@@ -4385,7 +4385,7 @@
 
         <div class="pt-sec-h"><div class="pt-sec-t"><i class="fas fa-users"></i> Rekap per Customer</div><span style="display:flex;gap:6px"><button class="btn btn-sm pt-viewbtn" onclick="togglePiutangView()" title="Ganti ukuran tampilan"><i class="fas ${_ptBig?'fa-compress':'fa-expand'}"></i> ${_ptBig?'Ringkas':'Besar'}</button><button class="btn btn-sm btn-primary" onclick="cetakPiutangCustomer()"><i class="fas fa-receipt"></i> Cetak</button></span></div>
         <div class="card tx-card" style="padding:0;overflow:hidden"><div class="table-wrap"><table class="tx-table pt-table"><thead><tr><th>Customer</th><th style="text-align:right">Jml Trx</th><th style="text-align:right">Total</th><th>Terlama</th><th>Aksi</th></tr></thead><tbody>
-          ${custRows.length ? custRows.map(r=>{const ag=agingLabel(r.oldest);const _ci=custRows.indexOf(r);return`<tr class="tx-row pt-row" style="cursor:pointer" onclick="showPiutangCustDetail(${_ci},false)"><td data-label="Customer" class="pt-name">${esc(r.customer)} <i class="fas fa-chevron-right" style="font-size:.7em;opacity:.55"></i></td><td data-label="Jml Trx" class="pt-cnt">${r.count} transaksi</td><td data-label="Total" class="pt-total">${fmtRp(r.total)}</td><td data-label="Terlama" class="pt-age"><span style="color:${_agCol[ag.cls]||'#D97706'};font-weight:800">${ag.label}</span></td><td data-label="" class="pt-act"><button class="btn btn-sm btn-primary" onclick="event.stopPropagation();tagihWaIdx(${_ci})">💬 Tagih WA</button></td></tr>`;}).join('') : '<tr><td colspan="5" class="text-center text-sm" style="padding:28px">Tidak ada piutang 🎉</td></tr>'}
+          ${custRows.length ? custRows.slice(0,120).map((r,_ci)=>{const ag=agingLabel(r.oldest);return`<tr class="tx-row pt-row" style="cursor:pointer" onclick="showPiutangCustDetail(${_ci},false)"><td data-label="Customer" class="pt-name">${esc(r.customer)} <i class="fas fa-chevron-right" style="font-size:.7em;opacity:.55"></i></td><td data-label="Jml Trx" class="pt-cnt">${r.count} transaksi</td><td data-label="Total" class="pt-total">${fmtRp(r.total)}</td><td data-label="Terlama" class="pt-age"><span style="color:${_agCol[ag.cls]||'#D97706'};font-weight:800">${ag.label}</span></td><td data-label="" class="pt-act"><button class="btn btn-sm btn-primary" onclick="event.stopPropagation();tagihWaIdx(${_ci})">💬 Tagih WA</button></td></tr>`;}).join('') : '<tr><td colspan="5" class="text-center text-sm" style="padding:28px">Tidak ada piutang 🎉</td></tr>'}${custRows.length>120?'<tr><td colspan="5" class="text-center text-sm" style="padding:12px"><button class="btn btn-sm btn-outline" onclick="ptMoreCust(this)">Tampilkan semua ('+custRows.length+' customer)</button></td></tr>':''}
         </tbody></table></div></div>
 
         <div class="pt-sec-h"><div class="pt-sec-t"><i class="fas fa-list"></i> Detail Transaksi Belum Bayar</div><button class="btn btn-sm btn-primary" onclick="cetakPiutangDetail()"><i class="fas fa-receipt"></i> Cetak</button></div>
@@ -4394,6 +4394,7 @@
           <tbody id="piutangTbody"></tbody></table></div></div>
       </div>`;
 
+      window._ptLim = 100;
       window._piutangData = piutang;
       window._piutangCustRows = custRows;
       window._piutangAgingLabel = agingLabel;
@@ -4529,13 +4530,16 @@
       _waOpen(lines);
     }
 
+    function ptMoreTrx() { window._ptLim = (window._ptLim || 100) + 200; filterPiutangTable(); }
+    function ptMoreCust(btn) { const rows = window._piutangCustRows || []; const tr = btn.closest('tr'); const tb = tr.parentNode; const ag = window._piutangAgingLabel; const col = { hijau:'#16A34A', kuning:'#D97706', orange:'#EA580C', merah:'#DC2626' }; let h = ''; for (let i = 120; i < rows.length; i++) { const r = rows[i], a = ag(r.oldest); h += '<tr class="tx-row pt-row" style="cursor:pointer" onclick="showPiutangCustDetail(' + i + ',false)"><td data-label="Customer" class="pt-name">' + esc(r.customer) + ' <i class="fas fa-chevron-right" style="font-size:.7em;opacity:.55"></i></td><td data-label="Jml Trx" class="pt-cnt">' + r.count + ' transaksi</td><td data-label="Total" class="pt-total">' + fmtRp(r.total) + '</td><td data-label="Terlama" class="pt-age"><span style="color:' + (col[a.cls] || '#D97706') + ';font-weight:800">' + a.label + '</span></td><td data-label="" class="pt-act"><button class="btn btn-sm btn-primary" onclick="event.stopPropagation();tagihWaIdx(' + i + ')">💬 Tagih WA</button></td></tr>'; } tr.remove(); tb.insertAdjacentHTML('beforeend', h); }
     function filterPiutangTable() {
       const sf = document.getElementById('piutangSales')?.value||'';
       const rows = (window._piutangData||[]).filter(t=>!sf||(t.sales||'').toLowerCase()===sf.toLowerCase());
       const today = localDateStr();
       function agingLabel(tgl) { const diff=Math.floor((new Date(today)-new Date(tgl))/(1000*60*60*24)); if(diff===0)return{label:'Hari ini',color:'#16A34A'}; if(diff<=7)return{label:`${diff} hari`,color:'#D97706'}; if(diff<=30)return{label:`${diff} hari`,color:'#EA580C'}; return{label:`${diff} hari ⚠️`,color:'#DC2626'}; }
       const tbody = document.getElementById('piutangTbody');
-      if (tbody) tbody.innerHTML = rows.length ? rows.map(t=>{const ag=agingLabel(t.tgl||'');const _id=String(t.id).replace(/'/g,"\\'");return`<tr class="tx-row pt-row"><td data-label="Tgl" class="pt-tgl">${fmtDate(t.tgl)}</td><td data-label="Customer" class="pt-cust">${esc(t.customer)}</td><td data-label="Sales" class="pt-sales">${esc(t.sales||'-')}</td><td data-label="Sisa" class="pt-nett">${_nettCell(t)}</td><td data-label="Aging" class="pt-age"><span style="color:${ag.color};font-weight:800">${ag.label}</span></td><td data-label="" class="pt-act"><button class="btn btn-sm btn-outline" onclick="cetakUlangStruk('${_id}')">🧾 Cetak</button><button class="btn btn-sm btn-outline" onclick="cicilUI('${_id}')">💸 Cicil</button>${_cicPaid(t.id)>0?`<button class="btn btn-sm btn-outline" title="Riwayat cicilan" onclick="cicilRiwayatUI('${_id}')">📜</button>`:''}<button class="btn btn-sm btn-primary" onclick="tandaiLunas('${_id}')">✅ Lunas</button></td></tr>`;}).join('') : '<tr><td colspan="6" class="text-center text-sm" style="padding:28px">Tidak ada transaksi</td></tr>';
+      const _lim = window._ptLim || 100;
+      if (tbody) tbody.innerHTML = (rows.length ? rows.slice(0,_lim).map(t=>{const ag=agingLabel(t.tgl||'');const _id=String(t.id).replace(/'/g,"\\'");return`<tr class="tx-row pt-row"><td data-label="Tgl" class="pt-tgl">${fmtDate(t.tgl)}</td><td data-label="Customer" class="pt-cust">${esc(t.customer)}</td><td data-label="Sales" class="pt-sales">${esc(t.sales||'-')}</td><td data-label="Sisa" class="pt-nett">${_nettCell(t)}</td><td data-label="Aging" class="pt-age"><span style="color:${ag.color};font-weight:800">${ag.label}</span></td><td data-label="" class="pt-act"><button class="btn btn-sm btn-outline" onclick="cetakUlangStruk('${_id}')">🧾 Cetak</button><button class="btn btn-sm btn-outline" onclick="cicilUI('${_id}')">💸 Cicil</button>${_cicPaid(t.id)>0?`<button class="btn btn-sm btn-outline" title="Riwayat cicilan" onclick="cicilRiwayatUI('${_id}')">📜</button>`:''}<button class="btn btn-sm btn-primary" onclick="tandaiLunas('${_id}')">✅ Lunas</button></td></tr>`;}).join('') : '<tr><td colspan="6" class="text-center text-sm" style="padding:28px">Tidak ada transaksi</td></tr>') + (rows.length>_lim?'<tr><td colspan="6" class="text-center text-sm" style="padding:12px"><button class="btn btn-sm btn-outline" onclick="ptMoreTrx()">Tampilkan lebih banyak ('+(rows.length-_lim)+' lagi)</button></td></tr>':'');
     }
 
     function _selectClayPay(el, val) {
@@ -6525,15 +6529,7 @@
       showFotoBukti(refId, judulEl);
     }
 
-    function fotoInputHtml(refId, jenis) {
-      return `<div style="display:flex;gap:6px;align-items:center;margin-top:8px">
-        <label style="cursor:pointer;display:flex;align-items:center;gap:5px;background:var(--biru-muda);color:var(--biru);padding:5px 12px;border-radius:8px;font-size:0.72rem;font-weight:700">
-          📸 Upload Foto Bukti
-          <input type="file" accept="image/*" capture="environment" style="display:none" onchange="uploadFotoBukti('${refId}','${jenis}',this)">
-        </label>
-        <button class="btn btn-sm btn-ghost" style="font-size:0.7rem" onclick="showFotoBukti('${refId}','${refId}')">🖼 Lihat Foto</button>
-      </div>`;
-    }
+    /* [v145] fotoInputHtml dihapus (tidak terpakai) */
 
     // ========== REKAP ==========
     let _rekapJenis = 'penjualan_per_sales';
@@ -7034,28 +7030,7 @@
     // [v32] kelompokkan baris per driver (urutan kemunculan) + subtotal
     function _riGroup(rows, val) { const m = new Map(); (rows || []).forEach(r => { const k = r.driver || '-'; if (!m.has(k)) m.set(k, { driver: k, rows: [], sum: 0 }); const g = m.get(k); g.rows.push(r); g.sum += Number(val(r)) || 0; }); return Array.from(m.values()); }
     // Tabel detail input barang dengan edit qty dan status (mirip dengan di halaman Input Barang)
-    function buildStockDetailTableEditable(filteredList) {
-      if (!filteredList.length) return '<div class="card"><p class="text-sm text-center">Tidak ada data input barang untuk tanggal ini.</p></div>';
-      let rows = filteredList.map(s => {
-        const disc = s.disc || 0;
-        const netModal = (s.hargaModal - disc) * s.qty;
-        return `<tr>
-          <td style="font-family:var(--mono);font-size:10px">${esc(s.id||'')}</td>
-          <td style="white-space:nowrap">${s.date || (s.createdAt ? (s.createdAt.length > 10 ? new Date(s.createdAt).toISOString().substring(0,10) : s.createdAt.substring(0,10)) : '-')}</td>
-          <td style="font-family:var(--mono);font-size:11px">${esc(s.sku)}</td>
-          <td>${esc(s.nama||'')}</td>
-          <td><input type="number" min="1" value="${s.qty}" style="width:60px;padding:2px 4px;font-size:11px;border:1px solid var(--border);border-radius:6px" onchange="editStockQty('${esc(s.id).replace(/'/g,"\\'")}',this.value)"></td>
-          <td>${fmtRp(disc)}</td>
-          <td>${fmtRp(s.hargaModal)}</td>
-          <td style="font-weight:700;color:var(--biru)">${fmtRp(netModal)}</td>
-          <td>${esc(s.driver||'-')}</td>
-          <td>${esc(s.rit||'-')}</td>
-          <td><select style="font-size:0.65rem;padding:2px 4px;border:1px solid var(--border);border-radius:6px;background:var(--surface)" onchange="editStockStatus('${esc(s.id).replace(/'/g,"\\'")}',this.value)"><option value="kiriman" ${s.status==='kiriman'?'selected':''}>Kiriman</option><option value="titipan" ${s.status==='titipan'?'selected':''}>Titipan</option></select></td>
-          <td style="display:flex;gap:8px;align-items:center"><button class="btn act-btn btn-primary" onclick="cetakStrukInputBarang('${esc(s.id).replace(/'/g,"\\'")}')">🧾 Cetak</button><button class="btn act-sq act-del" style="margin-left:6px" title="Hapus" aria-label="Hapus input barang" onclick="deleteStockIn('${esc(s.id).replace(/'/g,"\\'")}')">🗑</button></td>
-        </tr>`;
-      }).join('');
-      return `<div class="card mt-2"><div class="card-title"><i class="fas fa-clipboard-list"></i> Detail Input Barang</div><div class="table-wrap"><table><thead><tr><th>ID</th><th>Tanggal</th><th>SKU</th><th>Nama</th><th>Qty</th><th>Disc</th><th>Harga Modal</th><th>Net Modal</th><th>Driver</th><th>Rit</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows}</tbody></tr></div></div>`;
-    }
+    /* [v145] buildStockDetailTableEditable dihapus (tidak terpakai) */
 
     // [NEW] Struk untuk 1 baris Detail Input Barang di Rekap Input (mirip gaya buildSetoranStrukHTML yang sudah ada, tidak menyentuhnya)
     function buildStrukInputBarangHTML(s) {
@@ -7436,9 +7411,15 @@
       // (jadi semua device selalu sama). Kalau server belum ada data hari ini (belum ada
       // yang mulai cek), baru pakai pilihan SKU lokal yang tersimpan supaya user tidak
       // perlu pilih ulang SKU tiap hari.
-      el.innerHTML = `<div class="card"><p class="text-center text-sm" style="padding:40px">Memuat data...</p></div>`;
+      // [v145] Kalau device ini sudah punya pilihan SKU, tampilkan tabel LANGSUNG dari data lokal;
+      // data server tetap ditanya di belakang layar dan tabel diperbarui hanya bila ada perubahan.
+      const _fast = selectedSkus.length > 0;
+      const _snap = _fast ? JSON.stringify([selectedSkus, _loadCekStockValues(localDateStr())]) : '';
+      if (_fast) { renderCekStockTable(); }
+      else el.innerHTML = `<div class="card"><p class="text-center text-sm" style="padding:40px">Memuat data...</p></div>`;
       try {
         const fromServer = await gasCall('getCekStockByDate', [localDateStr()]);
+        if (_fast && currentPage !== 'cekstock') return;
         if (fromServer && Array.isArray(fromServer.skus) && fromServer.skus.length > 0) {
           _saveCekStockSkus(fromServer.skus);
           _saveCekStockValuesLocalOnly(localDateStr(), fromServer.values || {});
@@ -7447,6 +7428,11 @@
       } catch(e) { console.warn('Gagal ambil Cek Stock dari server:', e); }
       if (selectedSkus.length === 0) {
         renderCekStockSetup();
+      } else if (_fast) {
+        const _now = JSON.stringify([selectedSkus, _loadCekStockValues(localDateStr())]);
+        const _a = document.activeElement;
+        const _typing = _a && /^(INPUT|TEXTAREA|SELECT)$/.test(_a.tagName) && _a.closest && _a.closest('#contentArea');
+        if (_now !== _snap && !_typing) await renderCekStockTable();
       } else {
         el.innerHTML = `<div class="card"><p class="text-center text-sm" style="padding:40px">Memuat data stock...</p></div>`;
         await renderCekStockTable();
@@ -8687,12 +8673,7 @@
       enqueueSync('savePesananTitipan', [map], 'Titipan Pesanan');
     }
     let _pesananTitipanSaveTimer = null;
-    function pesananTitipanInput(sku, val) {
-      const map = _loadPesananTitipanMap();
-      if (val === '') delete map[sku]; else map[sku] = Number(val);
-      clearTimeout(_pesananTitipanSaveTimer);
-      _pesananTitipanSaveTimer = setTimeout(() => { _savePesananTitipanMap(map); }, 300);
-    }
+    /* [v145] pesananTitipanInput dihapus (tidak terpakai) */
     let _pesananOrderSaveTimer = null;
     function pesananOrderInput(sku, val) {
       window._pesananData.orderValues[sku] = val === '' ? undefined : Number(val);
@@ -11669,12 +11650,7 @@ if ('serviceWorker' in navigator) {
       WA_DIVIDER = '-'.repeat(WA_LINE_WIDTH);
     }
 
-    function _waCenter(text) {
-      text = String(text || '');
-      if (text.length >= WA_LINE_WIDTH) return text;
-      var left = Math.floor((WA_LINE_WIDTH - text.length) / 2);
-      return ' '.repeat(left) + text;
-    }
+    /* [v145] _waCenter dihapus (tidak terpakai) */
 
     // [v111] Satu pembuat teks nota WA dipakai oleh semua tombol WA struk (pilih kontak & langsung ke pelanggan).
     // Item dipecah 2 baris (nama / qty x harga = subtotal) supaya tidak ada baris yang lebih panjang dari garis.
