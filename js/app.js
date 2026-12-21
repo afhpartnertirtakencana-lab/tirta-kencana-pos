@@ -7353,7 +7353,7 @@
           <div class="flex-between" style="font-size:1.1rem;font-weight:800"><span>Total Stok Akhir</span><span id="sbTotalAkhir" style="font-family:var(--mono);color:var(--hijau,#16a34a)">${totalAkhir}</span></div>
         </div>
         <p class="text-sm" style="color:var(--text3);margin:0 0 8px;font-size:0.7rem"><i class="fas fa-circle-info"></i> Klik sel Stok Awal/Masuk/Keluar/Stok Akhir untuk edit manual — otomatis tersimpan begitu pindah/klik di luar sel.</p>
-        <div class="table-wrap"><table>
+        <div class="table-wrap fit-tbl fit-sb"><table>
           <thead><tr><th>Tanggal</th><th>SKU</th><th>Nama</th><th>Stok Awal</th><th>Masuk</th><th>Keluar</th><th>Stok Akhir</th></tr></thead>
           <tbody>${rows}</tbody>
         </table></div>
@@ -7512,7 +7512,7 @@
             <div><span style="color:#F59E0B;font-size:0.72rem">⚠️ Cek Lagi</span><div style="font-weight:800;font-size:1.1rem;color:#F59E0B">${cekLagiCount}</div></div>
             <div><span style="color:var(--text3);font-size:0.72rem">Belum Dicek</span><div style="font-weight:800;font-size:1.1rem;color:var(--text3)">${belumCount}</div></div>
           </div>
-          <div class="table-wrap"><table>
+          <div class="table-wrap fit-tbl fit-cs"><table>
             <thead><tr><th>SKU</th><th>Nama Barang</th><th style="text-align:center">Stock</th><th style="text-align:center">Cek Stock</th><th style="text-align:center">Selisih</th><th style="text-align:center">Status</th></tr></thead>
             <tbody id="cekStockTbody">
               ${rows.map(r => _renderCekStockRow(r, savedValues[r.sku])).join('')}
@@ -11946,4 +11946,25 @@ async function tkDiagSpeed() {
   };
   try { loadPengaturanUser = wrapped; } catch (e) {}
   window.loadPengaturanUser = wrapped;
+})();
+
+// [v146] Fit screen HP: tabel lebar otomatis dipadatkan (tanpa geser kiri-kanan) di SEMUA menu
+(function () {
+  function fit() {
+    if (window.innerWidth > 760) return;
+    document.querySelectorAll('#contentArea .table-wrap:not(.fit-tbl):not(.fit-auto)').forEach(function (w) {
+      var t = w.querySelector('table'); if (!t || getComputedStyle(t).display !== 'table') return;
+      if (t.scrollWidth > w.clientWidth + 2) w.classList.add('fit-auto');
+    });
+  }
+  var tm = null;
+  function later() { clearTimeout(tm); tm = setTimeout(fit, 80); }
+  function arm() {
+    var c = document.getElementById('contentArea');
+    if (!c) return setTimeout(arm, 500);
+    new MutationObserver(later).observe(c, { childList: true, subtree: true });
+    window.addEventListener('resize', later);
+    later();
+  }
+  arm();
 })();
