@@ -2960,3 +2960,46 @@ body.tk-hc.light-mode table td{color:#000!important;border-bottom:1px solid #999
 body.tk-hc.light-mode .swal2-popup{background:#fff!important;color:#000!important;border:2px solid #333!important}
 body.tk-hc.light-mode .swal2-title, body.tk-hc.light-mode .swal2-html-container{color:#000!important}
 body.tk-hc.light-mode a{color:#0a3d91}
+
+/* ===== [v146] Fit screen HP: Stock Barang & Cek Stock tanpa geser; ikon toolbar mode terang polos ===== */
+@media (max-width:760px){
+  .fit-tbl.table-wrap{overflow:visible!important;padding:0!important}
+  .fit-tbl table{width:100%!important;min-width:0!important;table-layout:fixed;border-collapse:collapse}
+  .fit-tbl th,.fit-tbl td{padding:7px 3px!important;font-size:.78rem!important;white-space:normal!important;overflow-wrap:anywhere;word-break:normal;vertical-align:middle;line-height:1.25}
+  .fit-tbl th{font-size:.56rem!important;letter-spacing:0!important;overflow-wrap:normal!important;word-break:keep-all!important;padding:7px 1px!important}
+  .fit-tbl td:first-child,.fit-sb td:nth-child(2){font-size:.7rem!important;overflow-wrap:anywhere}
+  .fit-tbl input{width:100%!important;min-width:0!important;box-sizing:border-box;padding:6px 1px!important;font-size:.85rem!important;text-align:center}
+  /* Cek Stock: SKU | Nama | Stock | Cek | Selisih | Status */
+  .fit-cs th:nth-child(1),.fit-cs td:nth-child(1){width:15%}
+  .fit-cs th:nth-child(2),.fit-cs td:nth-child(2){width:23%}
+  .fit-cs th:nth-child(3),.fit-cs td:nth-child(3){width:12%}
+  .fit-cs th:nth-child(4),.fit-cs td:nth-child(4){width:19%}
+  .fit-cs th:nth-child(5),.fit-cs td:nth-child(5){width:14%}
+  .fit-cs th:nth-child(6),.fit-cs td:nth-child(6){width:18%}
+  /* Stock Barang: kolom Tanggal disembunyikan (tanggal sudah dipilih di atas) */
+  .fit-sb th:nth-child(1),.fit-sb td:nth-child(1){display:none}
+  .fit-sb th:nth-child(2),.fit-sb td:nth-child(2){width:17%}
+  .fit-sb th:nth-child(3),.fit-sb td:nth-child(3){width:27%}
+  .fit-sb th:nth-child(4),.fit-sb td:nth-child(4),.fit-sb th:nth-child(5),.fit-sb td:nth-child(5),.fit-sb th:nth-child(6),.fit-sb td:nth-child(6),.fit-sb th:nth-child(7),.fit-sb td:nth-child(7){width:14%}
+}
+/* kartu/kotak umum: teks panjang tidak terpotong */
+#contentArea .card-title{flex-wrap:wrap}
+#contentArea .flex-between{gap:8px}
+#contentArea .flex-between>*{min-width:0;overflow-wrap:anywhere}
+#contentArea .flex-row>*{min-width:0}
+/* Mode terang: ikon toolbar atas polos (tanpa latar abu & garis) */
+body.light-mode .menu-row .nav-bar button, body.light-mode .menu-row .btn-refresh, body.light-mode .menu-row .btn-darkmode, body.light-mode .menu-row .btn-install, body.light-mode .menu-row .btn-logout,
+body.light-mode .nav-bar .btn-refresh, body.light-mode .nav-bar .btn-darkmode, body.light-mode .nav-bar .btn-install, body.light-mode .nav-bar .btn-logout{
+  background:transparent!important;background-image:none!important;border:0!important;outline:0!important;box-shadow:none!important}
+body.tk-hc.light-mode .menu-row .nav-bar button, body.tk-hc.light-mode .menu-row .btn-refresh, body.tk-hc.light-mode .menu-row .btn-darkmode, body.tk-hc.light-mode .menu-row .btn-install, body.tk-hc.light-mode .menu-row .btn-logout{
+  background:transparent!important;border:0!important;box-shadow:none!important}
+
+/* [v146] tabel lebar otomatis dipadatkan di HP supaya muat tanpa digeser (kelas fit-auto dipasang oleh tkFitTables) */
+@media (max-width:760px){
+  .table-wrap.fit-auto{overflow-x:visible!important;padding:0!important}
+  .table-wrap.fit-auto table{width:100%!important;min-width:0!important}
+  .table-wrap.fit-auto th,.table-wrap.fit-auto td{padding:6px 3px!important;font-size:.72rem!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.25}
+  .table-wrap.fit-auto th{font-size:.58rem!important;letter-spacing:0!important;overflow-wrap:normal;word-break:keep-all}
+  .table-wrap.fit-auto input,.table-wrap.fit-auto select{min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box;padding:5px 2px!important;font-size:.78rem!important}
+  .table-wrap.fit-auto .btn{padding:5px 6px!important;font-size:.7rem!important}
+}
