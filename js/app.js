@@ -80,12 +80,41 @@
     function _rcKey(fn, args) { return fn + '|' + JSON.stringify(args || []); }
     function _rcClear() { _rcGen++; _RC = {}; _RCP = {}; }
     function _rcPeek(fn, args) { const c = _RC[_rcKey(fn, args)]; return c ? JSON.parse(c.v) : null; }
+    // [v147] PENJAGA ISIAN: jangan pernah gambar-ulang halaman otomatis (sinkron/perangkat lain) saat Anda sedang mengisi form.
+    // Kalau sedang mengetik / ada form (modal) terbuka / ada isian yang belum disimpan -> penyegaran DITUNDA, dijalankan otomatis begitu selesai.
+    let _tkTyped = 0, _tkPendFn = null, _tkPendTm = null, _tkPendPage = '';
+    document.addEventListener('input', function (e) { var t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) _tkTyped = Date.now(); }, true);
+    function _tkDirty() {
+      try {
+        var els = document.querySelectorAll('#contentArea input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=file]), #contentArea textarea');
+        for (var i = 0; i < els.length; i++) { var e = els[i]; if (e.offsetParent && e.value && e.value !== e.defaultValue && !/search|cari|filter/i.test(e.id + ' ' + (e.placeholder || ''))) return true; }
+      } catch (e) {}
+      return false;
+    }
+    function _tkBusy() {
+      try {
+        if (typeof Swal !== 'undefined' && Swal.isVisible && Swal.isVisible()) return true;
+        if (document.querySelector('.modal-overlay.show')) return true;
+        var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button' && a.type !== 'checkbox' && a.type !== 'radio') return true;
+        if (Date.now() - _tkTyped < 30000) return true;
+        if (_tkDirty()) return true;
+      } catch (e) {}
+      return false;
+    }
+    function _tkSafeRender(fn) {
+      if (!_tkBusy()) { fn(); return; }
+      _tkPendFn = fn; _tkPendPage = currentPage;
+      if (_tkPendTm) return;
+      _tkPendTm = setInterval(function () {
+        if (currentPage !== _tkPendPage) { clearInterval(_tkPendTm); _tkPendTm = null; _tkPendFn = null; return; }   // pindah menu -> menu itu sudah digambar sendiri
+        if (_tkBusy()) return;
+        clearInterval(_tkPendTm); _tkPendTm = null; var f = _tkPendFn; _tkPendFn = null; try { if (f) f(); } catch (e) {}
+      }, 3000);
+    }
     function _rcNotify(page) {
       try {
         if (!page || currentPage !== page) return;
-        if (typeof Swal !== 'undefined' && Swal.isVisible && Swal.isVisible()) return;
-        const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest && a.closest('#contentArea')) return;
-        renderContent();
+        _tkSafeRender(function () { if (currentPage === page) renderContent(); });
       } catch (e) {}
     }
     function _rcFetch(key, fn, args, retry, cfg, bg) {
@@ -163,8 +192,7 @@
     }
     function _rcNotifyAny() {
       try {
-        if (typeof Swal !== 'undefined' && Swal.isVisible && Swal.isVisible()) return;
-        const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest && a.closest('#contentArea')) return;
+        if (_tkBusy()) { _tkSafeRender(_rcNotifyAny); return; }
         const pg = currentPage, ca = document.getElementById('contentArea');
         if (_SOFT_REPORT.indexOf(pg) >= 0) {
           if (_reportShown(pg) && Date.now() - _lastHint > 60000 && typeof Swal !== 'undefined') {
@@ -1406,7 +1434,7 @@
         saveLocalData();
         localStorage.setItem('tirtaLastSyncOK', String(Date.now())); // [NEW] dipakai Dashboard Kesehatan Sync
         localStorage.removeItem('tirtaLastSyncError');
-        if (currentPage === 'dashboard' || currentPage === 'transaksi' || currentPage === 'produk' || currentPage === 'gudang') renderContent();
+        if (currentPage === 'dashboard' || currentPage === 'transaksi' || currentPage === 'produk' || currentPage === 'gudang') _tkSafeRender(function () { renderContent(); });
       } catch (e) {
         console.warn('Gagal sinkron:', e);
         localStorage.setItem('tirtaLastSyncError', JSON.stringify({ time: Date.now(), message: e.message || 'Gagal terhubung' })); // [NEW]
