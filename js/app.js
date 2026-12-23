@@ -12008,10 +12008,13 @@ async function tkDiagSpeed() {
   // ---------- 1. Tombol kembali ke atas ----------
   var topBtn = null, lastScroller = null, scTm = null;
   function scrollPos() { var ca = $('contentArea'); return Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, ca ? ca.scrollTop : 0, lastScroller ? lastScroller.scrollTop : 0); }
+  var hideTm = null;
   function updTop() {
     scTm = null; if (!topBtn) return;
     var show = scrollPos() > 600 && loggedIn() && !overlayOpen();
     topBtn.classList.toggle('show', show);
+    clearTimeout(hideTm);
+    if (show) hideTm = setTimeout(function () { topBtn.classList.remove('show'); }, 2500);   // hilang sendiri kalau tidak menggulir, supaya tidak menutupi tombol lain
   }
   function mkTop() {
     topBtn = document.createElement('button'); topBtn.id = 'tkTopBtn'; topBtn.type = 'button';
@@ -12024,9 +12027,9 @@ async function tkDiagSpeed() {
     document.body.appendChild(topBtn);
     document.addEventListener('scroll', function (e) {
       var t = e.target; if (t && t.nodeType === 1 && t.scrollTop > 100) lastScroller = t;
-      if (!scTm) scTm = setTimeout(updTop, 120);
+      if (!scTm) scTm = setTimeout(updTop, 100);
     }, true);
-    setInterval(function () { if (topBtn.classList.contains('show') && (overlayOpen() || !loggedIn())) updTop(); }, 800);
+    setInterval(function () { if (topBtn.classList.contains('show') && (overlayOpen() || !loggedIn())) topBtn.classList.remove('show'); }, 500);
   }
 
   // ---------- 2. Draf otomatis ----------
@@ -12162,7 +12165,7 @@ async function tkDiagSpeed() {
   function mkBar() {
     bar = document.createElement('div'); bar.id = 'tkNetBar';
     bar.innerHTML = '<span id="tkNetTxt"></span><button type="button" id="tkNetBtn">Kirim sekarang</button>';
-    document.body.appendChild(bar);
+    var host = $('mainApp'); if (host) host.insertBefore(bar, host.firstChild); else document.body.appendChild(bar);   // di dalam alur halaman (bukan melayang) -> tidak menimpa apa pun
     bar.querySelector('button').addEventListener('click', function () {
       try { _syncQueue.forEach(function (q) { q.attempts = 0; }); _saveSyncQueueState(); processSyncQueue(); } catch (e) {}
     });
@@ -12172,10 +12175,10 @@ async function tkDiagSpeed() {
     if (!bar) return;
     var n = 0; try { n = _syncQueue.length; } catch (e) {}
     var off = navigator.onLine === false;
-    if (!loggedIn() || (!off && n === 0)) { bar.classList.remove('show'); document.body.classList.remove('tk-netbar'); return; }
+    if (!loggedIn() || (!off && n === 0)) { bar.classList.remove('show'); return; }
     $('tkNetTxt').textContent = off ? '📴 Offline' + (n ? ' · ' + n + ' transaksi menunggu dikirim' : ' · data tersimpan di HP ini') : '⏳ ' + n + ' transaksi menunggu dikirim';
     bar.querySelector('button').style.display = off || !n ? 'none' : '';
-    bar.classList.add('show'); document.body.classList.add('tk-netbar');
+    bar.classList.add('show');
   }
   window.addEventListener('online', function () { updBar(); try { processSyncQueue(); } catch (e) {} putChip(); });
   window.addEventListener('offline', function () { updBar(); putChip(); });
