@@ -11996,3 +11996,191 @@ async function tkDiagSpeed() {
   }
   arm();
 })();
+
+// ===================== [v149] Kembali ke atas · Draf otomatis · Chip "diperbarui" · Bar offline =====================
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function lite() { return document.body.classList.contains('tk-lite') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function overlayOpen() { return !!(document.querySelector('.modal-overlay.show') || document.body.classList.contains('swal2-shown')); }
+  function loggedIn() { var m = $('mainApp'); return !!(m && getComputedStyle(m).display !== 'none' && typeof currentUser !== 'undefined' && currentUser); }
+
+  // ---------- 1. Tombol kembali ke atas ----------
+  var topBtn = null, lastScroller = null, scTm = null;
+  function scrollPos() { var ca = $('contentArea'); return Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, ca ? ca.scrollTop : 0, lastScroller ? lastScroller.scrollTop : 0); }
+  function updTop() {
+    scTm = null; if (!topBtn) return;
+    var show = scrollPos() > 600 && loggedIn() && !overlayOpen();
+    topBtn.classList.toggle('show', show);
+  }
+  function mkTop() {
+    topBtn = document.createElement('button'); topBtn.id = 'tkTopBtn'; topBtn.type = 'button';
+    topBtn.setAttribute('aria-label', 'Kembali ke atas'); topBtn.innerHTML = '<i class="fas fa-arrow-up"></i><span>Atas</span>';
+    topBtn.addEventListener('click', function () {
+      var b = lite() ? 'auto' : 'smooth', ca = $('contentArea');
+      try { window.scrollTo({ top: 0, behavior: b }); } catch (e) { window.scrollTo(0, 0); }
+      [ca, lastScroller, document.documentElement].forEach(function (el) { if (el && el.scrollTop > 0) { try { el.scrollTo({ top: 0, behavior: b }); } catch (e) { el.scrollTop = 0; } } });
+    });
+    document.body.appendChild(topBtn);
+    document.addEventListener('scroll', function (e) {
+      var t = e.target; if (t && t.nodeType === 1 && t.scrollTop > 100) lastScroller = t;
+      if (!scTm) scTm = setTimeout(updTop, 120);
+    }, true);
+    setInterval(function () { if (topBtn.classList.contains('show') && (overlayOpen() || !loggedIn())) updTop(); }, 800);
+  }
+
+  // ---------- 2. Draf otomatis ----------
+  var PAGES = { penjualan: 1, inputbarang: 1, pesanan: 1, titipan: 1, produk: 1 };
+  var CARTS = {
+    penjualan: { box: 'itemsContainer', add: function () { addItemRow(); } },
+    inputbarang: { box: 'inputItemsContainer', add: function () { addItemInputRow(); } },
+    pesanan: { box: 'pesItemsContainer', add: function () { pesAddItemRow(); } }
+  };
+  var EXCL = /search|cari|filter|tgl|date|bulan|tahun|periode|^trxSplit|slideConfirm|Rw|Id$/i;
+  var touched = {}, readyPage = '', lastSnap = '', restoredAt = 0;
+  document.addEventListener('input', function (e) { var t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.closest && t.closest('#contentArea')) touched[currentPage] = true; }, true);
+  document.addEventListener('change', function (e) { var t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.closest && t.closest('#contentArea')) touched[currentPage] = true; }, true);
+  function key(pg) { return 'tirtaDraft_' + ((typeof currentUser !== 'undefined' && currentUser && currentUser.name) || '') + '_' + pg; }
+  function fieldOk(el, pg) {
+    if (!el.id || /^(hidden|button|submit|file|password|reset|image)$/.test(el.type)) return false;
+    if (pg === 'produk') return /^prod/.test(el.id);
+    if (EXCL.test(el.id)) return false;
+    var c = CARTS[pg]; if (c && el.closest('#' + c.box)) return false;
+    return true;
+  }
+  function snapshot(pg) {
+    var ca = $('contentArea'); if (!ca) return null;
+    var f = {}, real = false;
+    ca.querySelectorAll('input,select,textarea').forEach(function (el) {
+      if (!fieldOk(el, pg)) return;
+      var v = (el.type === 'checkbox' || el.type === 'radio') ? !!el.checked : el.value;
+      f[el.id] = v;
+      if (typeof v === 'string' && el.tagName !== 'SELECT' && v !== '' && v !== '0') real = true;
+    });
+    var cart = [], c = CARTS[pg];
+    if (c && $(c.box)) {
+      $(c.box).querySelectorAll(':scope > div').forEach(function (r) {
+        var o = {}, any = false;
+        r.querySelectorAll('input,select').forEach(function (el, i) { if (el.readOnly) return; var k = el.getAttribute('data-field') || el.className.split(' ')[0] || ('i' + i); o[i + ':' + k] = el.value; if (el.value !== '' && el.value !== '0') any = true; });
+        if (any) { cart.push(o); real = true; }
+      });
+    }
+    if (pg === 'produk') { var ix = $('editProdIdx'); if (ix && String(ix.value) !== '-1') return { real: false }; }
+    return { real: real, f: f, c: cart };
+  }
+  function save(pg, s) { try { localStorage.setItem(key(pg), JSON.stringify({ t: Date.now(), f: s.f, c: s.c })); } catch (e) {} }
+  function drop(pg) { try { localStorage.removeItem(key(pg)); } catch (e) {} }
+  function loadDraft(pg) { try { var d = JSON.parse(localStorage.getItem(key(pg)) || 'null'); if (d && Date.now() - d.t < 12 * 3600 * 1000) return d; drop(pg); } catch (e) {} return null; }
+  function setVal(el, v) {
+    if (!el) return;
+    if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!v; else el.value = v;
+    try { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+  }
+  function restore(pg) {
+    var d = loadDraft(pg); if (!d) return false;
+    var cur = snapshot(pg); if (!cur || cur.real) return false;     // form sudah berisi -> jangan ditimpa
+    if (pg === 'produk') { if (typeof openProdukForm === 'function') openProdukForm(-1); }
+    Object.keys(d.f || {}).forEach(function (id) { var el = $(id); if (el && fieldOk(el, pg)) setVal(el, d.f[id]); });
+    var c = CARTS[pg];
+    if (c && $(c.box) && d.c && d.c.length) {
+      $(c.box).innerHTML = '';
+      d.c.forEach(function (o) {
+        try { c.add(); } catch (e) { return; }
+        var rows = $(c.box).querySelectorAll(':scope > div'), r = rows[rows.length - 1]; if (!r) return;
+        var els = r.querySelectorAll('input,select'), arr = [];
+        els.forEach(function (el, i) { if (el.readOnly) return; arr.push([el, i + ':' + (el.getAttribute('data-field') || el.className.split(' ')[0] || ('i' + i))]); });
+        arr.forEach(function (p) { if (o[p[1]] !== undefined && o[p[1]] !== '') setVal(p[0], o[p[1]]); });
+      });
+      try { if (pg === 'penjualan') recalcTotals(); else if (pg === 'inputbarang') recalcInputTotals(); } catch (e) {}
+    }
+    touched[pg] = true; restoredAt = Date.now();
+    try {
+      Swal.fire({ toast: true, position: 'top', timer: 6000, timerProgressBar: true, icon: 'info', title: 'Draf isian dipulihkan', showConfirmButton: true, confirmButtonText: 'Buang draf' })
+        .then(function (r) { if (r && r.isConfirmed) { drop(pg); touched[pg] = false; try { renderContent(); } catch (e) {} } });
+    } catch (e) {}
+    return true;
+  }
+  var _rc = window.renderContent || renderContent;
+  var wrapRC = function () {
+    var pg = currentPage, r = _rc.apply(this, arguments);
+    readyPage = '';
+    if (PAGES[pg]) {
+      var tries = 0, iv = setInterval(function () {
+        tries++; if (currentPage !== pg) { clearInterval(iv); return; }
+        var ok = false; try { ok = restore(pg); } catch (e) {}
+        if (ok || tries >= 4) { clearInterval(iv); lastSnap = ''; readyPage = pg; }
+      }, 350);
+    }
+    return r;
+  };
+  try { renderContent = wrapRC; } catch (e) {}
+  window.renderContent = wrapRC;
+  setInterval(function () {
+    var pg = currentPage; if (!PAGES[pg] || readyPage !== pg || !touched[pg]) return;
+    var s = snapshot(pg); if (!s) return;
+    if (s.real) { var j = JSON.stringify([s.f, s.c]); if (j !== lastSnap) { lastSnap = j; save(pg, s); } }
+    else if (Date.now() - restoredAt > 4000) { drop(pg); touched[pg] = false; lastSnap = ''; }
+  }, 2500);
+  // simpan terkirim/tersimpan -> draf halaman aktif dibuang (kalau form masih terisi, detik berikutnya disimpan lagi)
+  var _gc = window.gasCall || gasCall;
+  var wrapGC = function (fn) { try { if (!/^get/.test(fn) && PAGES[currentPage]) { drop(currentPage); lastSnap = ''; } } catch (e) {} return _gc.apply(this, arguments); };
+  try { gasCall = wrapGC; } catch (e) {}
+  window.gasCall = wrapGC;
+  // ---------- 3. Peringatan sebelum menutup halaman ----------
+  window.addEventListener('beforeunload', function (e) {
+    try { var pg = currentPage; if (PAGES[pg] && touched[pg]) { var s = snapshot(pg); if (s && s.real) { e.preventDefault(); e.returnValue = ''; return ''; } } } catch (x) {}
+  });
+
+  // ---------- 4. Chip "Data diperbarui" (Dashboard & Piutang) ----------
+  function fmtAgo(ms) { var m = Math.round(ms / 60000); if (m < 1) return 'baru saja'; if (m < 60) return m + ' menit lalu'; var h = Math.floor(m / 60); return h < 24 ? h + ' jam lalu' : Math.floor(h / 24) + ' hari lalu'; }
+  function chipText() {
+    var t = parseInt(localStorage.getItem('tirtaLastSyncOK')) || 0;
+    var off = navigator.onLine === false;
+    if (!t) return { txt: '🕒 Belum pernah sinkron' + (off ? ' · offline' : ''), old: true };
+    var d = new Date(t), hh = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    return { txt: '🕒 Data diperbarui ' + hh + ' (' + fmtAgo(Date.now() - t) + ')' + (off ? ' · offline' : ''), old: off || Date.now() - t > 15 * 60000 };
+  }
+  function putChip() {
+    var ca = $('contentArea'); if (!ca || (currentPage !== 'dashboard' && currentPage !== 'piutang')) return;
+    var el = $('tkFresh');
+    if (!el) { el = document.createElement('div'); el.id = 'tkFresh'; el.className = 'tk-fresh'; el.innerHTML = '<span></span><button type="button" onclick="tkFreshRefresh(this)"><i class="fas fa-rotate"></i> Muat</button>'; ca.insertBefore(el, ca.firstChild); }
+    var c = chipText(); el.firstChild.textContent = c.txt; el.classList.toggle('old', c.old);
+  }
+  window.tkFreshRefresh = async function (b) {
+    try { if (b) b.disabled = true; await syncFromGAS(); } catch (e) {} finally { if (b) b.disabled = false; putChip(); }
+  };
+  function wrapLoader(name) {
+    var o = window[name]; if (typeof o !== 'function') { try { o = eval(name); } catch (e) { return; } }
+    var w = function () { var r = o.apply(this, arguments); try { putChip(); } catch (e) {} return r; };
+    try { eval(name + ' = w'); } catch (e) {} window[name] = w;
+  }
+  wrapLoader('loadDashboard'); wrapLoader('loadPiutang');
+  setInterval(function () { try { putChip(); } catch (e) {} }, 30000);
+
+  // ---------- 5. Bar offline / antrean ----------
+  var bar = null;
+  function mkBar() {
+    bar = document.createElement('div'); bar.id = 'tkNetBar';
+    bar.innerHTML = '<span id="tkNetTxt"></span><button type="button" id="tkNetBtn">Kirim sekarang</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('button').addEventListener('click', function () {
+      try { _syncQueue.forEach(function (q) { q.attempts = 0; }); _saveSyncQueueState(); processSyncQueue(); } catch (e) {}
+    });
+    bar.querySelector('span').addEventListener('click', function () { try { showSyncQueueDetail(); } catch (e) {} });
+  }
+  function updBar() {
+    if (!bar) return;
+    var n = 0; try { n = _syncQueue.length; } catch (e) {}
+    var off = navigator.onLine === false;
+    if (!loggedIn() || (!off && n === 0)) { bar.classList.remove('show'); document.body.classList.remove('tk-netbar'); return; }
+    $('tkNetTxt').textContent = off ? '📴 Offline' + (n ? ' · ' + n + ' transaksi menunggu dikirim' : ' · data tersimpan di HP ini') : '⏳ ' + n + ' transaksi menunggu dikirim';
+    bar.querySelector('button').style.display = off || !n ? 'none' : '';
+    bar.classList.add('show'); document.body.classList.add('tk-netbar');
+  }
+  window.addEventListener('online', function () { updBar(); try { processSyncQueue(); } catch (e) {} putChip(); });
+  window.addEventListener('offline', function () { updBar(); putChip(); });
+  setInterval(updBar, 3000);
+
+  function init() { mkTop(); mkBar(); updBar(); }
+  if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
+})();
