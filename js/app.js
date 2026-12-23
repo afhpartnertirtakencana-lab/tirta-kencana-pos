@@ -5270,7 +5270,7 @@
       const waktu = ts ? new Date(ts).toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' }).replace('.', ':') : '';
       const info = fmtDate(last.tgl) + (waktu ? ' ' + waktu : '') + ' · ' + last.id;
       const have = [...document.querySelectorAll('#itemsContainer [data-field="sku"]')].some(i => i.value.trim());
-      if (have) { const c = await Swal.fire({ title:'Ganti isi keranjang?', text:'Item yang sudah diisi akan diganti dengan pesanan terakhir ' + name + ' (' + info + ').', icon:'question', showCancelButton:true, confirmButtonText:'Ya, ganti', cancelButtonText:'Batal' }); if (!c.isConfirmed) return; }
+      if (have) { const c = await Swal.fire({ title:'Ganti isi keranjang?', text:'Item yang sudah diisi akan diganti dengan SKU & qty pesanan terakhir ' + name + ' (' + info + '). Harga memakai harga terbaru.', icon:'question', showCancelButton:true, confirmButtonText:'Ya, ganti', cancelButtonText:'Batal' }); if (!c.isConfirmed) return; }
       document.getElementById('itemsContainer').innerHTML = '';
       const missing = [];
       items.forEach(it => {
@@ -5278,12 +5278,12 @@
         const row = [...document.querySelectorAll('#itemsContainer .cart-item-row')].pop(); if (!row) return;
         if (!products.some(p => String(p.sku).toLowerCase() === String(it.sku||'').toLowerCase())) { missing.push(it.nama || it.sku); const n = row.querySelector('[data-field="nama"]'); if (n) n.value = it.nama || ''; }
         const q = row.querySelector('[data-field="qty"]'); if (q) q.value = it.qty || 1;
-        const h = row.querySelector('[data-field="harga"]'); if (h && it.harga !== undefined && it.harga !== null && it.harga !== '') h.value = it.harga;   // harga persis seperti pesanan itu
-        const d = row.querySelector('[data-field="disc"]'); if (d) d.value = it.discRpPer || '';
+        // [v148] Hanya SKU + qty yang diambil dari pesanan lama. Harga & diskon SELALU mengikuti harga terbaru
+        // (harga produk sekarang + diskon pelanggan yang berlaku sekarang) - sudah diisi otomatis oleh addItemRow().
       });
       recalcTotals();
       Swal.fire({ toast:true, position:'top-end', showConfirmButton:false, timer: missing.length ? 4500 : 2600, icon: missing.length ? 'warning' : 'success',
-        title: missing.length ? 'Dimuat dari ' + info + '. Produk tidak ada di daftar: ' + missing.join(', ') : 'Dimuat dari ' + info + ' — cek harga & qty' });
+        title: missing.length ? 'Dimuat dari ' + info + '. Produk tidak ada di daftar: ' + missing.join(', ') : 'Dimuat dari ' + info + ' — harga mengikuti harga terbaru' });
     }
     // Peringatan sebelum simpan transaksi: kredit, diskon besar, harga di bawah modal
     function trxWarnings(customer, status, items, gross, nett) {
