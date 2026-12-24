@@ -7199,8 +7199,8 @@
         <div class="card">
           <div class="card-title"><i class="fas fa-warehouse"></i> Stock Barang</div>
           <div class="flex-row mb-2" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
-            <div class="form-group col-1" style="margin:0"><label>Tanggal</label><input type="date" id="sbTgl" value="${today}"></div>
-            <div class="form-group col-1" style="margin:0">
+            <div class="form-group col-1 sb-fg" style="margin:0"><label>Tanggal</label><input type="date" id="sbTgl" value="${today}"></div>
+            <div class="form-group col-1 sb-fg" style="margin:0">
               <label>SKU</label>
               <div id="sbSkuBtn" onclick="toggleSbSkuDropdown()" style="cursor:pointer;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.8rem;display:flex;justify-content:space-between;align-items:center;gap:6px;user-select:none;">
                 <span id="sbSkuLabel">${_sbSelectedSkus.size === 0 ? 'Semua SKU' : (_sbSelectedSkus.size === 1 ? [..._sbSelectedSkus][0] : _sbSelectedSkus.size + ' SKU dipilih')}</span><i class="fas fa-chevron-down" style="font-size:0.65rem;color:var(--text3)"></i>
@@ -7214,9 +7214,9 @@
             <span style="font-size:0.7rem;color:var(--text3);font-weight:700">SINKRONISASI HARI INI SAJA:</span>
             <button class="btn btn-outline" onclick="syncStockTodayToSheets()" style="height:38px" title="Kirim data Stock Barang HARI INI saja ke Google Sheets">☁️⬆️ Sync ke Sheets (Hari Ini)</button>
             <button class="btn btn-outline" onclick="syncStockTodayFromSheets()" style="height:38px" title="Ambil data Stock Barang HARI INI saja dari Google Sheets">☁️⬇️ Sync ke Aplikasi (Hari Ini)</button>
-            <span style="font-size:0.65rem;color:var(--text3)">|</span>
+            <span class="sb-sep" style="font-size:0.65rem;color:var(--text3)">|</span>
             <button class="btn btn-ghost" onclick="syncStockBarangToSheet()" style="height:38px;font-size:0.7rem" title="Kirim SEMUA tanggal (bukan cuma hari ini) ke Google Sheets">☁️ Sync Semua Tanggal</button>
-            <span style="font-size:0.65rem;color:var(--text3)">|</span>
+            <span class="sb-sep" style="font-size:0.65rem;color:var(--text3)">|</span>
             <button class="btn btn-ghost" onclick="cleanupDuplicateStock()" style="height:38px;font-size:0.7rem;color:#EF4444" title="Bersihkan baris data yang tersimpan dobel di Google Sheets (sisa dari bug lama)">🧹 Bersihkan Data Dobel</button>
           </div>
         </div>
@@ -7338,6 +7338,19 @@
       const tgl = (document.getElementById('sbTgl')||{}).value || '';
       let filtered = _stockBarangAll;
       if (tgl) filtered = filtered.filter(d => (d.date||'').substring(0,10) === tgl);
+      // [v152] Produk yang belum punya baris Stock Barang di tanggal ini (produk baru / hari baru) tetap ditampilkan.
+      // Stok awal = stok akhir baris terakhir sebelum tanggal ini; kalau belum pernah ada = stok awal produk.
+      // Barisnya baru tersimpan ke Sheets kalau diedit/di-sync, jadi tidak mengubah data apa pun sendiri.
+      if (tgl) {
+        const _have = new Set(filtered.map(d => d.sku));
+        (products || []).forEach(pr => {
+          if (!pr || !pr.sku || _have.has(pr.sku)) return;
+          let prev = null;
+          _stockBarangAll.forEach(d => { const dd = (d.date||'').substring(0,10); if (d.sku === pr.sku && dd < tgl && (!prev || dd > (prev.date||'').substring(0,10))) prev = d; });
+          filtered.push({ date: tgl, sku: pr.sku, nama: pr.nama || '', stokAwal: prev ? (Number(prev.stokAkhir)||0) : (Number(pr.stokAwal)||0), masuk: 0, keluar: 0, stokAkhir: 0 });
+        });
+        filtered.sort((a, b) => String(a.sku).localeCompare(String(b.sku)));
+      }
       if (_sbSelectedSkus.size > 0) filtered = filtered.filter(d => _sbSelectedSkus.has(d.sku));
       // [BUGFIX] Data di Sheet MasterStock sempat tersimpan dobel (baris yang sama untuk
       // tanggal+SKU yang sama muncul lebih dari sekali) - ini gejala sisa dari bug lama di
