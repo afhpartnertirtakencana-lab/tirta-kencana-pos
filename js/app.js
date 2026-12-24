@@ -7158,7 +7158,11 @@
     // pindah menu/reload, tetap sama sampai user sengaja mengubahnya lagi.
     const SB_SKU_FILTER_KEY = 'tirtaStockBarangSkuFilter';
     function _loadSbSkuFilter() { try { return JSON.parse(localStorage.getItem(SB_SKU_FILTER_KEY) || '[]'); } catch(e) { return []; } }
-    function _saveSbSkuFilter() { localStorage.setItem(SB_SKU_FILTER_KEY, JSON.stringify([..._sbSelectedSkus])); }
+    function _saveSbSkuFilter() {
+      localStorage.setItem(SB_SKU_FILTER_KEY, JSON.stringify([..._sbSelectedSkus]));
+      // [v152] catat semua SKU yang sudah dikenal saat filter disimpan, supaya SKU BARU otomatis ikut tampil
+      try { const all = [...document.querySelectorAll('#sbSkuCheckList input[type=checkbox]')].map(c => c.value); if (all.length) localStorage.setItem(SB_SKU_FILTER_KEY + 'Known', JSON.stringify(all)); } catch(e) {}
+    }
     function toggleSbSkuDropdown() { document.getElementById('sbSkuModal').classList.add('show'); }
     function closeSbSkuModal() { document.getElementById('sbSkuModal').classList.remove('show'); updateSbSkuLabel(); }
     function _filterSbSkuList(q) {
@@ -7225,7 +7229,17 @@
         const data = await gasCall('getStockBarang', []);
         if (Array.isArray(data)) {
           _stockBarangAll = data;
-          const skus = [...new Set(data.map(d => d.sku).filter(Boolean))].sort();
+          // [v152] Daftar pilihan SKU = SKU di data stok + SEMUA produk (produk baru yang belum punya baris stok tetap bisa dipilih)
+          const _dataSkus = new Set(data.map(d => d.sku).filter(Boolean));
+          const skus = [...new Set([..._dataSkus, ...(products || []).map(p => p && p.sku).filter(Boolean)])].sort();
+          if (_sbSelectedSkus.size > 0) {
+            // filter tersimpan tidak boleh menyembunyikan SKU baru: SKU yang belum dikenal saat filter disimpan ikut dicentang
+            let known = null; try { known = JSON.parse(localStorage.getItem(SB_SKU_FILTER_KEY + 'Known') || 'null'); } catch(e) {}
+            const knownSet = new Set(Array.isArray(known) ? known : [..._dataSkus]);
+            let added = false;
+            skus.forEach(k => { if (!knownSet.has(k) && !_sbSelectedSkus.has(k)) { _sbSelectedSkus.add(k); added = true; } });
+            if (added) { try { localStorage.setItem(SB_SKU_FILTER_KEY, JSON.stringify([..._sbSelectedSkus])); localStorage.setItem(SB_SKU_FILTER_KEY + 'Known', JSON.stringify(skus)); } catch(e) {} updateSbSkuLabel(); }
+          }
           const cl = document.getElementById('sbSkuCheckList');
           if (cl) {
             cl.innerHTML = skus.map(s => `
