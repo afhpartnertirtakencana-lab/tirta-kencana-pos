@@ -3032,3 +3032,21 @@ body.tk-hc.light-mode .tk-fresh button{background:#0a3d91;color:#fff}
 #sbSkuBtn{min-height:44px;white-space:normal}
 #sbSkuLabel{white-space:normal;word-break:break-word}
 @media (max-width:700px){.sb-sep{display:none}}
+
+/* [v154] Tombol morphing loading - warna tombol asli tetap, spinner/centang pakai warna tulisan tombol */
+button.btn{transition:width .3s ease,border-radius .3s ease,opacity .2s ease}
+button.btn.tk-busy{pointer-events:none}
+button.btn.tk-load{position:relative;overflow:hidden;white-space:nowrap;box-sizing:border-box}
+button.btn.tk-load .tk-lb{display:inline-flex;align-items:center;justify-content:center;gap:inherit;transition:opacity .12s ease}
+button.btn.tk-shrink{border-radius:999px;padding-left:0;padding-right:0;min-width:0}
+button.btn.tk-shrink .tk-lb{opacity:0}
+.tk-ic{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s ease .12s}
+button.btn.tk-shrink .tk-ic{opacity:1}
+.tk-sp{width:20px;height:20px;box-sizing:border-box;border:3px solid currentColor;border-top-color:transparent;border-radius:50%;animation:tkSpin .7s linear infinite}
+.tk-ck{display:none;font-size:22px;font-weight:800;line-height:1}
+button.btn.tk-ok .tk-sp{display:none}
+button.btn.tk-ok .tk-ck{display:block}
+@keyframes tkSpin{to{transform:rotate(360deg)}}
+body.tk-lite button.btn,body.tk-lite button.btn.tk-load{transition:none}
+body.tk-lite button.btn.tk-busy{opacity:.6}
+@media (prefers-reduced-motion:reduce){button.btn,.tk-lb,.tk-ic{transition:none!important}.tk-sp{animation-duration:2s}}
