@@ -12236,3 +12236,85 @@ async function tkDiagSpeed() {
   function init() { mkTop(); mkBar(); updBar(); }
   if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
 })();
+
+// ======================================================================
+// [v154] Tombol "morphing loading": tombol aksi mengecil jadi lingkaran + spinner selama
+// menunggu server, lalu centang, lalu melebar lagi. Warna tombol TIDAK diubah (spinner & centang
+// memakai warna tulisan tombol itu sendiri). Tulisan memudar dulu sebelum mengecil (tidak terpotong).
+// Otomatis untuk semua button.btn yang memicu gasCall dalam 0,7 detik setelah diklik.
+(function () {
+  'use strict';
+  var lastBtn = null, lastT = 0, busy = new WeakMap();
+  function lite() { return document.body.classList.contains('tk-lite'); }
+  function eligible(b) {
+    if (!b || b.disabled || !b.classList.contains('btn')) return false;
+    if (b.closest('#tkNetBar,.bottom-nav-mobile,#bnavMoreSheet,.swal2-container')) return false;
+    if (b.hasAttribute('data-noload')) return false;
+    var txt = (b.textContent || '').trim();
+    return txt.length > 0 && b.offsetWidth >= 56 && b.offsetHeight <= 80;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (b && eligible(b)) { lastBtn = b; lastT = Date.now(); }
+  }, true);
+
+  function begin(b) {
+    var st = { n: 0, w: 0, shrunk: false, wrap: null, ic: null, fail: false, timer: 0, safety: 0 };
+    busy.set(b, st);
+    b.classList.add('tk-busy');                       // blok klik ganda langsung
+    st.timer = setTimeout(function () {               // morph hanya kalau prosesnya terasa (>150 ms)
+      if (!b.isConnected || lite()) return;
+      st.w = b.offsetWidth;
+      b.style.width = st.w + 'px'; void b.offsetWidth;
+      var wrap = document.createElement('span'); wrap.className = 'tk-lb';
+      while (b.firstChild) wrap.appendChild(b.firstChild);
+      var ic = document.createElement('span'); ic.className = 'tk-ic';
+      ic.innerHTML = '<span class="tk-sp"></span><span class="tk-ck">✓</span>';
+      b.appendChild(wrap); b.appendChild(ic);
+      st.wrap = wrap; st.ic = ic; b.classList.add('tk-load');
+      setTimeout(function () { if (busy.get(b) === st) { b.style.width = Math.max(34, b.offsetHeight) + 'px'; b.classList.add('tk-shrink'); st.shrunk = true; } }, 110);
+    }, 150);
+    st.safety = setTimeout(function () { finish(b, st, true); }, 90000);
+    return st;
+  }
+  function restore(b, st) {
+    if (st.wrap && st.wrap.parentNode === b) {
+      while (st.wrap.firstChild) b.insertBefore(st.wrap.firstChild, st.wrap);
+      b.removeChild(st.wrap);
+    }
+    if (st.ic && st.ic.parentNode === b) b.removeChild(st.ic);
+    b.classList.remove('tk-busy', 'tk-load', 'tk-shrink', 'tk-ok'); b.style.width = '';
+    busy.delete(b);
+  }
+  function finish(b, st, failed) {
+    clearTimeout(st.timer); clearTimeout(st.safety);
+    if (!b.isConnected || !st.wrap) { try { restore(b, st); } catch (e) { busy.delete(b); b.classList.remove('tk-busy'); } return; }
+    function expand() {
+      b.classList.remove('tk-shrink', 'tk-ok'); b.style.width = st.w + 'px';
+      setTimeout(function () { restore(b, st); }, 380);
+    }
+    var wait = st.shrunk ? 0 : 160;
+    setTimeout(function () {
+      if (failed || !st.shrunk) { b.classList.remove('tk-load'); expand(); return; }
+      b.classList.add('tk-ok');                       // spinner -> centang
+      setTimeout(expand, 650);
+    }, wait);
+  }
+  function track(b, p) {
+    var st = busy.get(b) || begin(b);
+    st.n++;
+    var done = function (failed) { if (failed) st.fail = true; if (--st.n <= 0 && busy.get(b) === st) finish(b, st, st.fail); };
+    Promise.resolve(p).then(function () { done(false); }, function () { done(true); });
+  }
+  var _gc2 = window.gasCall;
+  var wrap2 = function () {
+    var p = _gc2.apply(this, arguments);
+    try {
+      var b = lastBtn;
+      if (b && b.isConnected && Date.now() - lastT < 700 && eligible(b)) track(b, p);
+    } catch (e) {}
+    return p;
+  };
+  try { gasCall = wrap2; } catch (e) {}
+  window.gasCall = wrap2;
+})();
