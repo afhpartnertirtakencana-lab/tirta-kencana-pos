@@ -12246,6 +12246,7 @@ async function tkDiagSpeed() {
   'use strict';
   var lastBtn = null, lastT = 0, busy = new WeakMap(), lastOv = 0;
   function ovCount() { try { return document.querySelectorAll('.modal-overlay.show').length + (document.body.classList.contains('swal2-shown') ? 1 : 0); } catch (e) { return 0; } }
+  var ACTION_RE = /simpan|kirim|sync|sinkron|tampilkan|muat|bayar|proses|masuk|unggah|backup|cadangkan|cetak|print|perbarui|update|rollover|bersihkan|tambah|terapkan|setuju|selesai|lunas/i;
   function lite() { return document.body.classList.contains('tk-lite'); }
   function eligible(b) {
     if (!b || b.disabled || !b.classList.contains('btn')) return false;
@@ -12256,7 +12257,17 @@ async function tkDiagSpeed() {
   }
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('button') : null;
-    if (b && eligible(b)) { lastBtn = b; lastT = Date.now(); lastOv = ovCount(); }
+    if (b && eligible(b)) {
+      lastBtn = b; lastT = Date.now(); lastOv = ovCount();
+      // tombol aksi yang prosesnya instan/lokal tetap diberi umpan balik singkat (±0,7 dtk) supaya terasa "bekerja"
+      if (ACTION_RE.test(b.textContent || '')) setTimeout(function () {
+        try {
+          if (!b.isConnected || busy.has(b) || ovCount() > lastOv) return;
+          var st = begin(b); st.n = 1;
+          setTimeout(function () { if (busy.get(b) === st && --st.n <= 0) finish(b, st, false); }, 700);
+        } catch (er) {}
+      }, 120);
+    }
   }, true);
 
   function begin(b) {
@@ -12274,7 +12285,7 @@ async function tkDiagSpeed() {
       b.appendChild(wrap); b.appendChild(ic);
       st.wrap = wrap; st.ic = ic; b.classList.add('tk-load');
       setTimeout(function () { if (busy.get(b) === st) { b.style.width = Math.max(34, b.offsetHeight) + 'px'; b.classList.add('tk-shrink'); st.shrunk = true; } }, 110);
-    }, 150);
+    }, 80);
     st.safety = setTimeout(function () { finish(b, st, true); }, 15000);
     // kalau klik ini membuka popup/konfirmasi (menunggu jawaban orang, bukan menunggu server) -> batalkan animasi
     var ovBase = lastOv;
