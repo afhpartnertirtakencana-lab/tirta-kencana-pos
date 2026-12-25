@@ -12244,7 +12244,8 @@ async function tkDiagSpeed() {
 // Otomatis untuk semua button.btn yang memicu gasCall dalam 0,7 detik setelah diklik.
 (function () {
   'use strict';
-  var lastBtn = null, lastT = 0, busy = new WeakMap();
+  var lastBtn = null, lastT = 0, busy = new WeakMap(), lastOv = 0;
+  function ovCount() { try { return document.querySelectorAll('.modal-overlay.show').length + (document.body.classList.contains('swal2-shown') ? 1 : 0); } catch (e) { return 0; } }
   function lite() { return document.body.classList.contains('tk-lite'); }
   function eligible(b) {
     if (!b || b.disabled || !b.classList.contains('btn')) return false;
@@ -12255,7 +12256,7 @@ async function tkDiagSpeed() {
   }
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('button') : null;
-    if (b && eligible(b)) { lastBtn = b; lastT = Date.now(); }
+    if (b && eligible(b)) { lastBtn = b; lastT = Date.now(); lastOv = ovCount(); }
   }, true);
 
   function begin(b) {
@@ -12274,7 +12275,13 @@ async function tkDiagSpeed() {
       st.wrap = wrap; st.ic = ic; b.classList.add('tk-load');
       setTimeout(function () { if (busy.get(b) === st) { b.style.width = Math.max(34, b.offsetHeight) + 'px'; b.classList.add('tk-shrink'); st.shrunk = true; } }, 110);
     }, 150);
-    st.safety = setTimeout(function () { finish(b, st, true); }, 90000);
+    st.safety = setTimeout(function () { finish(b, st, true); }, 15000);
+    // kalau klik ini membuka popup/konfirmasi (menunggu jawaban orang, bukan menunggu server) -> batalkan animasi
+    var ovBase = lastOv;
+    st.ovIv = setInterval(function () {
+      if (!b.isConnected || busy.get(b) !== st) { clearInterval(st.ovIv); return; }
+      if (ovCount() > ovBase) { clearInterval(st.ovIv); st.n = 0; finish(b, st, true); }
+    }, 100);
     return st;
   }
   function restore(b, st) {
@@ -12287,7 +12294,8 @@ async function tkDiagSpeed() {
     busy.delete(b);
   }
   function finish(b, st, failed) {
-    clearTimeout(st.timer); clearTimeout(st.safety);
+    if (st.fin) return; st.fin = true;
+    clearTimeout(st.timer); clearTimeout(st.safety); clearInterval(st.ovIv);
     if (!b.isConnected || !st.wrap) { try { restore(b, st); } catch (e) { busy.delete(b); b.classList.remove('tk-busy'); } return; }
     function expand() {
       b.classList.remove('tk-shrink', 'tk-ok'); b.style.width = st.w + 'px';
@@ -12317,4 +12325,49 @@ async function tkDiagSpeed() {
   };
   try { gasCall = wrap2; } catch (e) {}
   window.gasCall = wrap2;
+
+  // [v154b] Cakupan lebih luas: banyak tombol tidak memanggil gasCall langsung (proses lokal dulu, simpan ke antrean,
+  // atau fungsi async yang menunggu sesuatu). Jadi sinyal "sedang bekerja" juga diambil dari:
+  //  (1) fungsi async global yang DIPANGGIL LANGSUNG oleh klik tombol (handler onclick)
+  //  (2) enqueueSync (simpan ke antrean) -> loading sampai item antrean terkirim
+  function fresh() { var b = lastBtn; return b && b.isConnected && eligible(b) ? b : null; }
+  var SKIP = /^(gasCall|_gasCallRaw|processSyncQueue|syncFromGAS|renderContent|navigateTo|_chg|_rc|_tk|tk|loadDashboard|updateSyncBadge)/;
+  function wrapAsync(name) {
+    if (SKIP.test(name)) return;
+    var d = Object.getOwnPropertyDescriptor(window, name);
+    if (!d || !d.writable || typeof d.value !== 'function') return;
+    var f = d.value;
+    if (!f.constructor || f.constructor.name !== 'AsyncFunction') return;
+    var w = function () {
+      var p = f.apply(this, arguments);
+      try { var b = fresh(); if (b && Date.now() - lastT < 80 && p && typeof p.then === 'function') track(b, p); } catch (e) {}
+      return p;
+    };
+    try { Object.defineProperty(w, 'name', { value: name }); } catch (e) {}
+    try { window[name] = w; } catch (e) {}
+  }
+  window._tkWrapAsync = wrapAsync;
+  try { Object.getOwnPropertyNames(window).forEach(wrapAsync); } catch (e) {}
+  try {
+    var _enq = window.enqueueSync;
+    if (typeof _enq === 'function') {
+      var wEnq = function () {
+        var qid = _enq.apply(this, arguments);
+        try {
+          var b = fresh();
+          if (b && Date.now() - lastT < 900) {
+            track(b, new Promise(function (res) {
+              var t0 = Date.now(), iv = setInterval(function () {
+                var still = false; try { still = _syncQueue.some(function (q) { return q.qid === qid; }); } catch (e) {}
+                if (!still || Date.now() - t0 > 20000) { clearInterval(iv); res(); }
+              }, 250);
+            }));
+          }
+        } catch (e) {}
+        return qid;
+      };
+      try { enqueueSync = wEnq; } catch (e) {}
+      window.enqueueSync = wEnq;
+    }
+  } catch (e) {}
 })();
