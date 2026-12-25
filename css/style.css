@@ -3048,5 +3048,5 @@ button.btn.tk-ok .tk-sp{display:none}
 button.btn.tk-ok .tk-ck{display:block}
 @keyframes tkSpin{to{transform:rotate(360deg)}}
 body.tk-lite button.btn,body.tk-lite button.btn.tk-load{transition:none}
-body.tk-lite button.btn.tk-busy{opacity:.6}
+body.tk-lite .tk-lb,body.tk-lite .tk-ic{transition:none}
 @media (prefers-reduced-motion:reduce){button.btn,.tk-lb,.tk-ic{transition:none!important}.tk-sp{animation-duration:2s}}
