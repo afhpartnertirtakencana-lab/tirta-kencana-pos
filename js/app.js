@@ -12275,7 +12275,7 @@ async function tkDiagSpeed() {
     busy.set(b, st);
     b.classList.add('tk-busy');                       // blok klik ganda langsung
     st.timer = setTimeout(function () {               // morph hanya kalau prosesnya terasa (>150 ms)
-      if (!b.isConnected || lite()) return;
+      if (!b.isConnected) return;   // Mode Ringan: tetap tampil, hanya tanpa transisi (lihat CSS)
       st.w = b.offsetWidth;
       b.style.width = st.w + 'px'; void b.offsetWidth;
       var wrap = document.createElement('span'); wrap.className = 'tk-lb';
