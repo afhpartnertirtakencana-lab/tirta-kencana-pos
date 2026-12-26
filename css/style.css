@@ -3050,3 +3050,51 @@ button.btn.tk-ok .tk-ck{display:block}
 body.tk-lite button.btn,body.tk-lite button.btn.tk-load{transition:none}
 body.tk-lite .tk-lb,body.tk-lite .tk-ic{transition:none}
 @media (prefers-reduced-motion:reduce){button.btn,.tk-lb,.tk-ic{transition:none!important}.tk-sp{animation-duration:2s}}
+
+/* [v158] Scrollbar menu samping: bergaya kaca (glassy), tanpa panah atas/bawah */
+body .menu-tabs-wrap .menu-tabs{scrollbar-width:auto!important;scrollbar-color:auto!important}
+body .menu-tabs-wrap .menu-tabs::-webkit-scrollbar{width:14px;height:14px}
+body .menu-tabs-wrap .menu-tabs::-webkit-scrollbar-button{display:none;width:0;height:0}
+body .menu-tabs-wrap .menu-tabs::-webkit-scrollbar-corner{background:transparent}
+body .menu-tabs-wrap .menu-tabs::-webkit-scrollbar-track{background:rgba(255,255,255,.07);border-radius:999px;margin:10px 0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+body .menu-tabs-wrap .menu-tabs::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.22));border:3px solid transparent;background-clip:padding-box;border-radius:999px;min-height:48px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 1px 0 rgba(255,255,255,.8)}
+body .menu-tabs-wrap .menu-tabs::-webkit-scrollbar-thumb:hover,body .menu-tabs-wrap .menu-tabs.sb-near::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.38));background-clip:padding-box;border-width:3px}
+body.light-mode .menu-tabs-wrap .menu-tabs::-webkit-scrollbar-track{background:rgba(0,120,215,.07);box-shadow:inset 0 0 0 1px rgba(0,120,215,.12)}
+body.light-mode .menu-tabs-wrap .menu-tabs::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(90,175,255,.55),rgba(0,110,210,.38));background-clip:padding-box;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(0,90,180,.25)}
+body.light-mode .menu-tabs-wrap .menu-tabs::-webkit-scrollbar-thumb:hover,body.light-mode .menu-tabs-wrap .menu-tabs.sb-near::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(90,175,255,.8),rgba(0,110,210,.6));background-clip:padding-box}
+body.tk-hc .menu-tabs-wrap .menu-tabs::-webkit-scrollbar-thumb{background:#ffd400;background-clip:padding-box;box-shadow:inset 0 0 0 1px #000}
+body.tk-hc.light-mode .menu-tabs-wrap .menu-tabs::-webkit-scrollbar-thumb{background:#0a3d91;background-clip:padding-box;box-shadow:inset 0 0 0 1px #fff}
+body.tk-lite .menu-tabs-wrap .menu-tabs::-webkit-scrollbar-thumb{background:rgba(0,130,220,.55);background-clip:padding-box;box-shadow:none}
+@supports (-moz-appearance:none){body .menu-tabs-wrap .menu-tabs{scrollbar-width:thin!important;scrollbar-color:rgba(0,130,220,.5) transparent!important}}
+
+/* [v158] Scrollbar kaca di SEMUA area yang bisa digulir (halaman, tabel, popup, daftar pilihan), tanpa panah */
+html::-webkit-scrollbar,body::-webkit-scrollbar,body [class]::-webkit-scrollbar{width:12px;height:12px}
+html::-webkit-scrollbar-button,body::-webkit-scrollbar-button,body [class]::-webkit-scrollbar-button{display:none;width:0;height:0}
+html::-webkit-scrollbar-corner,body::-webkit-scrollbar-corner,body [class]::-webkit-scrollbar-corner{background:transparent}
+html::-webkit-scrollbar-track,body::-webkit-scrollbar-track,body [class]::-webkit-scrollbar-track{background:rgba(255,255,255,.06);border-radius:999px;margin:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,body [class]::-webkit-scrollbar-thumb,body [class].sb-near::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.2));background-clip:padding-box;border:3px solid transparent;border-radius:999px;min-height:44px;min-width:44px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 0 1px 0 rgba(255,255,255,.75)}
+body [class]::-webkit-scrollbar-thumb:hover,body [class].sb-near::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.36));background-clip:padding-box}
+body.light-mode::-webkit-scrollbar-track,html body.light-mode [class]::-webkit-scrollbar-track{background:rgba(0,120,215,.06);box-shadow:inset 0 0 0 1px rgba(0,120,215,.10)}
+body.light-mode::-webkit-scrollbar-thumb,body.light-mode [class]::-webkit-scrollbar-thumb,body.light-mode [class].sb-near::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(90,175,255,.55),rgba(0,110,210,.38));background-clip:padding-box;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(0,90,180,.22)}
+body.light-mode [class]::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,rgba(90,175,255,.8),rgba(0,110,210,.6));background-clip:padding-box}
+body.tk-hc [class]::-webkit-scrollbar-thumb,body.tk-hc::-webkit-scrollbar-thumb{background:#ffd400;background-clip:padding-box;box-shadow:inset 0 0 0 1px #000}
+body.tk-hc.light-mode [class]::-webkit-scrollbar-thumb,body.tk-hc.light-mode::-webkit-scrollbar-thumb{background:#0a3d91;background-clip:padding-box;box-shadow:inset 0 0 0 1px #fff}
+body.tk-lite [class]::-webkit-scrollbar-thumb,body.tk-lite::-webkit-scrollbar-thumb{background:rgba(0,130,220,.55);background-clip:padding-box;box-shadow:none}
+
+/* [v159] Menu bawah gaya "Spotlight": garis terang di tepi atas + berkas cahaya mengerucut ke menu aktif */
+.bottom-nav-mobile .bnav-item:not(.bnav-center){align-self:stretch}
+.bottom-nav-mobile .bnav-item.active:not(.bnav-center){isolation:isolate;color:#fff}
+.bottom-nav-mobile .bnav-item.active:not(.bnav-center) i{text-shadow:0 0 10px rgba(92,200,255,.75)}
+.bottom-nav-mobile .bnav-item.active:not(.bnav-center)::before{top:-1px;left:50%;right:auto;width:46%;transform:translateX(-50%);height:3px;background:#5cc8ff;box-shadow:0 0 10px 2px rgba(92,200,255,.8);z-index:1}
+.bottom-nav-mobile .bnav-item.active:not(.bnav-center)::after{content:'';position:absolute;z-index:-1;top:-1px;bottom:0;left:50%;width:118%;transform:translateX(-50%);pointer-events:none;background:linear-gradient(180deg,rgba(92,200,255,.5),rgba(92,200,255,.12) 72%,transparent);clip-path:polygon(32% 0,68% 0,100% 100%,0 100%);animation:tkBeam .35s ease both}
+@keyframes tkBeam{from{opacity:0}to{opacity:1}}
+body.light-mode .bottom-nav-mobile .bnav-item.active:not(.bnav-center){color:#0a3d91}
+body.light-mode .bottom-nav-mobile .bnav-item.active:not(.bnav-center) i{text-shadow:none}
+body.light-mode .bottom-nav-mobile .bnav-item.active:not(.bnav-center)::before{background:#1d6fd8;box-shadow:0 0 8px 1px rgba(29,111,216,.55)}
+body.light-mode .bottom-nav-mobile .bnav-item.active:not(.bnav-center)::after{background:linear-gradient(180deg,rgba(29,111,216,.34),rgba(29,111,216,.08) 72%,transparent)}
+body.tk-hc .bottom-nav-mobile .bnav-item.active:not(.bnav-center)::before{background:#ffe600;box-shadow:none;height:4px}
+body.tk-hc .bottom-nav-mobile .bnav-item.active:not(.bnav-center)::after{background:rgba(255,230,0,.22)}
+body.tk-hc.light-mode .bottom-nav-mobile .bnav-item.active:not(.bnav-center)::before{background:#0a3d91}
+body.tk-hc.light-mode .bottom-nav-mobile .bnav-item.active:not(.bnav-center)::after{background:rgba(10,61,145,.16)}
+body.tk-lite .bottom-nav-mobile .bnav-item.active:not(.bnav-center)::after{animation:none}
+@media (prefers-reduced-motion:reduce){.bottom-nav-mobile .bnav-item.active:not(.bnav-center)::after{animation:none}}
