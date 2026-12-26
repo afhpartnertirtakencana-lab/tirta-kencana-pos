@@ -12382,3 +12382,53 @@ async function tkDiagSpeed() {
     }
   } catch (e) {}
 })();
+
+// ======================================================================
+// [v160] Pilihan model menu bawah (Pengaturan > Model menu bawah). Tersimpan per perangkat.
+(function () {
+  'use strict';
+  var KEY = 'tirtaNavStyle';
+  var OPTS = [
+    ['spot', 'Bawaan (Spotlight)', 'fa-lightbulb'], ['pill', 'Liquid pill', 'fa-capsules'],
+    ['jump', 'Jumping icon', 'fa-circle-up'], ['centre', 'Centre button', 'fa-circle-dot'],
+    ['island', 'Glowing island', 'fa-sun'], ['curve', 'Clipped curve', 'fa-water'],
+    ['dot', 'Minimal dot', 'fa-ellipsis'], ['capsule', 'Expanding capsule', 'fa-pills'],
+    ['dock', 'Dock zoom', 'fa-magnifying-glass-plus'], ['frost', 'Frosted glass', 'fa-snowflake']
+  ];
+  function valid(k) { return OPTS.some(function (o) { return o[0] === k; }); }
+  function get() { var v = 'spot'; try { v = localStorage.getItem(KEY) || 'spot'; } catch (e) {} return valid(v) ? v : 'spot'; }
+  function apply(k) {
+    k = valid(k) ? k : 'spot';
+    var cl = document.body.classList;
+    OPTS.forEach(function (o) { cl.remove('tkn-' + o[0]); });
+    cl.add('tkn-' + k);
+    return k;
+  }
+  window.tkSetNavStyle = function (k) {
+    if (!valid(k)) return;
+    try { localStorage.setItem(KEY, k); } catch (e) {}
+    apply(k);
+    var box = document.getElementById('tkNavBox');
+    if (box) [].forEach.call(box.querySelectorAll('.tkn-opt'), function (b) { b.classList.toggle('on', b.getAttribute('data-k') === k); });
+  };
+  function boxHtml() {
+    var cur = get();
+    return '<div id="tkNavBox"><div class="section-title">📱 Model menu bawah (perangkat ini)</div><div class="form-group">'
+      + '<div class="tkn-grid">' + OPTS.map(function (o) {
+        return '<button type="button" class="tkn-opt' + (o[0] === cur ? ' on' : '') + '" data-k="' + o[0] + '" onclick="tkSetNavStyle(\'' + o[0] + '\')"><i class="fas ' + o[2] + '"></i><span>' + o[1] + '</span><i class="fas fa-check tkn-ck"></i></button>';
+      }).join('') + '</div><small style="opacity:.75;display:block;margin-top:6px">Berlaku langsung. Menu bawah tampil di HP / layar kecil.</small></div></div>';
+  }
+  function inject() {
+    try {
+      if (document.getElementById('tkNavBox')) return;
+      var anchor = document.querySelector('#contentArea .card .card-title');
+      if (anchor) anchor.insertAdjacentHTML('afterend', boxHtml());
+    } catch (e) {}
+  }
+  ['loadPengaturan', 'loadPengaturanUser'].forEach(function (n) {
+    var f = window[n]; if (typeof f !== 'function') return;
+    var w = function () { var r = f.apply(this, arguments); inject(); return r; };
+    try { window[n] = w; } catch (e) {}
+  });
+  apply(get());
+})();
