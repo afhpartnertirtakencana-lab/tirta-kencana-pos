@@ -2597,7 +2597,7 @@ body.light-mode select:not(.swal2-popup select) optgroup { background:#fff !impo
 .jx.vf .jx-nett #sumNett{font-size:1.2rem!important}
 .jx.vf .jx-foto{padding:7px 9px!important;margin-bottom:8px!important}.jx.vf .jx-foto-h{display:none}
 .jx.vf .jx-foto-row{gap:6px!important}
-.jx.vf .jx-reset,.jx.vf .slide-confirm{height:40px!important}
+.jx.vf .jx-reset,.jx.vf .slide-confirm,.jx.vf .jx-save{height:40px!important}
 
 }
 @media (min-width:860px){
@@ -2610,7 +2610,7 @@ body.light-mode select:not(.swal2-popup select) optgroup { background:#fff !impo
 .jx.vf .jx-nett{margin-top:4px!important;padding-top:5px!important;display:flex!important;justify-content:space-between;align-items:center}
 .jx.vf .jx-nett #sumNett{font-size:1.25rem!important}
 .jx.vf .jx-foto{padding:6px 9px!important;margin-bottom:8px!important}.jx.vf .jx-foto-h{display:none}
-.jx.vf .jx-reset,.jx.vf .slide-confirm{height:40px!important}
+.jx.vf .jx-reset,.jx.vf .slide-confirm,.jx.vf .jx-save{height:40px!important}
 
 }
 
@@ -2658,7 +2658,7 @@ body.tk-clear:not(.light-mode) input::placeholder, body.tk-clear:not(.light-mode
 body .dx-menu .menu-grid .menu-circle-item .menu-circle i{ color:var(--ic,#5CC0FF) !important; }
 body .dx-menu .menu-grid .menu-circle-item[style*="--ic"] .menu-circle{ background:var(--icbg) !important; border-color:var(--icbd) !important; }
 body .dx-menu .menu-circle-item:hover .menu-circle{ border-color:var(--ic,#29A8FF) !important; }
-.jx.vf .jx-reset,.jx.vf .slide-confirm{ height:48px !important; }
+.jx.vf .jx-reset,.jx.vf .slide-confirm,.jx.vf .jx-save{ height:48px !important; }
 .jx.vf .slide-confirm-thumb{ top:3px !important; }
 
 /* v115 Dark mode: sheet "Lainnya" tidak tembus pandang + warna status lebih terang agar terbaca */
@@ -3166,3 +3166,25 @@ body.tkn-pill #contentArea,body.tkn-island #contentArea,body.tkn-curve #contentA
 #tkNavBox .tkn-opt.on{border-color:#29A8FF;background:rgba(41,168,255,.16);font-weight:800}
 #tkNavBox .tkn-opt .tkn-ck{margin-left:auto;opacity:0}
 #tkNavBox .tkn-opt.on .tkn-ck{opacity:1}
+
+/* [v161] Tombol simpan morphing (Jual, Input Barang, Setoran): pil -> lingkaran -> spinner -> centang hijau -> pil "Selesai" */
+.jx-save{flex:2;min-width:0;height:46px;border:none;border-radius:23px;cursor:pointer;color:#fff;font-weight:900;font-size:.8rem;padding:0 12px;background:linear-gradient(135deg,#0078D4,#29A8FF);box-shadow:0 8px 20px rgba(0,120,212,.4);font-family:inherit}
+.jx-save:active{transform:scale(.98)}
+.tk-ms.ms-on{position:relative;overflow:hidden;white-space:nowrap;box-sizing:border-box;flex:none!important;min-width:0!important;padding-left:0!important;padding-right:0!important;pointer-events:none;transition:width .3s cubic-bezier(.4,0,.2,1),border-radius .3s ease,background-color .3s ease,box-shadow .3s ease}
+.tk-ms.ms-on.ms-instant,.tk-ms.ms-on.ms-instant *{transition:none!important}
+.tk-ms.ms-circle{border-radius:999px!important}
+.ms-lb{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;transition:opacity .15s ease}
+.ms-circle .ms-lb,.ms-wide .ms-lb{opacity:0}
+.ms-ic,.ms-done{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s ease .1s}
+.ms-done{font-weight:900;letter-spacing:.2px}
+.ms-circle .ms-ic{opacity:1}
+.ms-wide .ms-done{opacity:1}
+.ms-sp{width:20px;height:20px;box-sizing:border-box;border:3px solid #fff;border-top-color:transparent;border-radius:50%;animation:tkSpin .7s linear infinite}
+.ms-ck{display:none;font-size:22px;font-weight:900;line-height:1}
+.tk-ms.ms-ok{background:#16a34a!important;background-image:none!important;color:#fff!important;box-shadow:0 8px 20px rgba(22,163,74,.45)!important}
+.ms-ok .ms-sp{display:none}
+.ms-ok .ms-ck{display:block}
+body.tk-lite .tk-ms.ms-on,body.tk-lite .ms-lb,body.tk-lite .ms-ic,body.tk-lite .ms-done{transition:none!important}
+@media (prefers-reduced-motion:reduce){.tk-ms.ms-on,.ms-lb,.ms-ic,.ms-done{transition:none!important}.ms-sp{animation-duration:2s}}
+.tk-ms.ms-on{margin-left:auto!important;margin-right:auto!important}
+.tk-ms.ms-on{display:block!important}
