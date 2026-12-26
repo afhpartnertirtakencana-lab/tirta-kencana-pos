@@ -2823,7 +2823,7 @@
               <span id="fotoKirimanStatus" class="jx-foto-st"></span>
             </div>
           </div>
-          <div class="jx-actions"><button class="jx-reset" onclick="resetTrx()"><i class="fas fa-rotate-left"></i> Reset</button><div class="slide-confirm" id="slideConfirmTrx" style="flex:2"><div class="slide-confirm-fill" id="slideConfirmFill"></div><div class="slide-confirm-text" id="slideConfirmText"><span class="sc-t-slide">💾 Geser untuk Simpan &amp; Struk</span><span class="sc-t-click">💾 Simpan &amp; Struk</span></div><div class="slide-confirm-thumb" id="slideConfirmThumb"><i class="fas fa-chevron-right"></i></div></div></div>
+          <div class="jx-actions"><button class="jx-reset" onclick="resetTrx()"><i class="fas fa-rotate-left"></i> Reset</button><button type="button" class="jx-save tk-ms" id="jxSaveBtn" data-ms="trx">💾 Simpan &amp; Struk</button></div>
         </div>
         </div>
         </div>`;
@@ -2837,10 +2837,6 @@
       document.getElementById('itemsContainer').innerHTML = ''; addItemRow();
       const _bk = document.getElementById('biayaKet'); if (_bk) _bk.value = '';
       const _bj = document.getElementById('biayaJml'); if (_bj) _bj.value = '';
-      initSlideConfirm('slideConfirmTrx', async () => {
-        try { await submitTrx(); }
-        finally { const el = document.getElementById('slideConfirmTrx'); if (el && el._slideReset) el._slideReset(); }
-      }, { clickOnWide: true });
     }
 
     // ========== SLIDE-TO-CONFIRM (generik, bisa dipakai di tombol lain) ==========
@@ -3152,6 +3148,7 @@
       Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1500, icon: 'success', title: 'Transaksi tersimpan' });
       addNotification('🧾', 'Transaksi Baru: '+trx.id, (trx.customer||'-')+' · '+(trx.sales||'-')+' · '+fmtRp(trx.nett||0));
       resetTrx(); showStrukModal();
+      return true;
     }
 
     // ========== STRUK (sama seperti sebelumnya) ==========
@@ -3675,7 +3672,7 @@
         <div class="total-box stp-total"><div class="flex-between"><span>TOTAL</span><span id="stTotal">Rp 0</span></div></div>
         <div class="form-group stp-setor"><label>✅ SETOR</label><input type="number" id="stSetor" value="${ex?ex.setor:''}" placeholder="0" min="0" oninput="calcSetoran()"></div>
         <div class="total-box danger stp-selisih"><div class="flex-between"><span>SELISIH</span><span id="stSelisih">Rp 0</span></div></div>
-        <button class="stp-save" onclick="saveSetoran()"><i class="fas fa-floppy-disk"></i> Simpan Setoran</button></div>`; 
+        <button class="stp-save tk-ms" data-ms="setoran"><i class="fas fa-floppy-disk"></i> Simpan Setoran</button></div>`; 
       calcSetoran(); 
       // [NEW] Jika data sudah ada di Sheets, masuk mode edit agar tombol Simpan mengupdate, bukan menduplikasi
       if (ex) {
@@ -3711,7 +3708,8 @@
         }
         enqueueSync('saveSetoran', [payload], 'Setoran ' + (payload.sales||'') + ' ' + (payload.tgl||''));
         saveLocalData(); 
-      } catch(e) { Swal.fire('Error',e.message,'error'); } 
+        return true;
+      } catch(e) { Swal.fire('Error',e.message,'error'); return false; } 
     }
 
     function buildSetoranStrukHTML(payload, logoOverride) {
@@ -7143,7 +7141,7 @@
           <div class="ib-tr"><span>Total Disc</span><b id="inpTotalDisc" class="neg">Rp 0</b></div>
           <div class="ib-tr big"><span>Total Modal Bersih</span><b id="inpNetModal">Rp 0</b></div>
         </div>
-        <button class="btn btn-primary btn-block ib-save" onclick="saveStockIn()"><i class="fas fa-floppy-disk"></i> Simpan Input Barang</button>
+        <button class="btn btn-primary btn-block ib-save tk-ms" data-ms="ib" data-noload><i class="fas fa-floppy-disk"></i> Simpan Input Barang</button>
         </div>
         </div>
         `; 
@@ -9774,6 +9772,7 @@
       Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1500, icon: 'success', title: 'Barang masuk dicatat' }); 
       addNotification('📦', 'Input Barang Baru: '+inpId, (driver||'-')+' · '+items.length+' item · '+fmtRp(items.reduce((s,it)=>s+it.netModal,0)));
       loadInputBarang(); 
+      return true;
     }
 
     function renderStockHistory() {
@@ -12431,4 +12430,88 @@ async function tkDiagSpeed() {
     try { window[n] = w; } catch (e) {}
   });
   apply(get());
+})();
+
+
+// [v161] Tombol simpan "Morphing Loading Button" (menu Jual, Input Barang, Setoran) - menggantikan tombol geser.
+// Tombol (pil) menyusut jadi lingkaran -> spinner berputar -> lingkaran hijau + centang -> pil hijau "Selesai" -> kembali normal.
+// Hanya menampilkan "Selesai" kalau data BENAR-BENAR tersimpan (fungsi simpan mengembalikan true).
+// Kalau validasi gagal (muncul popup peringatan) animasi tidak jalan. Klik ganda diblokir selama proses.
+(function () {
+  'use strict';
+  var HANDLER = { trx: function () { return submitTrx(); }, ib: function () { return saveStockIn(); }, setoran: function () { return saveSetoran(); } };
+  var run = null, held = [], hold = false;
+  function lite() { return document.body.classList.contains('tk-lite'); }
+  (function () {
+    ['showStrukModal', 'showSetoranStrukModal'].forEach(function (n) {
+      var f = window[n]; if (typeof f !== 'function') return;
+      var w = function () { if (hold) { held.push([f, this, arguments]); return; } return f.apply(this, arguments); };
+      try { window[n] = w; } catch (e) {}
+      try { if (n === 'showStrukModal') showStrukModal = w; else showSetoranStrukModal = w; } catch (e) {}
+    });
+  })();
+  function release() { hold = false; var q = held; held = []; q.forEach(function (x) { try { x[0].apply(x[1], x[2]); } catch (e) {} }); }
+  function blocking() {
+    return !!document.querySelector('.swal2-container .swal2-popup:not(.swal2-toast)') ||
+      document.querySelectorAll('.modal-overlay.show').length > (run ? run.ov : 0);
+  }
+  function find(kind) { return document.querySelector('[data-ms="' + kind + '"]'); }
+  function prep(b, r, instant) {
+    if (b.querySelector('.ms-lb')) return;
+    r.orig = r.orig || b.innerHTML;
+    b.innerHTML = '<span class="ms-lb">' + r.orig + '</span><span class="ms-ic"><span class="ms-sp"></span><span class="ms-ck">\u2713</span></span><span class="ms-done">\u2713 Selesai</span>';
+    b.classList.add('ms-on');
+    b.style.width = r.w + 'px'; b.style.height = r.h + 'px';
+    if (instant) { b.classList.add('ms-instant'); }
+  }
+  function cur(r) { var b = r.btn && r.btn.isConnected ? r.btn : find(r.kind); if (b && b !== r.btn) { r.btn = b; prep(b, r, true); apply(b, r); void b.offsetWidth; b.classList.remove('ms-instant'); } return r.btn; }
+  function apply(b, r) {
+    b.classList.toggle('ms-circle', !!r.circle); b.classList.toggle('ms-ok', !!r.ok); b.classList.toggle('ms-wide', !!r.wide);
+    b.style.width = (r.circle ? Math.min(r.h, r.w) : r.w) + 'px';
+  }
+  function setState(r, o) { for (var k in o) r[k] = o[k]; var b = cur(r); if (b) apply(b, r); }
+  function reset(r) {
+    var b = r.btn && r.btn.isConnected ? r.btn : find(r.kind);
+    if (b) { if (b.querySelector('.ms-lb')) b.innerHTML = r.orig; b.classList.remove('ms-on', 'ms-circle', 'ms-ok', 'ms-wide', 'ms-instant'); b.style.width = ''; b.style.height = ''; }
+    if (run === r) run = null;
+  }
+  function T(ms, f) { return setTimeout(f, lite() ? Math.min(ms, 40) : ms); }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button[data-ms]') : null;
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    if (run || b.disabled) return;                 // cegah klik ganda
+    var kind = b.getAttribute('data-ms'), fn = HANDLER[kind]; if (!fn) return;
+    var r = { kind: kind, btn: b, w: b.offsetWidth, h: b.offsetHeight, circle: false, ok: false, wide: false, orig: null, ov: document.querySelectorAll('.modal-overlay.show').length };
+    run = r; hold = true; held = [];
+    var p, failedSync = false;
+    try { p = Promise.resolve(fn()); } catch (er) { p = Promise.reject(er); }
+    // validasi gagal / konfirmasi muncul -> tidak ada animasi (biarkan popup bekerja)
+    if (blocking()) { release(); run = null; r.dead = true; p.catch(function () {}); return; }
+    var done = false, okRes = null, t0 = Date.now();
+    prep(b, r); void b.offsetWidth;
+    T(30, function () { setState(r, { circle: true }); });              // 1. pil menyusut jadi lingkaran
+    var guard = setInterval(function () {                                 // popup tak terduga -> batalkan
+      if (r.dead) { clearInterval(guard); return; }
+      if (!done && blocking()) { clearInterval(guard); r.dead = true; release(); reset(r); }
+    }, 120);
+    var safety = setTimeout(function () { if (!r.dead && !done) { r.dead = true; clearInterval(guard); release(); reset(r); } }, 15000);
+    p.then(function (v) { okRes = v === true; }, function () { okRes = false; }).then(function () {
+      if (r.dead) { return; }
+      done = true; clearInterval(guard); clearTimeout(safety);
+      var wait = Math.max(0, 1000 - (Date.now() - t0));                   // spinner terlihat minimal ±0,7 dtk
+      T(wait, function () {
+        if (!okRes) { release(); setState(r, { circle: false }); T(380, function () { reset(r); }); return; }
+        setState(r, { ok: true });                                        // 2. lingkaran hijau + centang
+        T(450, function () {
+          setState(r, { wide: true, circle: false });                     // 3. melebar jadi pil hijau "Selesai"
+          release();                                                      // struk/popup baru muncul sekarang
+          T(1000, function () {
+            setState(r, { ok: false, wide: false });                      // 4. kembali ke tombol semula
+            T(420, function () { reset(r); });
+          });
+        });
+      });
+    });
+  }, true);
 })();
