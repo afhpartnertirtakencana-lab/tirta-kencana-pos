@@ -3188,3 +3188,32 @@ body.tk-lite .tk-ms.ms-on,body.tk-lite .ms-lb,body.tk-lite .ms-ic,body.tk-lite .
 @media (prefers-reduced-motion:reduce){.tk-ms.ms-on,.ms-lb,.ms-ic,.ms-done{transition:none!important}.ms-sp{animation-duration:2s}}
 .tk-ms.ms-on{margin-left:auto!important;margin-right:auto!important}
 .tk-ms.ms-on{display:block!important}
+
+/* [v162] Sidebar "rail" (tablet & web >=768px): saat tidak dibuka penuh, menu menciut jadi jalur ikon di kiri (selalu terlihat). */
+@media (min-width:768px){
+  .menu-tabs-wrap{transition:width .28s cubic-bezier(.2,.8,.2,1),transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease}
+  body:not(.side-open) .menu-tabs-wrap{transform:none!important;width:72px!important;box-shadow:0 10px 30px rgba(0,10,40,.4)!important}
+  body:not(.side-open) .side-head{flex-direction:column;justify-content:center;padding:14px 0 10px!important;gap:10px!important}
+  body:not(.side-open) .side-head::after{left:14px;right:14px}
+  body:not(.side-open) .side-head img{width:40px!important;height:40px!important}
+  body:not(.side-open) .side-brand{display:none}
+  body:not(.side-open) .side-hide{margin:0!important;width:36px!important;height:36px!important;transform:rotate(180deg)}
+  .side-hide{transition:transform .28s ease}
+  body:not(.side-open) .menu-tabs-wrap .menu-tabs{padding:10px 8px 14px!important;gap:6px!important;align-items:center!important}
+  body:not(.side-open) .menu-tabs-wrap .menu-tabs .tab{font-size:0!important;width:48px!important;height:48px!important;padding:0!important;gap:0!important;justify-content:center!important;border-radius:16px!important;flex:none}
+  body:not(.side-open) .menu-tabs-wrap .menu-tabs .tab i{width:36px!important;height:36px!important;line-height:36px!important;font-size:1.1rem!important;border-radius:12px;margin:0!important}
+  body:not(.side-open) .menu-tabs-wrap .menu-tabs .tab-sec{font-size:0!important;height:1px;width:34px;margin:6px auto!important;padding:0;background:rgba(41,168,255,.3);border-radius:2px}
+  body.light-mode:not(.side-open) .menu-tabs-wrap .menu-tabs .tab-sec{background:rgba(0,120,212,.25)}
+  body:not(.side-open) .app-container{margin-left:92px!important;margin-right:auto!important;max-width:min(1000px,calc(100vw - 112px))!important}
+  body:not(.side-open)[data-page="transaksi"] .app-container{max-width:min(1000px,calc(100vw - 112px))!important}
+  #tkRailTip{position:fixed;z-index:1200;pointer-events:none;padding:7px 12px;border-radius:10px;font-size:.84rem;font-weight:800;white-space:nowrap;color:#fff;background:linear-gradient(135deg,#0078D4,#29A8FF);box-shadow:0 6px 18px rgba(0,60,140,.4);opacity:0;transform:translateX(-4px);transition:opacity .12s ease,transform .12s ease}
+  #tkRailTip.on{opacity:1;transform:none}
+  body.tk-lite .menu-tabs-wrap,body.tk-lite .side-hide,body.tk-lite #tkRailTip{transition:none!important}
+}
+@media (min-width:1500px){
+  body:not(.side-open)[data-page="transaksi"] .app-container{max-width:min(1560px,calc(100vw - 112px))!important}
+}
+@media (min-width:768px) and (max-width:1099px){
+  body.side-open .app-container{margin-left:92px!important}
+}
+@media (max-width:767px){#tkRailTip{display:none}}
