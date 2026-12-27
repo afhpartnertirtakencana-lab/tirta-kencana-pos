@@ -29,7 +29,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Tirta Kencana">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="css/style.css?v=20261226c">
+  <link rel="stylesheet" href="css/style.css?v=20261227a">
   <style>
     /* [PERF] Optimasi scroll untuk HP RAM kecil.
        - overscroll-behavior-y:contain menahan efek "rubber-band" pantulan browser
@@ -476,13 +476,13 @@
     <div class="side-scrim" onclick="toggleSidebar(false)"></div>
     <div class="menu-toggle-bar"><button type="button" class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleMenuTabs()" aria-label="Buka menu"><span class="mt-ic"><i class="fas fa-grip"></i></span><span class="mt-txt">Menu</span><span class="mt-cur" id="menuToggleLabel"></span><i class="fas fa-chevron-down mt-chev"></i></button></div>
     <div class="menu-tabs-wrap">
-      <div class="side-head"><img id="sideLogo" alt=""><div class="side-brand">Tirta <span>Kencana</span></div><button type="button" class="side-hide" onclick="toggleSidebar(false)" title="Sembunyikan menu"><i class="fas fa-angles-left"></i></button></div>
+      <div class="side-head"><img id="sideLogo" alt=""><div class="side-brand">Tirta <span>Kencana</span></div><button type="button" class="side-hide" onclick="toggleSidebar()" title="Ciutkan / lebarkan menu"><i class="fas fa-angles-left"></i></button></div>
       <button type="button" class="menu-tabs-arrow menu-tabs-arrow-left" onclick="document.getElementById('menuTabs').scrollBy({left:-140,behavior:'smooth'})" aria-label="Geser ke kiri"><i class="fas fa-chevron-left"></i></button>
       <div class="menu-tabs" id="menuTabs"></div>
       <button type="button" class="menu-tabs-arrow menu-tabs-arrow-right" onclick="document.getElementById('menuTabs').scrollBy({left:140,behavior:'smooth'})" aria-label="Geser ke kanan"><i class="fas fa-chevron-right"></i></button>
     </div>
     <div class="content-area" id="contentArea"></div>
-    <div class="bottom-bar">Terima kasih sudah berbelanja · Tirta Kencana · v161</div>
+    <div class="bottom-bar">Terima kasih sudah berbelanja · Tirta Kencana · v162</div>
   </div>
 
   <!-- [FIX] Dipindah jadi sibling #mainApp (bukan di dalamnya) - sama seperti
@@ -553,6 +553,6 @@
     });
   })();
   </script>
-  <script src="js/app.js?v=20261226c" defer></script>
+  <script src="js/app.js?v=20261227a" defer></script>
 </body>
 </html>
