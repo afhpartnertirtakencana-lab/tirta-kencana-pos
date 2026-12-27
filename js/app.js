@@ -12515,3 +12515,28 @@ async function tkDiagSpeed() {
     });
   }, true);
 })();
+
+
+// [v162] Sidebar rail: tooltip nama menu saat kursor/jari di atas ikon (hanya saat sidebar menciut jadi jalur ikon)
+(function () {
+  'use strict';
+  var tip = null, hideT = 0;
+  function railOn() { return window.innerWidth >= 768 && !document.body.classList.contains('side-open'); }
+  function getTip() { if (!tip) { tip = document.createElement('div'); tip.id = 'tkRailTip'; document.body.appendChild(tip); } return tip; }
+  function show(tab) {
+    if (!railOn()) return;
+    var t = (tab.textContent || '').trim(); if (!t) return;
+    var r = tab.getBoundingClientRect(), el = getTip();
+    el.textContent = t; el.style.left = (r.right + 10) + 'px'; el.style.top = (r.top + r.height / 2 - 18) + 'px'; el.classList.add('on');
+    clearTimeout(hideT); hideT = setTimeout(hide, 2500);
+  }
+  function hide() { if (tip) tip.classList.remove('on'); }
+  document.addEventListener('mouseover', function (e) { var t = e.target.closest && e.target.closest('.menu-tabs-wrap .menu-tabs .tab'); if (t) show(t); }, true);
+  document.addEventListener('mouseout', function (e) { if (e.target.closest && e.target.closest('.menu-tabs-wrap .menu-tabs .tab')) hide(); }, true);
+  document.addEventListener('focusin', function (e) { var t = e.target.closest && e.target.closest('.menu-tabs-wrap .menu-tabs .tab'); if (t) show(t); }, true);
+  document.addEventListener('focusout', hide, true);
+  document.addEventListener('click', hide, true);
+  // tombol panah di kepala sidebar: sekarang bolak-balik (lebar <-> jalur ikon), bukan menyembunyikan total
+  function fixHide() { var b = document.querySelector('.side-hide'); if (!b) return; b.setAttribute('onclick', 'toggleSidebar()'); b.title = 'Ciutkan / lebarkan menu'; }
+  fixHide(); document.addEventListener('DOMContentLoaded', fixHide);
+})();
