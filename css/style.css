@@ -3254,5 +3254,35 @@ body.tk-lite .tk-ms.ms-on,body.tk-lite .ms-lb,body.tk-lite .ms-ic,body.tk-lite .
   body.light-mode .tkf-lb{background:#fff;color:#0A2E5C;border-color:rgba(0,120,212,.3)}
   body.tk-lite #tkFab *,body.tk-lite .menu-tabs-wrap .tab *,body.tk-lite .menu-tabs-wrap .tab::after{transition:none!important}
 }
-@media (max-width:767px){#tkFab{display:none!important}}
 @media (prefers-reduced-motion:reduce){#tkFab *,.menu-tabs-wrap .tab *{transition:none!important}}
+
+/* [v164] Task bar bawah HP: underline glow + label morph + transisi 300 ms (semua model) + tombol aksi melayang */
+@media (max-width:767px){
+  .bottom-nav-mobile .bnav-item{position:relative;transition:color var(--tk-dur) var(--tk-ease),opacity var(--tk-dur) var(--tk-ease),background-color var(--tk-dur) var(--tk-ease)}
+  .bottom-nav-mobile .bnav-item i{transition:transform var(--tk-dur) var(--tk-ease),color var(--tk-dur) var(--tk-ease),text-shadow var(--tk-dur) var(--tk-ease)}
+  .bottom-nav-mobile .bnav-item:not(.bnav-center) span{opacity:.78;transition:opacity var(--tk-dur) var(--tk-ease),letter-spacing var(--tk-dur) var(--tk-ease),transform var(--tk-dur) var(--tk-ease)}
+  .bottom-nav-mobile .bnav-item.active:not(.bnav-center) span{opacity:1;font-weight:800;animation:tkLblIn var(--tk-dur) var(--tk-ease) both}
+  @keyframes tkLblIn{from{opacity:0;transform:translateY(7px) scale(.82);letter-spacing:.09em}to{opacity:1;transform:none;letter-spacing:0}}
+  .bnav-ul{position:absolute;left:50%;bottom:2px;height:3px;width:0;border-radius:3px;transform:translateX(-50%);pointer-events:none;background:linear-gradient(90deg,transparent,#FFD54A,transparent);box-shadow:0 0 10px 2px rgba(255,213,74,.8);opacity:0}
+  .bottom-nav-mobile .bnav-item.active .bnav-ul{opacity:1;animation:tkUlIn var(--tk-dur) var(--tk-ease) both}
+  @keyframes tkUlIn{from{width:0;opacity:0}to{width:44%;opacity:1}}
+  body.light-mode .bnav-ul{background:linear-gradient(90deg,transparent,#0078D4,transparent);box-shadow:0 0 10px 2px rgba(0,120,212,.6)}
+  body.tk-hc .bnav-ul{height:4px;background:#ffd400;box-shadow:0 0 0 1px #000}
+  body.tk-lite .bottom-nav-mobile .bnav-item *,body.tk-lite .bnav-ul{animation:none!important;transition:none!important}
+  body.tk-lite .bottom-nav-mobile .bnav-item.active .bnav-ul{width:44%}
+  /* tombol aksi melayang di HP: di atas task bar, sisi kanan */
+  #tkFab{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:58;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+  body.swal2-shown #tkFab,body.tk-typing #tkFab{display:none!important}
+  .tkf-main{width:52px;height:52px;border-radius:50%;border:none;color:#fff;font-size:1.2rem;background:linear-gradient(135deg,#0078D4,#29A8FF);box-shadow:0 8px 22px rgba(0,120,212,.55);display:flex;align-items:center;justify-content:center;transition:transform var(--tk-dur) var(--tk-ease),background var(--tk-dur) var(--tk-ease)}
+  .tkf-main i{transition:transform var(--tk-dur) var(--tk-ease)}
+  #tkFab.open .tkf-main i{transform:rotate(135deg)}
+  #tkFab.open .tkf-main{background:linear-gradient(135deg,#0B3A6A,#0078D4)}
+  .tkf-list{display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+  #tkFab.open .tkf-list{pointer-events:auto}
+  .tkf-it{display:flex;align-items:center;gap:10px;border:none;background:none;padding:0;opacity:0;transform:translateY(14px) scale(.85);transform-origin:right bottom;transition:opacity var(--tk-dur) var(--tk-ease),transform var(--tk-dur) var(--tk-ease)}
+  #tkFab.open .tkf-it{opacity:1;transform:none;transition-delay:calc(var(--i) * 40ms)}
+  .tkf-lb{padding:8px 13px;border-radius:12px;font-size:.84rem;font-weight:800;color:#fff;background:rgba(5,36,79,.94);border:1px solid rgba(41,168,255,.35);white-space:nowrap}
+  .tkf-ic{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#0078D4,#29A8FF);box-shadow:0 6px 16px rgba(0,120,212,.45)}
+  body.light-mode .tkf-lb{background:#fff;color:#0A2E5C;border-color:rgba(0,120,212,.3)}
+  body.tk-lite #tkFab *{transition:none!important}
+}
