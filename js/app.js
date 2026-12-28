@@ -13,6 +13,9 @@
       }
       var hidden = false;
       function hideOnce() { if (hidden) return; hidden = true; hidePwaSplash(); }
+      // [v167] Splash tidak perlu menunggu video habis kalau aplikasi sudah siap: tutup setelah minimal 1,5 dtk sejak dibuka.
+      var _t0 = Date.now();
+      window._tkAppReady = function () { var w = Math.max(0, 1500 - (Date.now() - _t0)); setTimeout(hideOnce, w); };
       var vid = document.querySelector('#pwaSplash video');
       if (vid) {
         vid.addEventListener('ended', hideOnce);
@@ -1581,13 +1584,15 @@
       if (_effectiveLogo) { _logoUrl = _effectiveLogo; document.getElementById('logoImg').src = _effectiveLogo; }
       initDarkMode(); loadNotifications(); renderMenuTabs(); renderBottomNav();
       updateSyncBadge(); processSyncQueue(); // [NEW] tampilkan status & coba proses antrian sync yang tertunda
+      // [v167] Tampilkan halaman PERTAMA langsung dari data lokal (instan), baru sinkron di latar belakang - sebelumnya menunggu semua sinkron selesai dulu.
+      navigateTo('dashboard'); try { if (window._tkAppReady) window._tkAppReady(); } catch (e) {}
       // Sync sekali saat login
       try { await syncFromGAS(); } catch(e) {}
       try { await syncSetoranHistoryFromGAS(); } catch(e) {} // [NEW] pastikan riwayat setoran juga dari Google Sheets saat login/refresh
       startAutoSync(); // argumen lama dihapus - fungsi ini sudah tidak menerima parameter, sync tiap AUTO_SYNC_INTERVAL (5 menit)
       initPullToRefresh(); // Aktifkan pull-to-refresh
       startAutoRolloverScheduler(); // [NEW] Rollover stok otomatis tiap pukul 00:00
-      navigateTo('dashboard');
+      // (navigateTo('dashboard') sudah dijalankan di atas; syncFromGAS() menyegarkan halaman aktif sendiri setelah selesai)
     }
 
     // [NEW] Sistem Notifikasi Aktivitas (transaksi jual baru, input barang baru, dll)
