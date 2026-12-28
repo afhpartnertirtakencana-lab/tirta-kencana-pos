@@ -1558,6 +1558,7 @@
     }
 
     async function showMainApp() {
+      try { tkSkelShow(); } catch (e) {} // [v166] kerangka halaman (skeleton) selama data pertama dimuat
       document.getElementById('loginPage').classList.add('hidden'); document.getElementById('mainApp').classList.remove('hidden');
       document.getElementById('displayName').textContent = currentUser.name; document.getElementById('displayRole').textContent = currentUser.role.toUpperCase(); try { const lm = document.getElementById('btnLapMail'); if (lm) lm.style.display = currentUser.role === 'admin' ? '' : 'none'; } catch(e) {}
       document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
@@ -12553,4 +12554,31 @@ async function tkDiagSpeed() {
     apply(); var b = document.getElementById('tkMorphBtn'); if (b) b.classList.toggle('on', v);
   };
   if (document.body) apply(); else document.addEventListener('DOMContentLoaded', apply);
+})();
+
+
+// [v166] Splash -> Skeleton handoff: setelah login/buka app, area isi langsung diisi kerangka halaman berkilau
+// (bukan layar kosong) sampai halaman pertama selesai dimuat, lalu isi asli muncul memudar halus.
+function tkSkelShow() {
+  var ca = document.getElementById('contentArea');
+  if (!ca || ca.children.length > 0 || ca.textContent.trim()) return; // sudah ada isi (mis. buka kunci) -> tidak perlu
+  var sb = function (h, f) { return '<div class="tks-b" style="height:' + h + 'px' + (f ? ';flex:' + f : '') + '"></div>'; };
+  ca.innerHTML = '<div class="tks" aria-hidden="true">'
+    + sb(120) + '<div class="tks-row">' + sb(70, 1) + sb(70, 1) + '</div><div class="tks-row">' + sb(70, 1) + sb(70, 1) + '</div>'
+    + sb(18) + sb(54) + sb(54) + sb(54) + '</div>';
+  ca.setAttribute('data-skel', '1');
+}
+(function () {
+  'use strict';
+  var _rc = window.renderContent;
+  if (typeof _rc !== 'function') return;
+  var w = function () {
+    var ca = document.getElementById('contentArea'), had = ca && ca.getAttribute('data-skel') === '1';
+    if (had) ca.removeAttribute('data-skel');
+    var r = _rc.apply(this, arguments);
+    if (had && ca) { ca.classList.add('tks-in'); setTimeout(function () { ca.classList.remove('tks-in'); }, 400); }
+    return r;
+  };
+  try { renderContent = w; } catch (e) {}
+  window.renderContent = w;
 })();
