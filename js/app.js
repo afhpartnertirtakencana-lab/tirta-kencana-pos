@@ -12388,16 +12388,16 @@ async function tkDiagSpeed() {
   'use strict';
   var KEY = 'tirtaNavStyle';
   var OPTS = [
-    ['spot', 'Bawaan (Spotlight)', 'fa-lightbulb'], ['pill', 'Liquid pill', 'fa-capsules'],
+    ['curve', 'Clipped curve (bawaan)', 'fa-water'], ['spot', 'Spotlight', 'fa-lightbulb'], ['pill', 'Liquid pill', 'fa-capsules'],
     ['jump', 'Jumping icon', 'fa-circle-up'], ['centre', 'Centre button', 'fa-circle-dot'],
-    ['island', 'Glowing island', 'fa-sun'], ['curve', 'Clipped curve', 'fa-water'],
+    ['island', 'Glowing island', 'fa-sun'],
     ['dot', 'Minimal dot', 'fa-ellipsis'], ['capsule', 'Expanding capsule', 'fa-pills'],
     ['dock', 'Dock zoom', 'fa-magnifying-glass-plus'], ['frost', 'Frosted glass', 'fa-snowflake']
   ];
   function valid(k) { return OPTS.some(function (o) { return o[0] === k; }); }
-  function get() { var v = 'spot'; try { v = localStorage.getItem(KEY) || 'spot'; } catch (e) {} return valid(v) ? v : 'spot'; }
+  function get() { var v = 'curve'; try { v = localStorage.getItem(KEY) || 'curve'; } catch (e) {} return valid(v) ? v : 'curve'; }
   function apply(k) {
-    k = valid(k) ? k : 'spot';
+    k = valid(k) ? k : 'curve';
     var cl = document.body.classList;
     OPTS.forEach(function (o) { cl.remove('tkn-' + o[0]); });
     cl.add('tkn-' + k);
@@ -12539,4 +12539,59 @@ async function tkDiagSpeed() {
   // tombol panah di kepala sidebar: sekarang bolak-balik (lebar <-> jalur ikon), bukan menyembunyikan total
   function fixHide() { var b = document.querySelector('.side-hide'); if (!b) return; b.setAttribute('onclick', 'toggleSidebar()'); b.title = 'Ciutkan / lebarkan menu'; }
   fixHide(); document.addEventListener('DOMContentLoaded', fixHide);
+})();
+
+
+// [v163] Label menu yang "morph" (muncul/hilang mulus saat sidebar melebar/menciut) + tombol aksi melayang (FAB) di tablet & web
+(function () {
+  'use strict';
+  function wrapLabels() {
+    try {
+      document.querySelectorAll('#menuTabs .tab').forEach(function (t) {
+        Array.prototype.slice.call(t.childNodes).forEach(function (n) {
+          if (n.nodeType === 3 && n.textContent.trim()) { var sp = document.createElement('span'); sp.className = 'tl'; sp.textContent = n.textContent.trim(); t.replaceChild(sp, n); }
+        });
+      });
+    } catch (e) {}
+  }
+  var _rm = window.renderMenuTabs;
+  if (typeof _rm === 'function') {
+    var w = function () { var r = _rm.apply(this, arguments); wrapLabels(); return r; };
+    try { renderMenuTabs = w; } catch (e) {}
+    window.renderMenuTabs = w;
+  }
+  wrapLabels();
+
+  // ---- Floating action button (speed-dial): Jual / Input Barang / Setoran, hanya yang boleh diakses peran ini ----
+  var ITEMS = [['penjualan', 'fa-cash-register', 'Jual'], ['inputbarang', 'fa-boxes-packing', 'Input Barang'], ['setoran', 'fa-money-bill-wave', 'Setoran']];
+  var fab = null;
+  function allowed(p) { return !!document.querySelector('#menuTabs .tab[onclick*="navigateTo(\'' + p + '\')"]'); }
+  function build() {
+    if (fab) return fab;
+    fab = document.createElement('div'); fab.id = 'tkFab';
+    fab.innerHTML = '<div class="tkf-list"></div><button type="button" class="tkf-main" aria-label="Aksi cepat" aria-expanded="false"><i class="fas fa-plus"></i></button>';
+    document.body.appendChild(fab);
+    fab.querySelector('.tkf-main').addEventListener('click', function (e) { e.stopPropagation(); fab.classList.toggle('open'); this.setAttribute('aria-expanded', fab.classList.contains('open')); });
+    document.addEventListener('click', function (e) { if (fab.classList.contains('open') && !fab.contains(e.target)) fab.classList.remove('open'); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fab.classList.remove('open'); });
+    return fab;
+  }
+  function refresh() {
+    try {
+      var f = build(), list = f.querySelector('.tkf-list');
+      var show = window.innerWidth >= 768 && (typeof currentUser !== 'undefined' && !!currentUser) && document.getElementById('mainApp') && !document.getElementById('mainApp').classList.contains('hidden');
+      var its = ITEMS.filter(function (x) { return allowed(x[0]) && x[0] !== (typeof currentPage !== 'undefined' ? currentPage : ''); });
+      show = show && its.length > 0;
+      f.style.display = show ? '' : 'none';
+      if (!show) { f.classList.remove('open'); return; }
+      list.innerHTML = its.map(function (x, i) { return '<button type="button" class="tkf-it" style="--i:' + i + '" data-p="' + x[0] + '"><span class="tkf-lb">' + x[2] + '</span><span class="tkf-ic"><i class="fas ' + x[1] + '"></i></span></button>'; }).join('');
+      list.querySelectorAll('.tkf-it').forEach(function (b) { b.addEventListener('click', function () { f.classList.remove('open'); navigateTo(b.getAttribute('data-p')); }); });
+    } catch (e) {}
+  }
+  var _nt = window.navigateTo;
+  if (typeof _nt === 'function') { var w2 = function () { var r = _nt.apply(this, arguments); setTimeout(refresh, 0); return r; }; try { navigateTo = w2; } catch (e) {} window.navigateTo = w2; }
+  var _rm2 = window.renderMenuTabs; // setelah login menu dirender ulang -> segarkan FAB
+  if (typeof _rm2 === 'function') { var w3 = function () { var r = _rm2.apply(this, arguments); setTimeout(refresh, 0); return r; }; try { renderMenuTabs = w3; } catch (e) {} window.renderMenuTabs = w3; }
+  window.addEventListener('resize', refresh);
+  setTimeout(refresh, 800);
 })();
