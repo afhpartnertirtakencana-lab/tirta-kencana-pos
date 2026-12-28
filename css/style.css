@@ -3229,3 +3229,18 @@ body.tk-lite .tk-ms.ms-on,body.tk-lite .ms-lb,body.tk-lite .ms-ic,body.tk-lite .
   body.tk-morph:not(.tk-lite) .bottom-nav-mobile .bnav-item.active:not(.bnav-center) span{animation:tkLblIn .25s ease-out both;font-weight:800}
   @keyframes tkLblIn{from{opacity:0;transform:translateY(7px) scale(.82);letter-spacing:.09em}to{opacity:1;transform:none;letter-spacing:0}}
 }
+
+/* [v166] Skeleton handoff: kerangka halaman berkilau selama data pertama dimuat */
+.tks{display:flex;flex-direction:column;gap:12px;padding:6px 2px}
+.tks-row{display:flex;gap:12px}
+.tks-b{position:relative;overflow:hidden;border-radius:16px;background:rgba(41,168,255,.14);border:1px solid rgba(41,168,255,.16)}
+.tks-b::after{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(140,205,255,.28),transparent);animation:tksSh 1.2s linear infinite}
+@keyframes tksSh{to{transform:translateX(100%)}}
+body.light-mode .tks-b{background:#E3EFFB;border-color:rgba(0,120,212,.12)}
+body.light-mode .tks-b::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent)}
+body.tk-hc .tks-b{background:rgba(255,212,0,.18);border-color:rgba(255,212,0,.5)}
+body.tk-lite .tks-b::after{display:none}
+.tks-in{animation:tksIn .35s ease-out both}
+@keyframes tksIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+body.tk-lite .tks-in{animation:none}
+@media (prefers-reduced-motion:reduce){.tks-b::after{animation:none;display:none}.tks-in{animation:none}}
