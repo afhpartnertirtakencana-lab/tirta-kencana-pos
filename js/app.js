@@ -12415,7 +12415,7 @@ async function tkDiagSpeed() {
     return '<div id="tkNavBox"><div class="section-title">📱 Model menu bawah (perangkat ini)</div><div class="form-group">'
       + '<div class="tkn-grid">' + OPTS.map(function (o) {
         return '<button type="button" class="tkn-opt' + (o[0] === cur ? ' on' : '') + '" data-k="' + o[0] + '" onclick="tkSetNavStyle(\'' + o[0] + '\')"><i class="fas ' + o[2] + '"></i><span>' + o[1] + '</span><i class="fas fa-check tkn-ck"></i></button>';
-      }).join('') + '</div><small style="opacity:.75;display:block;margin-top:6px">Berlaku langsung. Menu bawah tampil di HP / layar kecil.</small></div></div>';
+      }).join('') + '</div><button type="button" id="tkMorphBtn" class="tkm-row' + (document.body.classList.contains('tk-morph') ? ' on' : '') + '" onclick="tkToggleNavMorph()"><span>✨ Morph label (tulisan menu aktif muncul mulus)</span><b class="tkm-sw"></b></button><small style="opacity:.75;display:block;margin-top:6px">Berlaku langsung. Menu bawah tampil di HP / layar kecil.</small></div></div>';
   }
   function inject() {
     try {
@@ -12542,80 +12542,15 @@ async function tkDiagSpeed() {
 })();
 
 
-// [v163] Label menu yang "morph" (muncul/hilang mulus saat sidebar melebar/menciut) + tombol aksi melayang (FAB) di tablet & web
+// [v165] Pilihan "Morph label" untuk menu bawah HP (default mati; diatur di Pengaturan). Hanya tulisan menu aktif yang beranimasi singkat.
 (function () {
   'use strict';
-  function wrapLabels() {
-    try {
-      document.querySelectorAll('#menuTabs .tab').forEach(function (t) {
-        Array.prototype.slice.call(t.childNodes).forEach(function (n) {
-          if (n.nodeType === 3 && n.textContent.trim()) { var sp = document.createElement('span'); sp.className = 'tl'; sp.textContent = n.textContent.trim(); t.replaceChild(sp, n); }
-        });
-      });
-    } catch (e) {}
-  }
-  var _rm = window.renderMenuTabs;
-  if (typeof _rm === 'function') {
-    var w = function () { var r = _rm.apply(this, arguments); wrapLabels(); return r; };
-    try { renderMenuTabs = w; } catch (e) {}
-    window.renderMenuTabs = w;
-  }
-  wrapLabels();
-
-  // ---- Floating action button (speed-dial): Jual / Input Barang / Setoran, hanya yang boleh diakses peran ini ----
-  var ITEMS = [['penjualan', 'fa-cash-register', 'Jual'], ['inputbarang', 'fa-boxes-packing', 'Input Barang'], ['setoran', 'fa-money-bill-wave', 'Setoran']];
-  var fab = null;
-  function allowed(p) { return !!document.querySelector('#menuTabs .tab[onclick*="navigateTo(\'' + p + '\')"]'); }
-  function build() {
-    if (fab) return fab;
-    fab = document.createElement('div'); fab.id = 'tkFab';
-    fab.innerHTML = '<div class="tkf-list"></div><button type="button" class="tkf-main" aria-label="Aksi cepat" aria-expanded="false"><i class="fas fa-plus"></i></button>';
-    document.body.appendChild(fab);
-    fab.querySelector('.tkf-main').addEventListener('click', function (e) { e.stopPropagation(); fab.classList.toggle('open'); this.setAttribute('aria-expanded', fab.classList.contains('open')); });
-    document.addEventListener('click', function (e) { if (fab.classList.contains('open') && !fab.contains(e.target)) fab.classList.remove('open'); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fab.classList.remove('open'); });
-    return fab;
-  }
-  function refresh() {
-    try {
-      var f = build(), list = f.querySelector('.tkf-list');
-      var show = (typeof currentUser !== 'undefined' && !!currentUser) && document.getElementById('mainApp') && !document.getElementById('mainApp').classList.contains('hidden');
-      var its = ITEMS.filter(function (x) { return allowed(x[0]) && x[0] !== (typeof currentPage !== 'undefined' ? currentPage : ''); });
-      if (window.innerWidth < 768 && ['penjualan', 'inputbarang', 'setoran'].indexOf(typeof currentPage !== 'undefined' ? currentPage : '') >= 0) its = []; /* HP: jangan menutupi tombol simpan di formulir */
-      show = show && its.length > 0;
-      f.style.display = show ? '' : 'none';
-      if (!show) { f.classList.remove('open'); return; }
-      list.innerHTML = its.map(function (x, i) { return '<button type="button" class="tkf-it" style="--i:' + i + '" data-p="' + x[0] + '"><span class="tkf-lb">' + x[2] + '</span><span class="tkf-ic"><i class="fas ' + x[1] + '"></i></span></button>'; }).join('');
-      list.querySelectorAll('.tkf-it').forEach(function (b) { b.addEventListener('click', function () { f.classList.remove('open'); navigateTo(b.getAttribute('data-p')); }); });
-    } catch (e) {}
-  }
-  var _nt = window.navigateTo;
-  if (typeof _nt === 'function') { var w2 = function () { var r = _nt.apply(this, arguments); setTimeout(refresh, 0); return r; }; try { navigateTo = w2; } catch (e) {} window.navigateTo = w2; }
-  var _rm2 = window.renderMenuTabs; // setelah login menu dirender ulang -> segarkan FAB
-  if (typeof _rm2 === 'function') { var w3 = function () { var r = _rm2.apply(this, arguments); setTimeout(refresh, 0); return r; }; try { renderMenuTabs = w3; } catch (e) {} window.renderMenuTabs = w3; }
-  window.addEventListener('resize', refresh);
-  setTimeout(refresh, 800);
-})();
-
-
-// [v164] Task bar bawah HP: garis bawah bercahaya (underline glow) + label morph. Berlaku untuk SEMUA model menu bawah di Pengaturan.
-(function () {
-  'use strict';
-  function decorate() {
-    try {
-      document.querySelectorAll('#bottomNavMobile .bnav-item:not(.bnav-center)').forEach(function (it) {
-        if (!it.querySelector('.bnav-ul')) { var u = document.createElement('b'); u.className = 'bnav-ul'; it.appendChild(u); }
-      });
-    } catch (e) {}
-  }
-  var _rb = window.renderBottomNav;
-  if (typeof _rb === 'function') {
-    var w = function () { var r = _rb.apply(this, arguments); decorate(); return r; };
-    try { renderBottomNav = w; } catch (e) {}
-    window.renderBottomNav = w;
-  }
-  decorate();
-  // FAB: sembunyikan saat keyboard terbuka (sedang mengetik) di HP
-  document.addEventListener('focusin', function (e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) document.body.classList.add('tk-typing'); });
-  document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) document.body.classList.remove('tk-typing'); }, 80); });
+  var K = 'tirtaNavMorph';
+  function on() { try { return localStorage.getItem(K) === '1'; } catch (e) { return false; } }
+  function apply() { document.body.classList.toggle('tk-morph', on()); }
+  window.tkToggleNavMorph = function () {
+    var v = !on(); try { localStorage.setItem(K, v ? '1' : '0'); } catch (e) {}
+    apply(); var b = document.getElementById('tkMorphBtn'); if (b) b.classList.toggle('on', v);
+  };
+  if (document.body) apply(); else document.addEventListener('DOMContentLoaded', apply);
 })();
