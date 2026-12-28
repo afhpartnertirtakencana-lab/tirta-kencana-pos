@@ -1,3 +1,57 @@
+// [v168] Tema permata (Pengaturan > Tema warna). Semua warna biru di style.css dibuat bisa diganti lewat variabel CSS (--tkcN / --tkrN).
+// "Default" = tidak ada variabel yang diisi, jadi tampilan persis seperti sebelumnya. Tema lain menggeser rona warna biru ke warna permata.
+(function () {
+  var TAB = {"h":[["tkc0","#00509e"],["tkc1","#00a8e8"],["tkc2","#00d1ff"],["tkc3","#020f1f"],["tkc4","#041628"],["tkc5","#e0f4ff"],["tkc6","#7ec8e3"],["tkc7","#5a8fb0"],["tkc8","#000d1a"],["tkc9","#010e1c"],["tkc10","#c8eeff"],["tkc11","#4f9ab5"],["tkc12","#558aac"],["tkc13","#003366"],["tkc14","#001a33"],["tkc15","#a5b4fc"],["tkc16","#f6f9ff"],["tkc17","#9fc1e6"],["tkc18","#f1f5f9"],["tkc19","#1a2332"],["tkc20","#d8e3ee"],["tkc21","#010d1f"],["tkc22","#eaf1fb"],["tkc23","#3fa9f5"],["tkc24","#1a6db5"],["tkc25","#f3f8ff"],["tkc26","#eaf5ff"],["tkc27","#f7fbff"],["tkc28","#0091d1"],["tkc29","#5a89a8"],["tkc30","#0b2a45"],["tkc31","#8fb4cc"],["tkc32","#1e63e9"],["tkc33","#2f80ff"],["tkc34","#eaf2ff"],["tkc35","#f3f7fd"],["tkc36","#f8faff"],["tkc37","#16213e"],["tkc38","#1d4e7a"],["tkc39","#dde6ef"],["tkc40","#075985"],["tkc41","#1d6fa4"],["tkc42","#0a4fa8"],["tkc43","#0078d4"],["tkc44","#29a8ff"],["tkc45","#8fd3ff"],["tkc46","#3db7ff"],["tkc47","#1e96f0"],["tkc48","#5cc0ff"],["tkc49","#0f2a4a"],["tkc50","#1f3a63"],["tkc51","#0067b8"],["tkc52","#e6f3ff"],["tkc53","#e3f1fd"],["tkc54","#bfe1fb"],["tkc55","#2a4468"],["tkc56","#f4f9ff"],["tkc57","#eaf4ff"],["tkc58","#f2f8ff"],["tkc59","#05244f"],["tkc60","#031a3a"],["tkc61","#bfe3ff"],["tkc62","#0b3a6a"],["tkc63","#06295a"],["tkc64","#041f45"],["tkc65","#e8f4ff"],["tkc66","#0d2b3e"],["tkc67","#7fb4dd"],["tkc68","#0b2a4a"],["tkc69","#f3f9ff"],["tkc70","#2f6fa8"],["tkc71","#6b8fb0"],["tkc72","#e3f1ff"],["tkc73","#f2f9ff"],["tkc74","#f4f8fd"],["tkc75","#3730a3"],["tkc76","#6366f1"],["tkc77","#0060b0"],["tkc78","#9cc7ee"],["tkc79","#06264d"],["tkc80","#041b38"],["tkc81","#cfe8ff"],["tkc82","#dcebfb"],["tkc83","#8fb8e0"],["tkc84","#0060b8"],["tkc85","#052449"],["tkc86","#2a4f7c"],["tkc87","#bbd8f3"],["tkc88","#3e5873"],["tkc89","#8fd0e8"],["tkc90","#9cc0da"],["tkc91","#0a1426"],["tkc92","#2e4468"],["tkc93","#3f5379"],["tkc94","#2f5f8f"],["tkc95","#4a6e94"],["tkc96","#eef6ff"],["tkc97","#5f84a8"],["tkc98","#0a5fc4"],["tkc99","#ddeeff"],["tkc100","#3f6590"],["tkc101","#cfe6f8"],["tkc102","#030814"],["tkc103","#14294a"],["tkc104","#000812"],["tkc105","#0a1f3f"],["tkc106","#4a6283"],["tkc107","#4b6584"],["tkc108","#3f5a80"],["tkc109","#1e293b"],["tkc110","#073b85"],["tkc111","#0a3f8f"],["tkc112","#d6eaff"],["tkc113","#04285a"],["tkc114","#0a2e5c"],["tkc115","#7cc8ff"],["tkc116","#05224a"],["tkc117","#0b4a94"],["tkc118","#c4e9fb"],["tkc119","#a8d6ee"],["tkc120","#06182e"],["tkc121","#1b3a5f"],["tkc122","#33547a"],["tkc123","#9cc7e0"],["tkc124","#0a3366"],["tkc125","#04203f"],["tkc126","#e6f6ff"],["tkc127","#eef2f7"],["tkc128","#0a3d91"],["tkc129","#eaf1ff"],["tkc130","#e3ebf7"],["tkc131","#0a6fd8"],["tkc132","#5cc8ff"],["tkc133","#1d6fd8"],["tkc134","#e3effb"]],"r":[["tkr0",[0,168,232]],["tkr1",[0,209,255]],["tkr2",[0,40,80]],["tkr3",[0,30,60]],["tkr4",[0,20,50]],["tkr5",[0,80,158]],["tkr6",[0,15,40]],["tkr7",[0,10,30]],["tkr8",[99,102,241]],["tkr9",[0,20,45]],["tkr10",[0,10,25]],["tkr11",[0,5,15]],["tkr12",[0,30,65]],["tkr13",[0,5,20]],["tkr14",[0,25,58]],["tkr15",[0,30,70]],["tkr16",[30,99,233]],["tkr17",[235,244,251]],["tkr18",[61,183,255]],["tkr19",[0,120,212]],["tkr20",[0,40,90]],["tkr21",[41,168,255]],["tkr22",[0,90,180]],["tkr23",[0,40,100]],["tkr24",[0,10,40]],["tkr25",[143,211,255]],["tkr26",[0,60,140]],["tkr27",[0,20,60]],["tkr28",[0,30,80]],["tkr29",[6,38,77]],["tkr30",[4,27,56]],["tkr31",[234,244,255]],["tkr32",[0,80,160]],["tkr33",[14,48,92]],["tkr34",[8,32,66]],["tkr35",[10,40,80]],["tkr36",[8,40,86]],["tkr37",[4,24,54]],["tkr38",[0,100,200]],["tkr39",[0,150,230]],["tkr40",[0,170,255]],["tkr41",[0,8,20]],["tkr42",[0,40,110]],["tkr43",[10,111,216]],["tkr44",[0,120,215]],["tkr45",[90,175,255]],["tkr46",[0,110,210]],["tkr47",[0,130,220]],["tkr48",[92,200,255]],["tkr49",[29,111,216]],["tkr50",[10,61,145]],["tkr51",[4,30,62]],["tkr52",[0,140,255]],["tkr53",[120,160,210]],["tkr54",[140,205,255]]]};
+  var GEMS = {
+    sapphire:   { n: 'Sapphire',   h: 224, s: 1.00, l: 0.00 },
+    emerald:    { n: 'Emerald',    h: 150, s: 0.95, l: 0.07 },
+    rubellite:  { n: 'Rubellite',  h: 346, s: 0.92, l: 0.03 },
+    topaz:      { n: 'Topaz',      h: 36,  s: 1.00, l: 0.12 },
+    amethyst:   { n: 'Amethyst',   h: 272, s: 0.85, l: 0.00 },
+    aquamarine: { n: 'Aquamarine', h: 176, s: 0.90, l: 0.09 },
+    peridot:    { n: 'Peridot',    h: 84,  s: 0.85, l: 0.15 },
+    tourmaline: { n: 'Tourmaline', h: 312, s: 0.85, l: 0.03 },
+    onyx:       { n: 'Onyx',       h: 220, s: 0.06, l: 0.00 },
+    diamond:    { n: 'Diamond',    h: 200, s: 0.16, l: 0.02 }
+  };
+  var KEY = 'tirtaGem';
+  function rgb2hsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255; var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, s = 0, d = mx - mn;
+    if (d) { s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+    return [h, s, l];
+  }
+  function hsl2rgb(h, s, l) {
+    h /= 360; function f(p, q, t) { if (t < 0) t += 1; if (t > 1) t -= 1; if (t < 1 / 6) return p + (q - p) * 6 * t; if (t < 1 / 2) return q; if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6; return p; }
+    if (!s) { var v = Math.round(l * 255); return [v, v, v]; }
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    return [Math.round(f(p, q, h + 1 / 3) * 255), Math.round(f(p, q, h) * 255), Math.round(f(p, q, h - 1 / 3) * 255)];
+  }
+  function conv(rgb, g) {
+    var a = rgb2hsl(rgb[0], rgb[1], rgb[2]), h = (a[0] - 205 + g.h + 720) % 360, s = Math.min(1, a[1] * g.s), l = a[2];
+    if (l > 0.3 && l < 0.85) l = Math.max(0.12, l - g.l);
+    return hsl2rgb(h, s, l);
+  }
+  function hex2rgb(t) { return [parseInt(t.substr(1, 2), 16), parseInt(t.substr(3, 2), 16), parseInt(t.substr(5, 2), 16)]; }
+  function rgb2hex(c) { return '#' + c.map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function clear() { var st = document.documentElement.style; TAB.h.forEach(function (x) { st.removeProperty('--' + x[0]); }); TAB.r.forEach(function (x) { st.removeProperty('--' + x[0]); }); }
+  window.tkGems = GEMS;
+  window.tkGemColors = function (k) { var g = GEMS[k]; var base = [[0, 120, 212], [41, 168, 255]]; return base.map(function (c) { return g ? rgb2hex(conv(c, g)) : rgb2hex(c); }); };
+  window.tkSetGem = function (k) {
+    var g = GEMS[k], st = document.documentElement.style;
+    clear();
+    if (g) {
+      TAB.h.forEach(function (x) { st.setProperty('--' + x[0], rgb2hex(conv(hex2rgb(x[1]), g))); });
+      TAB.r.forEach(function (x) { st.setProperty('--' + x[0], conv(x[1], g).join(',')); });
+    }
+    try { if (g) localStorage.setItem(KEY, k); else localStorage.removeItem(KEY); } catch (e) {}
+    try { document.body && document.body.classList.forEach(function (c) { if (c.indexOf('gem-') === 0) document.body.classList.remove(c); }); if (g && document.body) document.body.classList.add('gem-' + k); } catch (e) {}
+    try { var m = document.querySelector('meta[name=theme-color]'); if (m) { if (!m.getAttribute('data-o')) m.setAttribute('data-o', m.getAttribute('content')); m.setAttribute('content', g ? rgb2hex(conv([0, 80, 158], g)) : m.getAttribute('data-o')); } } catch (e) {}
+    document.querySelectorAll('#tkGemBox .tkg-opt').forEach(function (b) { b.classList.toggle('on', (b.getAttribute('data-k') || '') === (g ? k : '')); });
+  };
+  var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (saved && GEMS[saved]) window.tkSetGem(saved);
+})();
+
     // [FIX] Splash disembunyikan setelah video logo (logo_reveal.mp4) BENAR-
     // BENAR SELESAI diputar (event "ended"), bukan waktu tetap - supaya video
     // tidak terpotong. Tetap ada batas waktu maksimal sebagai jaga-jaga (mis.
@@ -12586,4 +12640,34 @@ function tkSkelShow() {
   };
   try { renderContent = w; } catch (e) {}
   window.renderContent = w;
+})();
+
+
+// [v168] Kotak pilihan "Tema warna" (permata) di Pengaturan
+(function () {
+  'use strict';
+  function curKey() { try { var k = localStorage.getItem('tirtaGem'); return window.tkGems && window.tkGems[k] ? k : ''; } catch (e) { return ''; } }
+  function boxHtml() {
+    var cur = curKey(), keys = Object.keys(window.tkGems || {});
+    var opt = function (k, name) {
+      var c = window.tkGemColors(k);
+      return '<button type="button" class="tkg-opt' + (k === cur ? ' on' : '') + '" data-k="' + k + '" onclick="tkSetGem(\'' + k + '\')"><b class="tkg-sw" style="background:linear-gradient(135deg,' + c[0] + ',' + c[1] + ')"></b><span>' + name + '</span></button>';
+    };
+    return '<div id="tkGemBox"><div class="section-title">💎 Tema warna (perangkat ini)</div><div class="form-group"><div class="tkg-grid">'
+      + opt('', 'Default (biru)') + keys.map(function (k) { return opt(k, window.tkGems[k].n); }).join('')
+      + '</div><small style="opacity:.75;display:block;margin-top:6px">Berlaku langsung. Warna hijau/merah/kuning untuk status tidak ikut berubah.</small></div></div>';
+  }
+  function inject() {
+    try {
+      if (document.getElementById('tkGemBox')) return;
+      var anchor = document.querySelector('#contentArea .card .card-title');
+      if (anchor) anchor.insertAdjacentHTML('afterend', boxHtml());
+    } catch (e) {}
+  }
+  ['loadPengaturan', 'loadPengaturanUser'].forEach(function (n) {
+    var f = window[n]; if (typeof f !== 'function') return;
+    var w = function () { var r = f.apply(this, arguments); inject(); return r; };
+    try { window[n] = w; } catch (e) {}
+    try { if (n === 'loadPengaturan') loadPengaturan = w; else loadPengaturanUser = w; } catch (e) {}
+  });
 })();
