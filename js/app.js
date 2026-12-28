@@ -12579,8 +12579,9 @@ async function tkDiagSpeed() {
   function refresh() {
     try {
       var f = build(), list = f.querySelector('.tkf-list');
-      var show = window.innerWidth >= 768 && (typeof currentUser !== 'undefined' && !!currentUser) && document.getElementById('mainApp') && !document.getElementById('mainApp').classList.contains('hidden');
+      var show = (typeof currentUser !== 'undefined' && !!currentUser) && document.getElementById('mainApp') && !document.getElementById('mainApp').classList.contains('hidden');
       var its = ITEMS.filter(function (x) { return allowed(x[0]) && x[0] !== (typeof currentPage !== 'undefined' ? currentPage : ''); });
+      if (window.innerWidth < 768 && ['penjualan', 'inputbarang', 'setoran'].indexOf(typeof currentPage !== 'undefined' ? currentPage : '') >= 0) its = []; /* HP: jangan menutupi tombol simpan di formulir */
       show = show && its.length > 0;
       f.style.display = show ? '' : 'none';
       if (!show) { f.classList.remove('open'); return; }
@@ -12594,4 +12595,27 @@ async function tkDiagSpeed() {
   if (typeof _rm2 === 'function') { var w3 = function () { var r = _rm2.apply(this, arguments); setTimeout(refresh, 0); return r; }; try { renderMenuTabs = w3; } catch (e) {} window.renderMenuTabs = w3; }
   window.addEventListener('resize', refresh);
   setTimeout(refresh, 800);
+})();
+
+
+// [v164] Task bar bawah HP: garis bawah bercahaya (underline glow) + label morph. Berlaku untuk SEMUA model menu bawah di Pengaturan.
+(function () {
+  'use strict';
+  function decorate() {
+    try {
+      document.querySelectorAll('#bottomNavMobile .bnav-item:not(.bnav-center)').forEach(function (it) {
+        if (!it.querySelector('.bnav-ul')) { var u = document.createElement('b'); u.className = 'bnav-ul'; it.appendChild(u); }
+      });
+    } catch (e) {}
+  }
+  var _rb = window.renderBottomNav;
+  if (typeof _rb === 'function') {
+    var w = function () { var r = _rb.apply(this, arguments); decorate(); return r; };
+    try { renderBottomNav = w; } catch (e) {}
+    window.renderBottomNav = w;
+  }
+  decorate();
+  // FAB: sembunyikan saat keyboard terbuka (sedang mengetik) di HP
+  document.addEventListener('focusin', function (e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) document.body.classList.add('tk-typing'); });
+  document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) document.body.classList.remove('tk-typing'); }, 80); });
 })();
