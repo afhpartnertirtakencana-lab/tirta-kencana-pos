@@ -12671,3 +12671,51 @@ function tkSkelShow() {
     try { if (n === 'loadPengaturan') loadPengaturan = w; else loadPengaturanUser = w; } catch (e) {}
   });
 })();
+
+
+// [v169] Gaya notifikasi (toast) kanan atas - kaca transparan. Pilihan di Pengaturan: a=Glass gelap (bawaan), b=Glass kristal, c=Glass berwarna, old=Putih (lama).
+(function () {
+  'use strict';
+  var KEY = 'tirtaToast', KS = ['a', 'b', 'c', 'old'];
+  function get() { var v = 'a'; try { v = localStorage.getItem(KEY) || 'a'; } catch (e) {} return KS.indexOf(v) >= 0 ? v : 'a'; }
+  function apply(k) { KS.forEach(function (x) { document.body.classList.remove('tkt-' + x); }); document.body.classList.add('tkt-' + k); }
+  // semua toast: pojok kanan atas + garis waktu (progress bar) menyusut
+  try {
+    if (window.Swal && typeof Swal.fire === 'function') {
+      var _f = Swal.fire;
+      Swal.fire = function (o) {
+        if (o && typeof o === 'object' && o.toast) { o = Object.assign({}, o, { position: 'top-end' }); if (o.timer && o.timerProgressBar === undefined) o.timerProgressBar = true; arguments[0] = o; }
+        return _f.apply(this, arguments);
+      };
+    }
+  } catch (e) {}
+  window.tkToastDemo = function () { try { Swal.fire({ toast: true, showConfirmButton: false, timer: 3000, icon: 'success', title: 'Contoh notifikasi: tersimpan' }); } catch (e) {} };
+  window.tkSetToast = function (k) {
+    if (KS.indexOf(k) < 0) k = 'a';
+    try { localStorage.setItem(KEY, k); } catch (e) {}
+    apply(k);
+    document.querySelectorAll('#tkToastBox .tkg-opt').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-k') === k); });
+    window.tkToastDemo();
+  };
+  apply(get());
+  var LB = [['a', 'Glass gelap (bawaan)', '#10243f,#1f4f86'], ['b', 'Glass kristal', '#ffffff,#9fd3f2'], ['c', 'Glass berwarna', '#10b981,#3b82f6'], ['old', 'Putih (lama)', '#ffffff,#e5e7eb']];
+  function boxHtml() {
+    var cur = get();
+    return '<div id="tkToastBox"><div class="section-title">🔔 Gaya notifikasi (perangkat ini)</div><div class="form-group"><div class="tkg-grid">'
+      + LB.map(function (x) { return '<button type="button" class="tkg-opt' + (x[0] === cur ? ' on' : '') + '" data-k="' + x[0] + '" onclick="tkSetToast(\'' + x[0] + '\')"><b class="tkg-sw" style="background:linear-gradient(135deg,' + x[2] + ')"></b><span>' + x[1] + '</span></button>'; }).join('')
+      + '</div><small style="opacity:.75;display:block;margin-top:6px">Muncul di kanan atas. Menekan pilihan menampilkan contoh notifikasinya.</small></div></div>';
+  }
+  function inject() {
+    try {
+      if (document.getElementById('tkToastBox')) return;
+      var anchor = document.querySelector('#contentArea .card .card-title');
+      if (anchor) anchor.insertAdjacentHTML('afterend', boxHtml());
+    } catch (e) {}
+  }
+  ['loadPengaturan', 'loadPengaturanUser'].forEach(function (n) {
+    var f = window[n]; if (typeof f !== 'function') return;
+    var w = function () { var r = f.apply(this, arguments); inject(); return r; };
+    try { if (n === 'loadPengaturan') loadPengaturan = w; else loadPengaturanUser = w; } catch (e) {}
+    window[n] = w;
+  });
+})();
