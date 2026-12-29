@@ -12583,14 +12583,23 @@ async function tkDiagSpeed() {
   var tip = null, hideT = 0;
   function railOn() { return window.innerWidth >= 768 && !document.body.classList.contains('side-open'); }
   function getTip() { if (!tip) { tip = document.createElement('div'); tip.id = 'tkRailTip'; document.body.appendChild(tip); } return tip; }
+  // [v170] Label meluncur: ikon memanjang ke kanan menjadi tombol berisi tulisan (satu tombol yang melebar)
   function show(tab) {
     if (!railOn()) return;
     var t = (tab.textContent || '').trim(); if (!t) return;
-    var r = tab.getBoundingClientRect(), el = getTip();
-    el.textContent = t; el.style.left = (r.right + 10) + 'px'; el.style.top = (r.top + r.height / 2 - 18) + 'px'; el.classList.add('on');
+    var r = tab.getBoundingClientRect(), el = getTip(), ic = tab.querySelector('i');
+    el.classList.remove('on');
+    el.innerHTML = '<span class="trl-ic">' + (ic ? ic.outerHTML : '') + '</span><span class="trl-tx"></span>';
+    el.querySelector('.trl-tx').textContent = t;
+    el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; el.style.height = r.height + 'px';
+    el.style.width = r.width + 'px'; el.style.setProperty('--w0', r.width + 'px');
+    el.style.opacity = '1';
+    var full = Math.max(r.width, el.scrollWidth + 4);
+    void el.offsetWidth;
+    el.classList.add('on'); el.style.width = full + 'px';
     clearTimeout(hideT); hideT = setTimeout(hide, 2500);
   }
-  function hide() { if (tip) tip.classList.remove('on'); }
+  function hide() { if (!tip) return; tip.classList.remove('on'); tip.style.width = tip.style.getPropertyValue('--w0') || ''; setTimeout(function () { if (tip && !tip.classList.contains('on')) tip.style.opacity = '0'; }, 180); }
   document.addEventListener('mouseover', function (e) { var t = e.target.closest && e.target.closest('.menu-tabs-wrap .menu-tabs .tab'); if (t) show(t); }, true);
   document.addEventListener('mouseout', function (e) { if (e.target.closest && e.target.closest('.menu-tabs-wrap .menu-tabs .tab')) hide(); }, true);
   document.addEventListener('focusin', function (e) { var t = e.target.closest && e.target.closest('.menu-tabs-wrap .menu-tabs .tab'); if (t) show(t); }, true);
