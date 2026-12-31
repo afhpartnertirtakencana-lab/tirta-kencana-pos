@@ -3190,7 +3190,7 @@ body.tk-lite .tk-ms.ms-on,body.tk-lite .ms-lb,body.tk-lite .ms-ic,body.tk-lite .
 .tk-ms.ms-on{display:block!important}
 
 /* [v162] Sidebar "rail" (tablet & web >=768px): saat tidak dibuka penuh, menu menciut jadi jalur ikon di kiri (selalu terlihat). */
-@media (min-width:768px) and ((min-width:901px),(pointer:fine)){
+@media (min-width:768px) and (min-width:901px),(min-width:768px) and (pointer:fine){
   .menu-tabs-wrap{transition:width .28s cubic-bezier(.2,.8,.2,1),transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease}
   body:not(.side-open) .menu-tabs-wrap{transform:none!important;width:72px!important;box-shadow:0 10px 30px rgba(var(--tkr24,0,10,40),.4)!important}
   body:not(.side-open) .side-head{flex-direction:column;justify-content:center;padding:14px 0 10px!important;gap:10px!important}
@@ -3215,7 +3215,7 @@ body.tk-lite .tk-ms.ms-on,body.tk-lite .ms-lb,body.tk-lite .ms-ic,body.tk-lite .
 @media (min-width:1500px){
   body:not(.side-open)[data-page="transaksi"] .app-container{max-width:min(1560px,calc(100vw - 112px))!important}
 }
-@media (min-width:768px) and (max-width:1099px) and ((min-width:901px),(pointer:fine)){
+@media (min-width:768px) and (max-width:1099px) and (min-width:901px),(min-width:768px) and (max-width:1099px) and (pointer:fine){
   body.side-open .app-container{margin-left:92px!important}
 }
 @media (max-width:767px){#tkRailTip{display:none}}
