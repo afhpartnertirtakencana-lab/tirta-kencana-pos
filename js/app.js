@@ -1879,7 +1879,14 @@
       try { if (window.innerWidth >= 1100) localStorage.setItem('tirtaSideOpen', open ? '1' : '0'); } catch(e) {}
     }
     window.addEventListener('resize', () => { _sideRelocate(); if (window.innerWidth < 1100) document.body.classList.remove('side-open'); });
-    function navigateTo(p) { toggleMenuTabs(false); if (window.innerWidth < 1100) document.body.classList.remove('side-open'); currentPage = p; document.body.setAttribute('data-page', p); renderMenuTabs(); renderBottomNav(); renderContent(); }
+    // [v171] Halaman khusus admin: peran lain tidak boleh membukanya walau lewat kode/konsol (sebelumnya hanya disembunyikan dari menu)
+    const _ADMIN_ONLY_PAGES = ['stockbarang','produk','pelanggan','grafik','piutang','retur','laporanbulanan','profit','analisacust','rekapharian','auditlog','googledrive','diskonpel','googlesheets','pengaturan'];
+    function navigateTo(p) {
+      if (currentUser && currentUser.role !== 'admin' && _ADMIN_ONLY_PAGES.indexOf(p) >= 0) {
+        try { Swal.fire({ toast:true, position:'top-end', showConfirmButton:false, timer:2500, icon:'warning', title:'Menu ini khusus admin' }); } catch (e) {}
+        p = (p === 'pengaturan') ? 'pengaturanUser' : 'dashboard';
+      }
+      toggleMenuTabs(false); if (window.innerWidth < 1100) document.body.classList.remove('side-open'); currentPage = p; document.body.setAttribute('data-page', p); renderMenuTabs(); renderBottomNav(); renderContent(); }
     function _pgHero(icon, title, sub, val, lbl) {
       return `<div class="pg-hero"><div class="pg-hero-eyebrow"><i class="fas ${icon}"></i> ${title}</div><div class="pg-hero-sub">${sub||''}</div>${val !== undefined && val !== null ? `<div class="pg-hero-val">${val}</div><div class="pg-hero-lbl">${lbl||''}</div>` : ''}</div>`;
     }
@@ -12581,7 +12588,7 @@ async function tkDiagSpeed() {
 (function () {
   'use strict';
   var tip = null, hideT = 0;
-  function railOn() { return window.innerWidth >= 768 && !document.body.classList.contains('side-open'); }
+  function railOn() { var w = document.querySelector('.menu-tabs-wrap'); return window.innerWidth >= 768 && !document.body.classList.contains('side-open') && !!w && getComputedStyle(w).display !== 'none'; }
   function getTip() { if (!tip) { tip = document.createElement('div'); tip.id = 'tkRailTip'; document.body.appendChild(tip); } return tip; }
   // [v170] Label meluncur: ikon memanjang ke kanan menjadi tombol berisi tulisan (satu tombol yang melebar)
   function show(tab) {
