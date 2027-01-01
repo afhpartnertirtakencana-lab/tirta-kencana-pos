@@ -12623,7 +12623,13 @@ async function tkDiagSpeed() {
   document.addEventListener('mouseout', function (e) { if (e.target.closest && e.target.closest('.menu-tabs-wrap .menu-tabs .tab')) hide(); }, true);
   document.addEventListener('focusin', function (e) { var t = e.target.closest && e.target.closest('.menu-tabs-wrap .menu-tabs .tab'); if (t) show(t); }, true);
   document.addEventListener('focusout', hide, true);
-  document.addEventListener('click', hide, true);
+  // [v175] Layar sentuh (tablet): label muncul begitu jari menyentuh ikon (seperti kursor di PC), lalu tetap terlihat sebentar setelah diketuk
+  var _touchTip = false;
+  document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+    var t = e.target.closest && e.target.closest('.menu-tabs-wrap .menu-tabs .tab'); if (t) { _touchTip = true; show(t); }
+  }, true);
+  document.addEventListener('click', function () { if (_touchTip) { _touchTip = false; clearTimeout(hideT); hideT = setTimeout(hide, 1300); } else hide(); }, true);
   // tombol panah di kepala sidebar: sekarang bolak-balik (lebar <-> jalur ikon), bukan menyembunyikan total
   function fixHide() { var b = document.querySelector('.side-hide'); if (!b) return; b.setAttribute('onclick', 'toggleSidebar()'); b.title = 'Ciutkan / lebarkan menu'; }
   fixHide(); document.addEventListener('DOMContentLoaded', fixHide);
