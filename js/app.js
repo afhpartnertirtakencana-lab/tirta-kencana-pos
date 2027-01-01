@@ -12623,6 +12623,14 @@ async function tkDiagSpeed() {
   document.addEventListener('mouseout', function (e) { if (e.target.closest && e.target.closest('.menu-tabs-wrap .menu-tabs .tab')) hide(); }, true);
   document.addEventListener('focusin', function (e) { var t = e.target.closest && e.target.closest('.menu-tabs-wrap .menu-tabs .tab'); if (t) show(t); }, true);
   document.addEventListener('focusout', hide, true);
+  // [v176] Mouse di tablet: pakai pointer events juga (pointerType 'mouse'), agar label langsung muncul saat kursor digerakkan ke ikon walau browser tidak mengirim mouseover
+  var _curTab = null;
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var t = e.target.closest && e.target.closest('.menu-tabs-wrap .menu-tabs .tab');
+    if (t) { if (t !== _curTab || !tip || !tip.classList.contains('on')) { _curTab = t; show(t); } }
+    else if (_curTab) { _curTab = null; hide(); }
+  }, true);
   // [v175] Layar sentuh (tablet): label muncul begitu jari menyentuh ikon (seperti kursor di PC), lalu tetap terlihat sebentar setelah diketuk
   var _touchTip = false;
   document.addEventListener('pointerdown', function (e) {
