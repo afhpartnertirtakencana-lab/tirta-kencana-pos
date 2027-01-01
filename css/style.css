@@ -1392,22 +1392,25 @@ body.light-mode .jx .jx-idpill { background:rgba(255,255,255,0.22); }
 
 /* HP: baris tabel jadi kartu */
 @media (max-width:1499px){
-  .tx .tw-scroll-toolbar { display:none !important; }
-  .tx-table, .tx-table tbody { display:block; }
-  .tx-table thead { display:none; }
-  .tx-table tbody tr { position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:2px 8px; padding:12px 14px 12px 16px; margin-bottom:10px; border-radius:18px; overflow:hidden;
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx .tw-scroll-toolbar { display:none !important; }
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-table, body:where(:not(.tx-sp[data-page="transaksi"])) .tx-table tbody { display:block; }
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-table thead { display:none; }
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-table tbody tr { position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:2px 8px; padding:12px 14px 12px 16px; margin-bottom:10px; border-radius:18px; overflow:hidden;
     background:linear-gradient(160deg,rgba(var(--tkr19,0,120,212),0.18),rgba(var(--tkr20,0,40,90),0.55)); border:1px solid rgba(var(--tkr21,41,168,255),0.22); box-shadow:0 6px 18px rgba(0,0,0,0.2); }
-  .tx-table tbody tr::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:linear-gradient(180deg,var(--tkc44,#29A8FF),var(--tkc43,#0078D4)); }
-  .tx-table tbody tr.st-belumTransfer::before { background:linear-gradient(180deg,#FCD34D,#F59E0B); }
-  .tx-table tbody tr.st-cod::before { background:linear-gradient(180deg,#5EEAD4,#14B8A6); }
-  .tx-table tbody td { display:block; background:none !important; border:none !important; padding:0 !important; border-radius:0 !important; }
-  .tx-id { grid-column:1 / 3; } .tx-tgl { grid-column:3; text-align:right; font-size:0.68rem; color:var(--text3); }
-  .tx-cust { grid-column:1 / -1; font-size:0.95rem; margin-top:4px; } .tx-sales { grid-column:1 / -1; font-size:0.7rem; color:var(--text2); margin-bottom:8px; }
-  .tx-num, .tx-nett { padding-top:8px !important; border-top:1px dashed rgba(var(--tkr21,41,168,255),0.25) !important; }
-  .tx-num::before, .tx-nett::before { content:attr(data-label); display:block; font-family:inherit; font-size:0.56rem; font-weight:800; letter-spacing:.5px; text-transform:uppercase; color:var(--text3); margin-bottom:2px; }
-  .tx-nett { font-size:0.92rem; text-align:right; } .tx-nett::before { text-align:right; }
-  .tx-stat { grid-column:1; margin-top:10px; align-self:center; }
-  .tx-act { grid-column:2 / 4; margin-top:10px; justify-content:flex-end; }
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-table tbody tr::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:linear-gradient(180deg,var(--tkc44,#29A8FF),var(--tkc43,#0078D4)); }
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-table tbody tr.st-belumTransfer::before { background:linear-gradient(180deg,#FCD34D,#F59E0B); }
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-table tbody tr.st-cod::before { background:linear-gradient(180deg,#5EEAD4,#14B8A6); }
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-table tbody td { display:block; background:none !important; border:none !important; padding:0 !important; border-radius:0 !important; }
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-id { grid-column:1 / 3; }
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-tgl { grid-column:3; text-align:right; font-size:0.68rem; color:var(--text3); }
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-cust { grid-column:1 / -1; font-size:0.95rem; margin-top:4px; }
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-sales { grid-column:1 / -1; font-size:0.7rem; color:var(--text2); margin-bottom:8px; }
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-num, body:where(:not(.tx-sp[data-page="transaksi"])) .tx-nett { padding-top:8px !important; border-top:1px dashed rgba(var(--tkr21,41,168,255),0.25) !important; }
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-num::before, body:where(:not(.tx-sp[data-page="transaksi"])) .tx-nett::before { content:attr(data-label); display:block; font-family:inherit; font-size:0.56rem; font-weight:800; letter-spacing:.5px; text-transform:uppercase; color:var(--text3); margin-bottom:2px; }
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-nett { font-size:0.92rem; text-align:right; }
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-nett::before { text-align:right; }
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-stat { grid-column:1; margin-top:10px; align-self:center; }
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-act { grid-column:2 / 4; margin-top:10px; justify-content:flex-end; }
 }
 
 /* Light mode */
@@ -1427,7 +1430,7 @@ body.light-mode .tx .tx-act .btn-outline { color:var(--tkc51,#0067B8); border-co
 }
 .tx .tx-search input { padding-left:36px !important; }
 .tx .table-wrap { padding:0 !important; margin:0 !important; }
-@media (max-width:1499px){ .tx .table-wrap { overflow:visible !important; } .tx-table { width:100%; } }
+@media (max-width:1499px){ body:where(:not(.tx-sp[data-page="transaksi"])) .tx .table-wrap { overflow:visible !important; } body:where(:not(.tx-sp[data-page="transaksi"])) .tx-table { width:100%; } }
 body .tx .tx-card, body.light-mode .tx .tx-card { background:transparent !important; box-shadow:none !important; border:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
 
 /* ================================================================
@@ -2913,9 +2916,9 @@ body.tk-hc .tx-hero *, body.tk-hc .dx-hero *{text-shadow:none!important}
 
 /* [v138] Tablet/web (761-1499px): kartu transaksi disusun beberapa kolom, tidak ada yang terpotong/digeser */
 @media (min-width:761px) and (max-width:1499px){
-  .tx-table tbody{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;align-items:start}
-  .tx-table tbody tr{margin-bottom:0!important}
-  .tx-table tbody td[colspan]{grid-column:1 / -1}
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-table tbody{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;align-items:start}
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-table tbody tr{margin-bottom:0!important}
+  body:where(:not(.tx-sp[data-page="transaksi"])) .tx-table tbody td[colspan]{grid-column:1 / -1}
 }
 
 /* [v139] Tombol Kirim Detail Rekening di dashboard */
@@ -3295,3 +3298,34 @@ body.light-mode.tkt-c .swal2-popup.swal2-toast:not(.etx-popup):not(.clay-popup):
 body.light-mode.tkt-c .swal2-popup.swal2-toast:not(.etx-popup):not(.clay-popup):not(.dxp-popup):not(.dash-status-popup):has(.swal2-icon.swal2-error){background:rgba(153,27,27,.72)!important}
 body.light-mode.tkt-c .swal2-popup.swal2-toast:not(.etx-popup):not(.clay-popup):not(.dxp-popup):not(.dash-status-popup):has(.swal2-icon.swal2-warning){background:rgba(146,64,14,.72)!important}
 body.light-mode.tkt-c .swal2-popup.swal2-toast:not(.etx-popup):not(.clay-popup):not(.dxp-popup):not(.dash-status-popup):has(.swal2-icon.swal2-info),body.light-mode.tkt-c .swal2-popup.swal2-toast:not(.etx-popup):not(.clay-popup):not(.dxp-popup):not(.dash-status-popup):has(.swal2-icon.swal2-question){background:rgba(30,64,175,.72)!important}
+
+
+/* [v174] Transaksi di tablet landscape (900-1499px): pilihan tampilan "Kartu" atau "Tabel + Struk" (sama seperti PC) */
+.tx-vsw{display:none}
+@media (min-width:900px) and (max-width:1499px){
+  .tx-vsw{display:inline-flex;gap:4px;padding:4px;margin:0 0 10px;border-radius:14px;background:rgba(var(--tkr21,41,168,255),.12);border:1px solid rgba(var(--tkr21,41,168,255),.3)}
+  .tx-vsw button{border:0;cursor:pointer;font:inherit;font-weight:800;font-size:.8rem;padding:8px 14px;border-radius:10px;background:transparent;color:var(--tkc48,#5CC0FF);display:inline-flex;align-items:center;gap:6px}
+  .tx-vsw button.on{background:linear-gradient(135deg,var(--tkc43,#0078D4),var(--tkc44,#29A8FF));color:#fff}
+  body.light-mode .tx-vsw button{color:var(--tkc51,#0067B8)} body.light-mode .tx-vsw button.on{color:#fff}
+  body.tx-sp[data-page="transaksi"] .app-container{max-width:calc(100vw - 112px)!important}
+  body.tx-sp[data-page="transaksi"].side-open .app-container{max-width:calc(100vw - 290px)!important}
+  body.tx-sp[data-page="transaksi"] .tx-split{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
+  body.tx-sp[data-page="transaksi"] .tx-pane{display:block;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border:1px solid var(--glass-border);border-radius:18px;background:var(--surface);padding:10px}
+  body.tx-sp[data-page="transaksi"] .tx-pane-empty{padding:60px 20px;text-align:center;color:var(--text2);font-size:.9rem}
+  body.tx-sp[data-page="transaksi"] .tx-pane-empty i{display:block;font-size:2rem;margin-bottom:10px;opacity:.6}
+  body.tx-sp[data-page="transaksi"] .tx-pane-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;position:sticky;top:0;z-index:2;background:var(--surface);padding-bottom:6px}
+  body.tx-sp[data-page="transaksi"] #trxTbody tr.tx-row{cursor:pointer}
+  body.tx-sp[data-page="transaksi"] #trxTbody tr.tx-sel-row td{background:rgba(var(--tkr21,41,168,255),.3)!important}
+  body.tx-sp[data-page="transaksi"] .tx .table-wrap{overflow-x:auto}
+  body.tx-sp[data-page="transaksi"] .tx .tw-scroll-toolbar{display:none!important}
+  body.tx-sp[data-page="transaksi"] .tx-table{width:100%;table-layout:auto}
+  body.tx-sp[data-page="transaksi"] .tx-table tbody td, body.tx-sp[data-page="transaksi"] .tx-table thead th{padding-left:5px!important;padding-right:5px!important;font-size:.7rem!important}
+  body.tx-sp[data-page="transaksi"] .tx-table thead th{font-size:.58rem!important;letter-spacing:.2px!important}
+  body.tx-sp[data-page="transaksi"] .tx .tx-id{word-break:break-all;min-width:80px}
+  body.tx-sp[data-page="transaksi"] .tx .tx-sel{min-width:70px!important;padding:4px 6px!important}
+  body.tx-sp[data-page="transaksi"] .tx .tx-act .tx-b:not(.tx-b-del){display:none!important}
+  body.tx-sp[data-page="transaksi"] .tx .tx-act{display:flex!important;justify-content:center}
+}
+@media (min-width:900px) and (max-width:1399px){
+  body.tx-sp[data-page="transaksi"] .tx-table thead th:nth-child(6), body.tx-sp[data-page="transaksi"] .tx-table tbody td:nth-child(6):not([colspan]){display:none}
+}
